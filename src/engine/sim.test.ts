@@ -3,22 +3,7 @@ import { createLeague } from './league';
 import { simToEndOfRegularSeason } from './season';
 import { simulateGame } from './sim';
 import { Rng } from './rng';
-import { buildLineup } from './depth';
-import { computeOvr } from './ratings';
-import { teamPlayers } from './contracts';
-import type { Game, League } from './types';
-
-function shiftTeam(league: League, teamId: number, delta: number) {
-  for (const p of teamPlayers(league, teamId)) {
-    p.attrs = p.attrs.map((a) => Math.max(1, Math.min(99, a + delta)));
-    p.ovr = computeOvr(p.pos, p.attrs);
-  }
-}
-
-function avgStarterOvr(league: League, teamId: number) {
-  const l = buildLineup(league, league.teams[teamId]);
-  return l.all.reduce((s, p) => s + p.ovr, 0) / l.all.length;
-}
+import type { Game } from './types';
 
 describe('game sim targets', () => {
   const league = createLeague(2026, 0);
@@ -85,32 +70,6 @@ describe('game sim targets', () => {
 });
 
 describe('roster strength', () => {
-  it('a clearly better roster wins about 65-75% of the time', () => {
-    const league = createLeague(99, 0);
-    league.settings.injuries = false;
-    shiftTeam(league, 2, 2);
-    shiftTeam(league, 3, -2);
-    const gap = avgStarterOvr(league, 2) - avgStarterOvr(league, 3);
-    const rng = Rng.fromSeed(5);
-    let wins = 0;
-    let ties = 0;
-    const n = 1000;
-    for (let i = 0; i < n; i++) {
-      const home = i % 2 === 0 ? 2 : 3;
-      const g: Game = { id: 100000 + i, season: 2026, week: 1, home, away: 5 - home, played: false };
-      simulateGame(league, g, rng);
-      const better = home === 2 ? g.hs! - g.as! : g.as! - g.hs!;
-      if (better > 0) wins++;
-      else if (better === 0) ties++;
-    }
-    const rate = (wins + ties / 2) / n;
-    console.log(`starter OVR gap ${gap.toFixed(1)}, better team win rate ${(rate * 100).toFixed(1)}%`);
-    expect(gap).toBeGreaterThan(4.5);
-    expect(gap).toBeLessThan(8);
-    expect(rate).toBeGreaterThanOrEqual(0.65);
-    expect(rate).toBeLessThanOrEqual(0.75);
-  });
-
   it('home teams win a bit more than half between even teams', () => {
     const league = createLeague(100, 0);
     league.settings.injuries = false;

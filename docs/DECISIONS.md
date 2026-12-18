@@ -2,6 +2,61 @@
 
 Where a rule was unclear, the more NFL-realistic option was chosen. Newest first within each phase.
 
+## Phase 1.1 (play-test fixes)
+
+**Team rating.** A team's rating is a weighted average of its starting lineup's OVR: QB x3, each DE x1.1, WR and CB x1, OL and DT x0.9, S x0.9, HB, TE and LB x0.8, K x0.3, P x0.2. The weights reflect how much each spot moves results in the sim, so the rating predicts wins. The quarterback matters most.
+
+**Rating spread.** In Phase 1, generated depth players were all drawn around the same level, which flattened teams. Real players are now seeded first. Each team's generated filler is then shifted by 2.6 OVR per point its real core (top 15) sits above or below the league average, capped at +/-12. Strong organisations have better depth and thin ones have worse. Opening team ratings range from about 71 to 85 (SD ~3.5).
+
+**Win sensitivity.** `CONFIG.sim.ratingImpact` went from 0.34 to 0.43, and the run game now responds more to the ball carrier's rating. "Clearly better" is defined as a team rating 4-8 points higher; such a team wins about 70% of the time. Across 50 simulated seasons of the opening league, the 4 best-rated teams average about 12 wins and the 4 worst about 5.5. Every team still has good and bad years.
+
+**What the calibration test measures.** The 50-season test replays the opening league 50 times with different random streams. This isolates "does roster strength drive results" from roster turnover. Over consecutive seasons the spread of team ratings narrows from SD ~3.5 to about 2-2.5 after 6-8 years, because the Phase 1 draft placeholder hands out rookies at random. That gives NFL-like parity. Per season, the top-4 rated teams still average about 11 wins and the bottom 4 about 6 (dev harness `src/dev/spread.test.ts`). The real draft, free agency and CPU AI in Phase 2 will shape long-run spread.
+
+**QB rushing.** Each QB has a mobility score: the average of SPD, ACC and AGI, mapped from 72 (0) to 96 (1). The archetype sets how often that mobility is used:
+- Designed runs. Share of team run calls = archetype rate x mobility^1.5. Scrambler 0.14, Improviser 0.23, Field General 0.02, Strong Arm 0.03. Designed runs gain a little extra (option reads).
+- Scrambles. Chance per dropback = 1.8% + archetype rate x mobility. Scrambler 8.5%, Improviser 15%, FG 2.5%, SA 3%. Gains scale with SPD, and fast QBs can break long runs.
+- Goal line. Inside the 3, a run call is a QB keeper with chance 4% + archetype rate x power (TRK/BCV). Improvisers (Allen, Hurts types) get the most.
+- QB sneaks. On 3rd/4th and 1.
+Real QBs have hand-set archetype and speed profiles in the seed data. Typical seasons: Jackson-type 700-1,000 yards, Allen and Hurts types 450-750 with 7-12 TDs, pocket passers under 100 (kneel-downs included).
+
+**NFL norms test.** `src/engine/norms.test.ts` simulates three seasons. It checks league per-game averages (points, attempts, yards, completion %, sacks, interceptions, field goals) and the season leader and 10th-place values for passing yards/TD/INT, rushing yards/TD, receptions/yards/TD, sacks, interceptions, tackles and field goals. Ranges come from roughly the last ten NFL seasons.
+
+**Potential.** Every player has a hidden ceiling (`pot`), set when the player is created:
+- Headroom above current OVR shrinks with age: mean +13 at 22 or younger, +11 at 23, +7 at 24, +5 at 25, +3.5 at 26, +2 at 27, +1 at 28, none after.
+- Random spread is added, plus a dev-trait bonus: Star +3, Superstar +6, X-Factor +8.
+- While a player is young, his ceiling is revised a little each offseason (SD 1.5). This creates booms and busts.
+- After his prime, the ceiling is simply his current OVR.
+
+**Scouting confidence.** The card shows the scouts' estimate: true potential + a fixed per-player error x a band.
+- The band is +/-8 OVR as a rookie, then 6, 4 and 2 in years 2-4. Labels: Low (band 6+), Medium (3-5), High (1-2).
+- It is Exact from year 4, or at 28 or older.
+- Each player's error is fixed, so an over-scouted rookie stays over-rated until the band closes.
+- Grades: A+ 92+, A 88+, A- 85+, B+ 82+, B 79+, B- 76+, C+ 73+, C 70+, C- 67+, D+ 64+, D 61+, D- 58+, F below.
+
+**How growth is calculated (each offseason).** Each position has a peak age: HB 25; WR, LB and CB 27; TE, DL and S 28; OL 29; QB 30; K/P 33.
+- Before the peak age: change = (potential - OVR) x age rate x dev multiplier x playing-time multiplier.
+  - Age rate is the share of the remaining gap closed: 36% at 22 or younger, 32% at 23, 28% at 24, 25% at 25, 22% at 26, 18% after.
+  - Dev multiplier: Normal 0.8, Star 1.0, Superstar 1.15, X-Factor 1.3.
+  - Playing time runs from 0.75 (no starts) to 1.2 (12+ starts).
+- Peak age and the year after: change = gap x 12% x dev multiplier (a small top-up).
+- Decline: change = -(1.0 + 1.3 x years past peak+1) + dev relief. Relief is Star 0.3, Superstar 0.6, X-Factor 0.8. Declining players also lose extra SPD/ACC/AGI.
+- Random noise (SD ~1.7) is added. The change is spread over the attributes that feed the position's OVR.
+
+Example: a 22-year-old Normal WR at 65 OVR with an 85 ceiling who started all season gains about (20 x 0.36 x 0.8 x 1.2) = +7 and lands near 72. A 21-year-old bench player with the same profile gains about +4. The Projected column shows this expected change, using the scouted potential and last season's starts, without noise.
+
+Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, league-average starter OVR stays flat (about 74), so ratings neither inflate nor deflate.
+
+**Preseason.**
+- Three preseason weeks before Week 1. Each team plays 3 different non-division opponents, with 1 or 2 home games.
+- Starters (except K/P/LS) play the first quarter, then the depth chart is rebuilt without them. Starters only come back in if a position has nobody else healthy.
+- Preseason games have no overtime and can end tied, as in the NFL since 2021.
+- They never count in standings, tiebreakers, season stats or games started; stats go to a separate preseason line per player.
+- Injuries in preseason are real and carry into the season.
+- The cut to 53 and the cap check are required only when starting the regular season, after the preseason games. Before that, an over-limit roster is just a reminder.
+- "Sim whole preseason" plays all remaining preseason weeks and stops before Week 1 so you can make cuts.
+
+**Save format v2.** Adds potential, scouting error, preseason games and preseason stats. Older saves are migrated on load: potential is generated from age, OVR and dev trait, and there are no preseason games for the season in progress.
+
 ## Phase 1
 
 **Money units.** All money is stored as integer thousands of dollars ($K) to avoid float drift. $301.2M = 301200.
@@ -18,7 +73,7 @@ Where a rule was unclear, the more NFL-realistic option was chosen. Newest first
 
 **Tiebreakers.** Division: head-to-head, division record, common games, conference record, strength of victory, strength of schedule, net points, then a deterministic coin toss. Wild card: only the top team from each division in a tie is compared at a time; head-to-head applies only to a sweep; then conference record, common games (minimum 4), SOV, SOS, net points, coin toss. When a step separates out the top team, the rest restart from step one (NFL procedure). The NFL's "combined ranking" steps are replaced by net points.
 
-**Sim calibration.** One knob, `CONFIG.sim.ratingImpact` (0.34), scales every rating-difference effect. Tuned so a ~6-point edge in average starter OVR wins about 72% of games. League averages land near 22 points, 340 yards, 64% completions, 2.5 sacks and 1.25 turnovers per team per game. A full season sims in about half a second on desktop.
+**Sim calibration.** (Superseded in Phase 1.1: now 0.43 with team-rating calibration.) One knob, `CONFIG.sim.ratingImpact` (0.34), scales every rating-difference effect. Tuned so a ~6-point edge in average starter OVR wins about 72% of games. League averages land near 22 points, 340 yards, 64% completions, 2.5 sacks and 1.25 turnovers per team per game. A full season sims in about half a second on desktop.
 
 **Injuries.** About 4-5 per game across both teams, with durations from 1 week to season-ending. Quarterbacks are mostly hurt on sacks, at a rate of roughly 2% per team-game. Injured players heal during the offseason.
 
@@ -30,7 +85,7 @@ Where a rule was unclear, the more NFL-realistic option was chosen. Newest first
 
 **Draft placeholder (Phase 1).** Until the draft exists, each team receives 7 generated rookies on 4-year deals, biased toward its thinnest positions. Rosters are then filled to position minimums from the free-agent pool or with generated players. CPU teams cut down to 53 and get under the cap. You cut down yourself (or tap Auto-cut). The season cannot start while you have more than 53 players or are over the cap.
 
-**Progression.** Each position has a peak age (HB 26, QB 31, K/P 34). Young players improve, players around their peak hold steady, and older players decline with extra loss of speed. Dev trait adds growth. The top-22 average OVR drifts from about 80.5 to about 83.5 over eight seasons and then levels off.
+**Progression.** (Superseded in Phase 1.1 by potential-based growth.) Each position has a peak age (HB 26, QB 31, K/P 34). Young players improve, players around their peak hold steady, and older players decline with extra loss of speed. Dev trait adds growth. The top-22 average OVR drifts from about 80.5 to about 83.5 over eight seasons and then levels off.
 
 **Save size.** Box scores are kept only for the current season. Full play-by-play is kept only for your team's games. Unsigned free agents beyond the best 150 are deleted each offseason, and so are retired generated players with fewer than 48 career games. A save is about 1.2 MB after one season and grows about 80 KB per season.
 

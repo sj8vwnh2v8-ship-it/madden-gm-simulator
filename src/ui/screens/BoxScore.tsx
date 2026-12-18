@@ -9,7 +9,7 @@ export function BoxScoreScreen({ gameId }: { gameId: number }) {
   const league = useLeague();
   const navigate = useGame((s) => s.navigate);
   const [showPbp, setShowPbp] = useState(false);
-  const g = league.games.find((x) => x.id === gameId);
+  const g = league.games.find((x) => x.id === gameId) ?? (league.preGames ?? []).find((x) => x.id === gameId);
   const box = league.boxScores[gameId];
   if (!g || !box) {
     return (
@@ -55,7 +55,7 @@ export function BoxScoreScreen({ gameId }: { gameId: number }) {
 
   return (
     <>
-      <Header title={`${away.abbr} @ ${home.abbr}`} subtitle={g.round ?? `${g.season} Week ${g.week}`} />
+      <Header title={`${away.abbr} @ ${home.abbr}`} subtitle={g.round ?? (g.preseason ? `${g.season} Preseason Week ${g.week} · doesn't count` : `${g.season} Week ${g.week}`)} />
       <div className="content">
         <Card>
           {[

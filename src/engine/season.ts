@@ -3,7 +3,7 @@ import { Rng } from './rng';
 import { simulateGame } from './sim';
 import { autoDepth, syncDepth } from './depth';
 import { computeRecords, conferenceSeeds, divisionRanks, fmtRecord } from './standings';
-import { buildSchedule } from './schedule';
+import { buildPreseason, buildSchedule } from './schedule';
 import { progressPlayer, retirementChance } from './progression';
 import { buildContract, canAfford, capSavingsIfCut, contractEndSeason, defaultTerms, marketApy, minSalary, releasePlayer, teamCapLimit, teamCapSpace, teamCapUsed, teamPlayers } from './contracts';
 import { createPlayer, rookieAge } from './playerGen';
@@ -12,6 +12,7 @@ import { ROSTER_MINIMUMS, ROSTER_TEMPLATE } from './positions';
 import { POSITIONS, type Conference, type Game, type League, type Player, type PlayoffRound, type Pos, type StatLine, type Team } from './types';
 
 export const REGULAR_WEEKS = 18;
+export const PRESEASON_WEEKS = 3;
 const ROUNDS: PlayoffRound[] = ['Wild Card', 'Divisional', 'Conference', 'Super Bowl'];
 
 export function withRng<T>(league: League, fn: (rng: Rng) => T): T {
@@ -33,18 +34,22 @@ function mergeStats(target: StatLine, line: StatLine) {
   }
 }
 
-/** Plays every unplayed game in the given week. */
-function playWeek(league: League, rng: Rng, week: number) {
+/** Plays every unplayed game in the given week (regular season, playoffs or preseason). */
+function playWeek(league: League, rng: Rng, week: number, preseason = false) {
   for (const team of league.teams) syncDepth(league, team);
-  const games = league.games.filter((g) => g.week === week && !g.played);
+  const pool = preseason ? (league.preGames ?? []) : league.games;
+  const games = pool.filter((g) => g.week === week && !g.played);
   for (const g of games) {
     const userGame = g.home === league.userTeamId || g.away === league.userTeamId;
-    const { box, injured } = simulateGame(league, g, rng, { keepPbp: userGame, playoff: !!g.round });
+    const { box, injured } = simulateGame(league, g, rng, { keepPbp: userGame, playoff: !!g.round, preseason });
     league.boxScores[g.id] = box;
     if (!g.round) {
       for (const [pid, line] of Object.entries(box.players)) {
         const p = league.players[Number(pid)];
-        if (p) mergeStats((p.stats[league.season] ??= {}), line);
+        if (!p) continue;
+        // Preseason stats are kept apart and never count toward season totals or starts.
+        if (preseason) mergeStats(((p.preStats ??= {})[league.season] ??= {}), line);
+        else mergeStats((p.stats[league.season] ??= {}), line);
       }
     }
     if (userGame) {
@@ -53,13 +58,19 @@ function playWeek(league: League, rng: Rng, week: number) {
       const userHome = g.home === league.userTeamId;
       const won = userHome ? g.hs! > g.as! : g.as! > g.hs!;
       const tie = g.hs === g.as;
-      addNews(league, `${g.round ? `${g.round}: ` : `Week ${g.week}: `}${away.abbr} ${g.as} @ ${home.abbr} ${g.hs}${g.ot ? ' (OT)' : ''}. ${tie ? 'Tie game.' : won ? 'Win!' : 'Loss.'}`);
+      const label = preseason ? `Preseason Week ${g.week}: ` : g.round ? `${g.round}: ` : `Week ${g.week}: `;
+      addNews(league, `${label}${away.abbr} ${g.as} @ ${home.abbr} ${g.hs}${g.ot ? ' (OT)' : ''}. ${tie ? 'Tie game.' : won ? 'Win!' : 'Loss.'}`);
       for (const p of injured.filter((p) => p.teamId === league.userTeamId)) {
         addNews(league, `Injury: ${p.pos} ${p.first} ${p.last} (${p.injury!.desc}) is out ${p.injury!.weeks >= 18 ? 'for the season' : `${p.injury!.weeks} week(s)`}.`);
       }
     }
   }
   healInjuries(league);
+}
+
+/** True while preseason games remain to be played. */
+export function preseasonGamesLeft(league: League): boolean {
+  return league.phase === 'preseason' && (league.preGames ?? []).some((g) => !g.played);
 }
 
 function healInjuries(league: League) {
@@ -98,11 +109,16 @@ export function attentionItems(league: League): Attention[] {
   const roster = teamPlayers(league, team.id);
   const items: Attention[] = [];
   const max = CONFIG.roster.maxActive;
+  const cutdownDue = league.phase === 'preseason' && !preseasonGamesLeft(league);
   if (league.phase === 'preseason' && roster.length > max)
-    items.push({ level: 'block', text: `Roster has ${roster.length} players. Cut down to ${max} before the season.` });
+    items.push(
+      cutdownDue
+        ? { level: 'block', text: `Roster has ${roster.length} players. Cut down to ${max} before Week 1.` }
+        : { level: 'info', text: `Roster has ${roster.length} players. Use the preseason to evaluate depth, then cut to ${max} before Week 1.` },
+    );
   if (roster.length < CONFIG.roster.minToPlay)
     items.push({ level: 'block', text: `Roster has only ${roster.length} players; at least ${CONFIG.roster.minToPlay} are needed to play.` });
-  if (league.settings.salaryCap && teamCapSpace(league, team) < 0 && league.phase === 'preseason')
+  if (league.settings.salaryCap && teamCapSpace(league, team) < 0 && cutdownDue)
     items.push({ level: 'block', text: `Over the cap by $${(-teamCapSpace(league, team) / 1000).toFixed(1)}M. Release players to get under.` });
   else if (league.settings.salaryCap && teamCapSpace(league, team) < 0)
     items.push({ level: 'warn', text: `Over the cap by $${(-teamCapSpace(league, team) / 1000).toFixed(1)}M.` });
@@ -116,6 +132,8 @@ export function attentionItems(league: League): Attention[] {
     const g = league.games.find((g) => g.week === league.week && (g.home === team.id || g.away === team.id));
     if (!g) items.push({ level: 'info', text: `Bye week.` });
   }
+  if (league.phase === 'preseason' && preseasonGamesLeft(league))
+    items.push({ level: 'info', text: `Preseason: starters play about the first quarter, backups and rookies the rest. Results don't count.` });
   if (league.phase === 'seasonEnd') {
     const expiring = roster.filter((p) => p.contract && contractEndSeason(p.contract) <= league.season);
     if (expiring.length) items.push({ level: 'info', text: `${expiring.length} contracts expire. Players ${CONFIG.resign.maxAge} and under rated ${CONFIG.resign.minOvr}+ re-sign automatically if they fit under the cap.` });
@@ -126,7 +144,7 @@ export function attentionItems(league: League): Attention[] {
 export function advanceLabel(league: League): string {
   switch (league.phase) {
     case 'preseason':
-      return `Start ${league.season} Regular Season`;
+      return preseasonGamesLeft(league) ? `Play Preseason Week ${league.week}` : `Start ${league.season} Regular Season`;
     case 'regular':
       return `Play Week ${league.week}`;
     case 'playoffs':
@@ -145,6 +163,11 @@ export function advance(league: League): void {
   withRng(league, (rng) => {
     switch (league.phase) {
       case 'preseason':
+        if (preseasonGamesLeft(league)) {
+          playWeek(league, rng, league.week, true);
+          league.week++;
+          break;
+        }
         cpuCutdown(league);
         league.phase = 'regular';
         league.week = 1;
@@ -166,8 +189,18 @@ export function advance(league: League): void {
   });
 }
 
+/** Plays every remaining preseason game. Stops before Week 1 so cuts can be made. */
+export function simPreseason(league: League) {
+  while (preseasonGamesLeft(league)) advance(league);
+}
+
 export function simToEndOfRegularSeason(league: League) {
-  if (league.phase === 'preseason') advance(league);
+  simPreseason(league);
+  if (league.phase === 'preseason') {
+    // Teams over the limit are trimmed automatically when simming through.
+    cutToMax(league, league.teams[league.userTeamId]);
+    advance(league);
+  }
   while (league.phase === 'regular') advance(league);
 }
 
@@ -373,7 +406,7 @@ function rollover(league: League, rng: Rng) {
   // Aging, progression and retirements
   for (const p of Object.values(league.players)) {
     if (p.retired) continue;
-    const delta = progressPlayer(p, rng, league.settings.progressionSpeed * CONFIG.progression.speed);
+    const delta = progressPlayer(p, rng, league.settings.progressionSpeed * CONFIG.progression.speed, old);
     p.age++;
     p.yearsPro++;
     if (p.teamId === user && Math.abs(delta) >= 4) addNews(league, `${p.pos} ${p.first} ${p.last} ${delta > 0 ? 'improved' : 'declined'} to ${p.ovr} OVR (${delta > 0 ? '+' : ''}${delta}).`);
@@ -385,6 +418,7 @@ function rollover(league: League, rng: Rng) {
       p.retired = true;
     }
     p.injury = null;
+    if (p.preStats) for (const k of Object.keys(p.preStats)) if (Number(k) < season) delete p.preStats[Number(k)];
   }
 
   // Expiring contracts: re-sign or let walk (Phase 1 placeholder for the re-sign stage).
@@ -433,6 +467,8 @@ function rollover(league: League, rng: Rng) {
   // New schedule
   league.games = buildSchedule(season, league.prevDivRank, rng, league.nextGameId);
   league.nextGameId += league.games.length;
+  league.preGames = buildPreseason(season, rng, league.nextGameId, PRESEASON_WEEKS);
+  league.nextGameId += league.preGames.length;
   league.boxScores = {};
   league.playoffSeeds = null;
   league.phase = 'preseason';

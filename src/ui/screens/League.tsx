@@ -34,14 +34,15 @@ function Schedule() {
   const league = useLeague();
   const navigate = useGame((s) => s.navigate);
   const user = league.userTeamId;
-  const [view, setView] = useState<string>('Mine');
-  const weeks = ['Mine', ...Array.from({ length: 18 }, (_, i) => String(i + 1)), 'Playoffs'];
+  const [view, setView] = useState<string>(league.phase === 'preseason' ? 'Pre' : 'Mine');
+  const weeks = ['Pre', 'Mine', ...Array.from({ length: 18 }, (_, i) => String(i + 1)), 'Playoffs'];
 
   const games = useMemo(() => {
+    if (view === 'Pre') return [...(league.preGames ?? [])].sort((a, b) => a.week - b.week || Number(b.home === user || b.away === user) - Number(a.home === user || a.away === user));
     if (view === 'Mine') return league.games.filter((g) => g.home === user || g.away === user).sort((a, b) => a.week - b.week);
     if (view === 'Playoffs') return league.games.filter((g) => g.round).sort((a, b) => a.week - b.week);
     return league.games.filter((g) => g.week === Number(view));
-  }, [league, view, user, league.games.length]);
+  }, [league, view, user, league.games.length, league.week]);
 
   const recs = useMemo(() => computeRecords(league), [league, league.week, league.phase]);
 
@@ -75,7 +76,8 @@ function Schedule() {
     <>
       <Chips value={view} options={weeks} onChange={setView} />
       <div className="card">
-        {games.length === 0 && <div className="muted">No games yet.</div>}
+        {games.length === 0 && <div className="muted">{view === 'Pre' ? 'No preseason games this year.' : 'No games yet.'}</div>}
+        {view === 'Pre' && games.length > 0 && <div className="small muted" style={{ marginBottom: 6 }}>Preseason games don't count in the standings. Starters play about one quarter.</div>}
         {games.map((g) => {
           const h = league.teams[g.home];
           const a = league.teams[g.away];
@@ -84,6 +86,7 @@ function Schedule() {
             <button key={g.id} className="game-row" onClick={() => g.played && navigate({ name: 'box', gameId: g.id })} style={mine ? { background: '#1c2533' } : undefined}>
               <span className="opp">
                 {g.round && <span className="small muted">{g.round}</span>}
+                {g.preseason && <span className="small muted">P{g.week}</span>}
                 <TeamChip team={a} small />
                 <b className="num" style={{ width: 24, textAlign: 'right' }}>{g.played ? g.as : ''}</b>
                 <span className="muted small">@</span>
@@ -193,16 +196,17 @@ function Leaders() {
   const league = useLeague();
   const navigate = useGame((s) => s.navigate);
   const [cat, setCat] = useState(LEADER_CATS[0].label);
+  const [kind, setKind] = useState<'regular' | 'preseason'>(league.phase === 'preseason' ? 'preseason' : 'regular');
   const c = LEADER_CATS.find((x) => x.label === cat)!;
   const rows = useMemo(() => {
     const out: { p: Player; v: number; gp: number }[] = [];
     for (const p of Object.values(league.players)) {
-      const s = p.stats[league.season];
+      const s = kind === 'preseason' ? p.preStats?.[league.season] : p.stats[league.season];
       if (!s || !s[c.key]) continue;
       out.push({ p, v: s[c.key]!, gp: s.gp ?? 0 });
     }
     return out.sort((a, b) => b.v - a.v).slice(0, 30);
-  }, [league, league.week, c.key]);
+  }, [league, league.week, c.key, kind]);
 
   const columns: Column<{ p: Player; v: number; gp: number }>[] = [
     { key: 'rank', label: '#', render: (r) => rows.indexOf(r) + 1 },
@@ -216,8 +220,18 @@ function Leaders() {
 
   return (
     <>
+      <Segmented
+        value={kind}
+        onChange={setKind}
+        options={[
+          { value: 'regular', label: 'Regular Season' },
+          { value: 'preseason', label: 'Preseason' },
+        ]}
+      />
       <Chips value={cat} options={LEADER_CATS.map((x) => x.label)} onChange={setCat} />
-      <div className="small muted" style={{ marginBottom: 6 }}>{league.season} regular season</div>
+      <div className="small muted" style={{ marginBottom: 6 }}>
+        {league.season} {kind === 'preseason' ? 'preseason (does not count toward season stats)' : 'regular season'}
+      </div>
       <DataTable rows={rows} columns={columns} rowKey={(r) => r.p.id} onRowClick={(r) => navigate({ name: 'player', id: r.p.id })} rowClass={(r) => (r.p.teamId === league.userTeamId ? 'user-row' : '')} />
     </>
   );

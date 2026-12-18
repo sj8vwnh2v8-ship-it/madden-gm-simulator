@@ -1,7 +1,7 @@
 import { useMemo } from 'react';
 import { useGame, useLeague } from '../store';
 import { Card, Header, TeamChip } from '../components';
-import { advance, advanceLabel, attentionItems, canAdvance, cutToMax, simToEndOfRegularSeason } from '../../engine/season';
+import { advance, advanceLabel, attentionItems, canAdvance, cutToMax, preseasonGamesLeft, simPreseason, simToEndOfRegularSeason } from '../../engine/season';
 import { computeRecords, divisionStandings, fmtRecord } from '../../engine/standings';
 import { teamCapSpace, teamPlayers } from '../../engine/contracts';
 import { money, phaseLabel, teamName } from '../format';
@@ -17,7 +17,8 @@ export function HomeScreen() {
 
   const { recs, items, nextGame, lastGame, divIds } = useMemo(() => {
     const recs = computeRecords(league);
-    const mine = league.games.filter((g) => g.home === team.id || g.away === team.id).sort((a, b) => a.week - b.week);
+    const pool = league.phase === 'preseason' ? (league.preGames ?? []) : league.games;
+    const mine = pool.filter((g) => g.home === team.id || g.away === team.id).sort((a, b) => a.week - b.week);
     const nextGame = mine.find((g) => !g.played);
     const lastGame = [...mine].reverse().find((g) => g.played);
     const divIds = divisionStandings(league, recs)[`${team.conf} ${team.div}`];
@@ -64,7 +65,12 @@ export function HomeScreen() {
         <button className="advance" disabled={blocked} onClick={() => runBusy('Simulating…', (l) => advance(l))}>
           {label}
         </button>
-        {(league.phase === 'regular' || league.phase === 'preseason') && (
+        {preseasonGamesLeft(league) && (
+          <button className="link" onClick={() => runBusy('Simulating the preseason…', (l) => simPreseason(l))}>
+            Sim whole preseason ›
+          </button>
+        )}
+        {(league.phase === 'regular' || (league.phase === 'preseason' && !preseasonGamesLeft(league))) && (
           <button className="link" disabled={blocked} onClick={() => runBusy('Simulating the season…', (l) => simToEndOfRegularSeason(l))}>
             Sim to end of regular season ›
           </button>
@@ -72,7 +78,7 @@ export function HomeScreen() {
 
         <div style={{ height: 8 }} />
         {nextGame && (
-          <Card title={nextGame.round ? nextGame.round : `Next game · Week ${nextGame.week}`}>
+          <Card title={nextGame.round ? nextGame.round : nextGame.preseason ? `Next game · Preseason Week ${nextGame.week}` : `Next game · Week ${nextGame.week}`}>
             <div className="spread">
               <div className="row">
                 <span className="muted">{nextGame.home === team.id ? 'vs' : '@'}</span>
@@ -84,7 +90,7 @@ export function HomeScreen() {
           </Card>
         )}
         {lastGame && (
-          <Card title={lastGame.round ? `Last game · ${lastGame.round}` : `Last game · Week ${lastGame.week}`}>
+          <Card title={lastGame.round ? `Last game · ${lastGame.round}` : lastGame.preseason ? `Last game · Preseason Week ${lastGame.week}` : `Last game · Week ${lastGame.week}`}>
             <button className="game-row" onClick={() => navigate({ name: 'box', gameId: lastGame.id })}>
               <span className="opp">
                 <span className="muted">{lastGame.home === team.id ? 'vs' : '@'}</span>

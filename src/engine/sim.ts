@@ -39,6 +39,29 @@ function backRating(p: Player): number {
   return (A(p, 'BCV') + A(p, 'ELU') + A(p, 'TRK') + A(p, 'SPD') + A(p, 'ACC') + A(p, 'AGI')) / 6;
 }
 
+export interface QbStyle {
+  mobility: number; // 0..1
+  power: number; // 0..1, short-yardage running strength
+  designed: number; // share of run calls that are QB runs
+  scramble: number; // chance per dropback
+  goalLine: number; // share of goal-line run calls that are QB keepers
+}
+
+/** How much a quarterback runs, from his speed, quickness, power and archetype. */
+export function qbStyle(qb: Player): QbStyle {
+  const s = CONFIG.sim;
+  const mobility = Math.max(0, Math.min(1, ((A(qb, 'SPD') + A(qb, 'ACC') + A(qb, 'AGI')) / 3 - s.qbMobilityFloor) / s.qbMobilityRange));
+  const power = Math.max(0, Math.min(1, ((A(qb, 'TRK') + A(qb, 'BCV')) / 2 - 60) / 30));
+  const arch = qb.pos === 'QB' ? qb.archetype : 'Strong Arm';
+  return {
+    mobility,
+    power,
+    designed: (s.qbDesignedRun[arch] ?? 0.05) * mobility ** 1.5,
+    scramble: s.scrambleBase + (s.qbScramble[arch] ?? 0.05) * mobility,
+    goalLine: s.qbGoalLineBase + (s.qbGoalLine[arch] ?? 0.1) * power,
+  };
+}
+
 function computeUnits(l: Lineup, form: number): Units {
   const qb = l.QB;
   return {
@@ -81,6 +104,8 @@ function emptyTeamStats(): TeamGameStats {
 export interface SimOptions {
   keepPbp?: boolean;
   playoff?: boolean;
+  /** Preseason: starters play the first quarter, backups the rest; no overtime. */
+  preseason?: boolean;
 }
 
 export interface SimResult {
@@ -110,6 +135,8 @@ class GameSim {
   otPossessions = 0;
   noise: number;
   injuryRate: number;
+  /** Players held out of the lineup (preseason starters after the first quarter). */
+  benched: Set<number> | null = null;
 
   constructor(
     private league: League,
@@ -211,11 +238,23 @@ class GameSim {
     this.injured.push(p);
     this.injuries.push(`${this.sides[sideIdx].team.abbr} ${p.pos} ${p.first} ${p.last}: ${desc} (${weeks >= 18 ? 'season' : `${weeks} wk`})`);
     if (this.pbp) this.pbp.push(`    Injury: ${p.pos} ${name(p)} (${desc})`);
+    this.rebuildLineup(sideIdx);
+  }
+
+  rebuildLineup(sideIdx: number) {
     const side = this.sides[sideIdx];
-    side.lineup = buildLineup(this.league, side.team);
+    side.lineup = buildLineup(this.league, side.team, this.benched ?? undefined);
     side.units = computeUnits(side.lineup, side.form);
     if (sideIdx === 0) for (const k of Object.keys(side.units) as (keyof Units)[]) if (k !== 'qbSpd') side.units[k] += 0.8;
     for (const np of side.lineup.all) if (!this.players[np.id]?.gp) this.stat(np, 'gp', 1);
+  }
+
+  /** Preseason: after the first quarter the starters (not the specialists) sit down. */
+  benchStarters() {
+    this.benched = new Set();
+    for (const side of this.sides) for (const p of side.lineup.all) if (p.pos !== 'K' && p.pos !== 'P' && p.pos !== 'LS') this.benched.add(p.id);
+    this.rebuildLineup(0);
+    this.rebuildLineup(1);
   }
 
   // -- kicking -----------------------------------------------------------------
@@ -258,7 +297,7 @@ class GameSim {
   }
   fgRange(): number {
     const k = this.off.lineup.K;
-    return 44 + (A(k, 'KPW') - 70) * 0.35;
+    return 47 + (A(k, 'KPW') - 70) * 0.35;
   }
 
   fieldGoal(): void {
@@ -365,14 +404,32 @@ class GameSim {
 
   tackler(kind: 'run' | 'short' | 'deep', target?: Player): Player {
     const d = this.def.lineup;
+    // Better tacklers make more of the stops.
+    const tw = (p: Player) => (A(p, 'TAK') + A(p, 'PUR')) / 150;
     if (kind === 'run') {
-      const pool = [...d.LB, ...d.LB.slice(1, 2), ...d.DE, ...d.DT, ...d.S, ...d.CB.slice(0, 2)];
-      return this.weightedPick(pool, (p) => A(p, 'TAK') + A(p, 'PUR'));
+      const pool = [...d.LB, ...d.DE, ...d.DT, ...d.S, ...d.S, ...d.CB.slice(0, 2)];
+      return this.weightedPick(pool, tw);
     }
     if (target && (target.pos === 'TE' || target.pos === 'HB' || target.pos === 'FB')) {
-      return this.weightedPick([...d.LB, ...d.S], (p) => A(p, 'ZCV') + A(p, 'TAK'));
+      return this.weightedPick([...d.LB, ...d.LB.slice(1, 2), ...d.S], (p) => tw(p) * (A(p, 'ZCV') / 70));
     }
-    return this.weightedPick(kind === 'deep' ? [...d.CB, ...d.S, ...d.S] : [...d.CB, ...d.CB, ...d.S, ...d.LB], (p) => A(p, 'TAK') + cover(p));
+    return this.weightedPick(kind === 'deep' ? [...d.CB, ...d.S, ...d.S] : [...d.CB, ...d.CB, ...d.S, ...d.LB], (p) => tw(p) * (cover(p) / 70) ** 2);
+  }
+
+  /** Ball-hawks: interceptions go mostly to the best cover players with good hands. */
+  interceptor(deep: boolean): Player {
+    const d = this.def.lineup;
+    const pool = deep ? [...d.CB, ...d.S, ...d.S] : [...d.CB, ...d.CB, ...d.S, ...d.LB];
+    return this.weightedPick(pool, (p) => (cover(p) / 70) ** 4 * (A(p, 'CTH') / 60));
+  }
+
+  /** Credits a tackle, with a chance of an assist to a second defender (combined tackles). */
+  tackle(tk: Player, kind: 'run' | 'short' | 'deep') {
+    this.stat(tk, 'tk', 1);
+    if (this.rng.chance(CONFIG.sim.assistChance)) {
+      const other = this.tackler(kind);
+      if (other !== tk) this.stat(other, 'tk', 1);
+    }
   }
 
   run(): void {
@@ -380,12 +437,19 @@ class GameSim {
     const off = this.off;
     const def = this.def;
     const l = off.lineup;
-    const qbRun = this.rng.chance(A(l.QB, 'SPD') > 82 ? 0.12 : 0.03);
-    const carrier = qbRun ? l.QB : this.rng.chance(0.68) || !l.HB[1] ? l.HB[0] : l.HB[1];
-    const back = qbRun ? (A(l.QB, 'SPD') + A(l.QB, 'ACC') + A(l.QB, 'AGI') + A(l.QB, 'BCV')) / 4 - 4 : backRating(carrier) + (carrier === l.HB[0] ? off.form : 0);
-    const mean = s.runMeanBase + K() * (s.runPerBlockDiff * (off.units.runBlock - def.units.runDef) + s.runPerBackDiff * (back - 75));
-    let gain = Math.round(Math.max(-5, this.rng.normal(mean - 0.75, s.runSd * this.noise)));
-    if (this.rng.chance(s.breakawayChance + K() * (back - 75) * 0.0012)) gain += Math.round(this.rng.exp(s.breakawayMean));
+    const style = qbStyle(l.QB);
+    const goalLine = this.yard >= 97;
+    const sneak = this.dist <= 1 && this.down >= 3 && this.rng.chance(s.qbSneakBase + 0.25 * style.power);
+    const qbRun = sneak || this.rng.chance(goalLine ? style.goalLine : style.designed);
+    // The lead back's share of carries grows with how much better he is than RB2.
+    const rb1Share = l.HB[1] ? Math.max(0.5, Math.min(0.82, s.rb1CarryShare + 0.012 * (l.HB[0].ovr - l.HB[1].ovr))) : 1;
+    const carrier = qbRun ? l.QB : this.rng.chance(rb1Share) ? l.HB[0] : l.HB[1];
+    const back = qbRun ? (A(l.QB, 'SPD') + A(l.QB, 'ACC') + A(l.QB, 'AGI') + A(l.QB, 'BCV') + A(l.QB, 'ELU')) / 5 : backRating(carrier) + (carrier === l.HB[0] ? off.form : 0);
+    let mean = s.runMeanBase + K() * (s.runPerBlockDiff * (off.units.runBlock - def.units.runDef) + s.runPerBackDiff * (back - 75));
+    if (qbRun && !sneak) mean += s.qbDesignedRunBonus * style.mobility;
+    if (this.yard >= 80) mean -= s.redZoneRunPenalty; // compressed field
+    let gain = sneak ? Math.round(Math.max(0, this.rng.normal(1.7 + style.power, 1.3))) : Math.round(Math.max(-5, this.rng.normal(mean - 0.75, s.runSd * this.noise)));
+    if (!sneak && this.rng.chance(s.breakawayChance + K() * (back - 75) * 0.0012)) gain += Math.round(this.rng.exp(s.breakawayMean));
     // Short yardage and goal line are tighter.
     if (this.yard + gain >= 100) gain = 100 - this.yard;
     off.stats.plays++;
@@ -402,7 +466,7 @@ class GameSim {
       this.stat(carrier, 'fum', 1);
       off.stats.rushYds += g;
       off.stats.yards += g;
-      this.stat(tk, 'tk', 1);
+      this.tackle(tk, 'run');
       this.stat(tk, 'ff', 1);
       this.log(`${name(carrier)} runs for ${g} yds, FUMBLE recovered by ${def.team.abbr}`);
       off.stats.turnovers++;
@@ -424,7 +488,7 @@ class GameSim {
       this.touchdown(carrier, `${name(carrier)} ${gain} yd run`);
       return;
     }
-    this.stat(tk, 'tk', 1);
+    this.tackle(tk, 'run');
     if (r === 'safety') return this.safety();
     this.log(`${name(carrier)} runs for ${gain} yds (${name(tk)})`);
   }
@@ -472,8 +536,10 @@ class GameSim {
     }
 
     // Scramble
-    if (!forceDeep && this.rng.chance(s.scrambleChance * (A(qb, 'SPD') / 78) ** 3)) {
-      const gain = Math.min(100 - this.yard, Math.max(0, Math.round(this.rng.normal(5 + (A(qb, 'SPD') - 75) * 0.1, 4))));
+    if (!forceDeep && this.rng.chance(qbStyle(qb).scramble)) {
+      let gain = Math.max(0, Math.round(this.rng.normal(4 + (A(qb, 'SPD') - 70) * 0.14, 4.5 * this.noise)));
+      if (A(qb, 'SPD') >= 85 && this.rng.chance(0.05 + (A(qb, 'SPD') - 85) * 0.01)) gain += Math.round(this.rng.exp(14));
+      gain = Math.min(100 - this.yard, gain);
       this.stat(qb, 'ra', 1);
       this.stat(qb, 'ry', gain);
       this.statMax(qb, 'rlng', gain);
@@ -499,13 +565,13 @@ class GameSim {
       cands.push(p);
       weights.push(w * (receiving(p) / 75) ** 2);
     };
-    addT(l.WR[0], 0.26);
-    addT(l.WR[1], 0.2);
-    addT(l.WR[2], 0.14);
-    addT(l.TE[0], 0.18);
+    addT(l.WR[0], 0.2);
+    addT(l.WR[1], 0.16);
+    addT(l.WR[2], 0.12);
+    addT(l.TE[0], 0.17);
     addT(l.HB[0], 0.13);
-    addT(l.TE[1], 0.04);
-    addT(l.HB[1], 0.03);
+    addT(l.TE[1], 0.05);
+    addT(l.HB[1], 0.05);
     addT(l.FB, 0.02);
     const target = this.rng.weighted(cands, weights);
     const isBack = target.pos === 'HB' || target.pos === 'FB';
@@ -523,6 +589,7 @@ class GameSim {
     const pressure = K() * Math.max(0, rushDiff) * 0.003;
     let comp = s.compBase[depth] + K() * (s.compPerQbAcc * (u.qbAcc - 75) + s.compPerRecv * (recv - 75) - s.compPerCoverage * (cov - 75)) - pressure;
     if (depth === 'deep') comp += K() * (A(qb, 'THP') - 85) * 0.003;
+    if (this.yard >= 80) comp -= s.redZoneCompPenalty;
     comp = Math.max(0.12, Math.min(0.93, comp));
     const depthFactor = { short: 0.7, mid: 1.15, deep: 1.9 }[depth];
     const k = K();
@@ -533,7 +600,7 @@ class GameSim {
     this.stat(target, 'tg', 1);
     const r0 = this.rng.next();
     if (r0 < intP) {
-      const picker = this.tackler(depth === 'deep' ? 'deep' : 'short', target);
+      const picker = this.interceptor(depth === 'deep');
       this.stat(qb, 'pint', 1);
       this.stat(picker, 'dint', 1);
       off.stats.turnovers++;
@@ -572,7 +639,7 @@ class GameSim {
       if (this.rng.chance(s.fumbleCatch * (1 + (70 - A(target, 'CAR')) / 40)) && this.yard + gain < 100) {
         this.stat(target, 'fum', 1);
         this.stat(tk, 'ff', 1);
-        this.stat(tk, 'tk', 1);
+        this.tackle(tk, 'short');
         off.stats.turnovers++;
         this.useClock(this.playClock(s.secondsPerPassComplete, false));
         this.log(`${name(qb)} pass to ${name(target)} for ${gain}, FUMBLE recovered by ${def.team.abbr}`);
@@ -590,7 +657,7 @@ class GameSim {
         this.touchdown(target, `${name(target)} ${gain} yd pass from ${name(qb)}`);
         return;
       }
-      this.stat(tk, 'tk', 1);
+      this.tackle(tk, depth === 'deep' ? 'deep' : 'short');
       this.log(`${name(qb)} pass ${depth} to ${name(target)} for ${gain} yds (${name(tk)})`);
       return;
     }
@@ -641,7 +708,7 @@ class GameSim {
       let go = false;
       if (needTd) go = true;
       else if (trailingLate && !inRange) go = true;
-      else if (this.dist <= 1 && this.yard >= 45) go = this.rng.chance(0.55);
+      else if (this.dist <= 1 && this.yard >= 45) go = this.rng.chance(0.45);
       else if (this.dist <= 2 && this.yard >= 60 && !inRange) go = this.rng.chance(0.5);
       else if (this.dist <= 4 && this.yard >= 58 && !inRange) go = this.rng.chance(0.35);
       if (!go) {
@@ -680,6 +747,7 @@ class GameSim {
     this.kickoff(1 - firstReceiver);
     for (this.period = 1; this.period <= 4; this.period++) {
       this.clock = 900;
+      if (this.period === 2 && this.opts.preseason) this.benchStarters();
       if (this.period === 3) {
         this.prefix = '';
         this.kickoff(firstReceiver);
@@ -706,7 +774,7 @@ class GameSim {
 
   play(): SimResult {
     this.run4Quarters();
-    if (this.score[0] === this.score[1]) {
+    if (this.score[0] === this.score[1] && !this.opts.preseason) {
       this.game.ot = true;
       this.overtime();
     }

@@ -1,10 +1,13 @@
+import { useState } from 'react';
 import { useGame, useLeague } from '../store';
 import { Card, Header, TeamChip } from '../components';
 import { capHit, capSavingsIfCut, deadMoneyIfCut, releasePlayer, marketApy } from '../../engine/contracts';
 import { syncDepth } from '../../engine/depth';
 import { ATTR_INDEX, type Attr, type StatLine } from '../../engine/types';
 import { OVR_WEIGHTS } from '../../engine/ratings';
-import { DEV_SHORT, money, ovrClass } from '../format';
+import { DEV_SHORT, gradeClass, money, ovrClass } from '../format';
+import { estimatedPotential, potentialConfidence, potentialGrade, potentialRange, projectedOvr } from '../../engine/progression';
+import { CONFIG } from '../../config';
 
 const ATTR_GROUPS: { label: string; attrs: Attr[] }[] = [
   { label: 'Physical', attrs: ['SPD', 'ACC', 'AGI', 'COD', 'STR', 'JMP'] },
@@ -35,6 +38,7 @@ export function PlayerScreen({ id }: { id: number }) {
   const league = useLeague();
   const mutate = useGame((s) => s.mutate);
   const back = useGame((s) => s.back);
+  const [statKind, setStatKind] = useState<'regular' | 'preseason'>('regular');
   const p = league.players[id];
   if (!p) {
     return (
@@ -47,7 +51,14 @@ export function PlayerScreen({ id }: { id: number }) {
   const team = p.teamId !== null ? league.teams[p.teamId] : null;
   const mine = p.teamId === league.userTeamId;
   const weighted = new Set(Object.keys(OVR_WEIGHTS[p.pos]));
-  const seasons = Object.keys(p.stats).map(Number).sort((a, b) => b - a);
+  const statBook = statKind === 'preseason' ? (p.preStats ?? {}) : p.stats;
+  const seasons = Object.keys(statBook).map(Number).sort((a, b) => b - a);
+  const estPot = estimatedPotential(p);
+  const grade = potentialGrade(estPot);
+  const conf = potentialConfidence(p);
+  const [potLo, potHi] = potentialRange(p);
+  const proj = projectedOvr(p, league.season, league.settings.progressionSpeed);
+  const peak = CONFIG.progression.peakAge[p.pos];
   const dead = deadMoneyIfCut(p, league.season);
   const savings = capSavingsIfCut(p, league.season);
 
@@ -92,6 +103,35 @@ export function PlayerScreen({ id }: { id: number }) {
               Injured: {p.injury.desc}, out {p.injury.weeks >= 18 ? 'for the season' : `${p.injury.weeks} more week(s)`}
             </div>
           )}
+        </Card>
+
+        <Card title="Potential">
+          <div className="spread">
+            <div className="row">
+              <span className={gradeClass(grade)} style={{ fontSize: 20, padding: '4px 10px' }}>
+                {grade}
+              </span>
+              <div className="small">
+                <div>
+                  Ceiling {conf.level === 'Exact' ? <b>{estPot}</b> : <b>{potLo}-{potHi}</b>} OVR
+                </div>
+                <div className="muted">{conf.level === 'Exact' ? 'Known exactly' : `${conf.level} confidence`}</div>
+              </div>
+            </div>
+            <div className="right small">
+              <div>
+                Next season: <b>{proj}</b>{' '}
+                <span className={proj > p.ovr ? 'good' : proj < p.ovr ? 'bad' : 'muted'}>
+                  ({proj - p.ovr > 0 ? '+' : ''}
+                  {proj - p.ovr})
+                </span>
+              </div>
+              <div className="muted">{p.age < peak ? `Growing until about ${peak}` : p.age <= peak + 1 ? 'Prime years' : 'Declining with age'}</div>
+            </div>
+          </div>
+          <div className="small muted" style={{ marginTop: 8 }}>
+            Young players grow toward their ceiling. Growth is faster with a better dev trait and more starts. Scouting confidence rises each season and is exact by year {CONFIG.progression.potExactAfterYears}.
+          </div>
         </Card>
 
         <Card title="Contract">
@@ -144,10 +184,18 @@ export function PlayerScreen({ id }: { id: number }) {
           )}
         </Card>
 
-        <Card title="Stats">
-          {seasons.length === 0 && <div className="muted small">No regular-season stats yet.</div>}
+        <Card
+          title="Stats"
+          right={
+            <select value={statKind} onChange={(e) => setStatKind(e.target.value as 'regular' | 'preseason')} aria-label="Stat type">
+              <option value="regular">Regular season</option>
+              <option value="preseason">Preseason</option>
+            </select>
+          }
+        >
+          {seasons.length === 0 && <div className="muted small">No {statKind === 'preseason' ? 'preseason' : 'regular-season'} stats yet.</div>}
           {STAT_COLS.map((grp) => {
-            const rows = seasons.filter((s) => grp.show(p.stats[s]));
+            const rows = seasons.filter((s) => grp.show(statBook[s]));
             if (!rows.length) return null;
             return (
               <div key={grp.label} style={{ marginBottom: 10 }}>
@@ -171,10 +219,10 @@ export function PlayerScreen({ id }: { id: number }) {
                       {rows.map((s) => (
                         <tr key={s}>
                           <td className="sticky-col">{s}</td>
-                          <td className="align-right">{p.stats[s].gp ?? 0}</td>
+                          <td className="align-right">{statBook[s].gp ?? 0}</td>
                           {grp.keys.map((k) => (
                             <td key={k} className="align-right">
-                              {p.stats[s][k] ?? 0}
+                              {statBook[s][k] ?? 0}
                             </td>
                           ))}
                         </tr>

@@ -31,13 +31,15 @@ A single-player NFL general manager game modeled on Madden NFL's Franchise mode,
 - 32 real NFL teams: AFC East (BUF, MIA, NE, NYJ), AFC North (BAL, CIN, CLE, PIT), AFC South (HOU, IND, JAX, TEN), AFC West (DEN, KC, LV, LAC), NFC East (DAL, NYG, PHI, WAS), NFC North (CHI, DET, GB, MIN), NFC South (ATL, CAR, NO, TB), NFC West (ARI, LAR, SF, SEA).
 - 17 games over 18 weeks with one bye. Division rivals twice. Approximate the NFL rotation for the rest.
 - Playoffs: 7 teams per conference, the 1 seed gets a bye. Wild Card, Divisional, Conference, Super Bowl.
-- Year loop: Training camp > Preseason (cut to 53) > Weeks 1-18 (trade deadline after Week 8) > Playoffs > Awards > Coach firings and hires > Retirements > Re-sign and tags > Free agency > Draft prep and combine > Draft (7 rounds) > Undrafted free agents > Offseason progression and aging > next season.
+- Year loop: Training camp > Preseason (3 games, then cut to 53) > Weeks 1-18 (trade deadline after Week 8) > Playoffs > Awards > Coach firings and hires > Retirements > Re-sign and tags > Free agency > Draft prep and combine > Draft (7 rounds) > Undrafted free agents > Offseason progression and aging > next season.
 
 ## Players
 - Positions: QB HB FB WR TE LT LG C RG RT LE RE DT LOLB MLB ROLB CB FS SS K P LS.
 - Attributes 0-99: physical (SPD ACC AGI COD STR JMP), general (AWR STA INJ TGH), passing (THP SAC MAC DAC RUN TUP PAC), ball carrier (CAR BCV TRK ELU SFA SPM JKM), receiving (CTH CIT SPC route running RLS), blocking (PBK RBK IBL), defense (TAK HTP PUR PRC BSH PMV FMV MCV ZCV PRS), kicking (KPW KAC RET).
 - Overall = a position-weighted formula. Each position has 2-4 archetypes.
 - Dev trait: Normal, Star, Superstar, X-Factor, which sets XP speed.
+- Hidden potential (ceiling OVR). Shown on the player card and roster as a letter grade (A+ to F) with a confidence level (Low, Medium, High, Exact). Confidence is low for rookies and exact by about year 4. The roster has a Projected column (expected OVR next season).
+- QB archetypes set running style: Scrambler and Improviser run (designed runs and scrambles, driven by SPD/ACC/AGI); Field General and Strong Arm stay in the pocket.
 - Also: age, years pro, injury status, contract, morale, personality type.
 - Roster: 53 active plus a 16-man practice squad, minimum 46 to play. The depth chart is auto-built and editable.
 
@@ -69,6 +71,7 @@ A single-player NFL general manager game modeled on Madden NFL's Franchise mode,
 
 ## Progression
 - XP from games and weekly training. Offseason progression and aging use per-position curves (RBs decline earliest, QBs latest).
+- Growth depends on age, dev trait, potential (the gap to the ceiling) and playing time (games started). See docs/DECISIONS.md.
 - Dev trait moves with performance, at most one tier down per year.
 - Retirement depends on age, overall and injuries.
 
@@ -91,7 +94,10 @@ Trade difficulty, salary cap on/off, injuries on/off and rate, trade deadline on
 
 ## Sim targets
 - Drive-by-drive sim from ratings. League averages: about 21-24 points per team per game, ~330 total yards, a realistic pass/run split, sacks, turnovers and injuries.
-- A clearly better roster should win about 65-75% of the time.
+- A clearly better roster (team rating 4-8 points higher) should win about 65-75% of the time.
+- A test sims the opening league for 50 seasons: the 4 best-rated teams must average 11-13 wins and the 4 worst 4-6. Upsets stay possible but uncommon.
+- Season stat leaders and league averages must fall in NFL ranges (tested). QB rushing: an elite runner like Lamar Jackson ~700-1,000 yards, a dual threat like Josh Allen ~450-650 with goal-line TDs, pocket passers under 150.
+- Preseason: 3 games per team vs non-division opponents before Week 1. They don't count in the standings; starters play about the first quarter, backups the rest; preseason stats are kept separately; the whole preseason can be simmed at once.
 - Simming a full season must take only a few seconds on a phone.
 
 ## Roster data

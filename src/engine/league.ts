@@ -1,13 +1,13 @@
 import { CONFIG, capForSeason } from '../config';
 import { TEAMS } from '../data/teams';
-import { SEED_ROSTERS } from '../data/seedRosters';
+import { QB_PROFILES, SEED_ROSTERS } from '../data/seedRosters';
 import { Rng } from './rng';
 import { createPlayer, depthSlotOvr } from './playerGen';
 import { ROSTER_TEMPLATE, ROSTER_MINIMUMS, STARTERS } from './positions';
 import { buildContract, defaultTerms, minSalary, teamPayroll } from './contracts';
 import { autoDepth } from './depth';
-import { buildSchedule } from './schedule';
-import { POSITIONS, type DevTrait, type League, type Player, type Pos, type Settings, type Team } from './types';
+import { buildPreseason, buildSchedule } from './schedule';
+import { POSITIONS, type Attr, type DevTrait, type League, type Player, type Pos, type Settings, type Team } from './types';
 
 export const DEFAULT_SETTINGS: Settings = {
   injuries: true,
@@ -27,6 +27,8 @@ export interface SeedPlayer {
   age: number;
   ovr: number;
   dev?: DevTrait;
+  archetype?: string;
+  physical?: Partial<Record<Attr, number>>;
 }
 
 export function parseSeedLine(line: string): SeedPlayer | null {
@@ -35,7 +37,16 @@ export function parseSeedLine(line: string): SeedPlayer | null {
   const [pos, full, age, ovr, dev] = parts;
   if (!(POSITIONS as readonly string[]).includes(pos)) return null;
   const sp = full.indexOf(' ');
+  const prof = pos === 'QB' ? QB_PROFILES[full] : undefined;
+  let physical: Partial<Record<Attr, number>> | undefined;
+  if (prof) {
+    const { archetype: _a, ...rest } = prof;
+    void _a;
+    physical = rest;
+  }
   return {
+    archetype: prof?.archetype,
+    physical,
     pos: pos as Pos,
     first: sp > 0 ? full.slice(0, sp) : full,
     last: sp > 0 ? full.slice(sp + 1) : '',
@@ -59,8 +70,8 @@ export function newPlayerId(league: League): number {
   return league.nextPlayerId++;
 }
 
-function addGenerated(league: League, rng: Rng, team: Team, pos: Pos, slot: number): Player {
-  const ovr = depthSlotOvr(rng, slot, STARTERS[pos]);
+function addGenerated(league: League, rng: Rng, team: Team, pos: Pos, slot: number, teamShift = 0): Player {
+  const ovr = depthSlotOvr(rng, slot, STARTERS[pos], teamShift);
   const age = Math.round(Math.max(21, Math.min(34, rng.normal(slot < STARTERS[pos] ? 27 : 25, 2.8))));
   const p = createPlayer(rng, newPlayerId(league), { pos, ovr, age });
   p.teamId = team.id;
@@ -94,11 +105,11 @@ function fitPayroll(league: League, team: Team) {
   }
 }
 
-export function fillRoster(league: League, rng: Rng, team: Team): void {
+export function fillRoster(league: League, rng: Rng, team: Team, teamShift = 0): void {
   const roster = Object.values(league.players).filter((p) => p.teamId === team.id);
   for (const pos of POSITIONS) {
     const have = roster.filter((p) => p.pos === pos).length;
-    for (let slot = have; slot < ROSTER_TEMPLATE[pos]; slot++) roster.push(addGenerated(league, rng, team, pos, slot));
+    for (let slot = have; slot < ROSTER_TEMPLATE[pos]; slot++) roster.push(addGenerated(league, rng, team, pos, slot, teamShift));
   }
   // Trim generated depth where seeds pushed a position over its template.
   while (roster.length > CONFIG.roster.maxActive) {
@@ -142,6 +153,7 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
     nextPlayerId: 1,
     nextGameId: 1,
     games: [],
+    preGames: [],
     boxScores: {},
     playoffSeeds: null,
     history: [],
@@ -155,23 +167,39 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
     for (const line of lines) {
       const s = parseSeedLine(line);
       if (!s) continue;
-      const p = createPlayer(rng, newPlayerId(league), { pos: s.pos, ovr: s.ovr, age: s.age, dev: s.dev, first: s.first, last: s.last, yearsPro: Math.max(0, s.age - 22) });
+      const p = createPlayer(rng, newPlayerId(league), { pos: s.pos, ovr: s.ovr, age: s.age, dev: s.dev, first: s.first, last: s.last, yearsPro: Math.max(0, s.age - 22), archetype: s.archetype, physical: s.physical });
       if (!s.dev) p.dev = p.ovr >= 90 ? 'Star' : p.dev === 'X-Factor' || p.dev === 'Superstar' ? 'Star' : p.dev;
       p.real = true;
       p.teamId = team.id;
       p.contract = veteranContract(rng, p, season);
       league.players[p.id] = p;
     }
-    fillRoster(league, rng, team);
+  }
+  // Teams with a stronger real core get better generated filler, and weaker ones worse.
+  const cores = league.teams.map((t) => coreRating(league, t.id));
+  const leagueCore = cores.reduce((a, b) => a + b, 0) / cores.length;
+  for (const team of league.teams) {
+    const c = CONFIG.seed;
+    const shift = Math.max(-c.fillerMaxShift, Math.min(c.fillerMaxShift, (cores[team.id] - leagueCore) * c.fillerCoreFactor));
+    fillRoster(league, rng, team, shift);
     fitPayroll(league, team);
     autoDepth(league, team);
   }
 
   league.games = buildSchedule(season, {}, rng, league.nextGameId);
   league.nextGameId += league.games.length;
+  league.preGames = buildPreseason(season, rng, league.nextGameId);
+  league.nextGameId += league.preGames.length;
   league.rng = rng.state;
   league.news.push({ season, week: 0, text: `Welcome to the ${league.teams[userTeamId].city} ${league.teams[userTeamId].name}. Training camp is open.` });
   return league;
+}
+
+/** Average OVR of a team's best seeded players (its real core): top 15, missing slots count as 70. */
+function coreRating(league: League, teamId: number): number {
+  const ovrs = Object.values(league.players).filter((p) => p.teamId === teamId).map((p) => p.ovr).sort((a, b) => b - a).slice(0, 15);
+  while (ovrs.length < 15) ovrs.push(70);
+  return ovrs.reduce((a, b) => a + b, 0) / ovrs.length;
 }
 
 /** Fresh contract at market value, used when filling rosters. */

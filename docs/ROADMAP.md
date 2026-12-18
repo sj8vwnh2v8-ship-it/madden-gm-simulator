@@ -20,6 +20,16 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Screens: Cap Sheet, Settings, Save/Load with export and import
 - [x] Tests: sim targets, cap math, schedule
 
+## Phase 1.1: Play-test fixes
+- [x] Team strength calibration: wider seed rating spread, team rating that predicts wins, sim sensitivity tuned
+- [x] Test: 50 simulated seasons, top-4 rated teams average 11-13 wins, bottom-4 average 4-6, clearly better roster wins 65-75%
+- [x] QB rushing: designed runs, scrambles, goal-line keepers and sneaks by archetype and SPD/ACC/AGI
+- [x] Test: league-wide season averages and stat leaders (passing, rushing, receiving, sacks, INTs, tackles, kicking) vs NFL ranges
+- [x] Hidden potential with letter grade and scouting confidence on roster and player card; Projected column
+- [x] Progression driven by age, dev trait, potential and playing time (offseason)
+- [x] Preseason: 3 games vs non-division opponents, starters play ~1 quarter, separate preseason stats, Sim whole preseason
+- [x] Save format v2 with migration of older saves
+
 ## Phase 2: Rebuild loop
 - [ ] Trades: one value function, value meter, trade block, Get Offers, counters, deadline
 - [ ] CPU-to-CPU trades
@@ -31,7 +41,7 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [ ] Rookie scale contracts and 5th-year option
 - [ ] Restructures, void years, full 5-year cap sheet including future dead money
 - [ ] Practice squad (16)
-- [ ] XP progression, weekly training, dev trait changes
+- [ ] In-season XP and weekly training, dev trait changes (offseason growth toward potential is done)
 - [ ] CPU AI cap discipline: always under the cap, sensible contracts, position minimums
 - [ ] Expand seed rosters to ~25 real players per team; CSV roster import
 

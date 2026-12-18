@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 1,
+  saveVersion: 2,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -36,7 +36,7 @@ export const CONFIG = {
   sim: {
     randomness: 1.0, // multiplier on noise; settings can change it
     // Scales every rating-difference effect. Tuned so a ~6-point starter OVR edge wins ~70%.
-    ratingImpact: 0.34,
+    ratingImpact: 0.43,
     passRateBase: 0.56,
     sackBase: 0.054,
     sackPerRushDiff: 0.0035,
@@ -47,14 +47,30 @@ export const CONFIG = {
     intBase: 0.023,
     runMeanBase: 4.75,
     runPerBlockDiff: 0.07,
-    runPerBackDiff: 0.04,
+    runPerBackDiff: 0.09,
+    rb1CarryShare: 0.56,
+    assistChance: 0.22,
+    redZoneRunPenalty: 0.5,
+    redZoneCompPenalty: 0.05,
     runSd: 2.8,
     breakawayChance: 0.055,
     breakawayMean: 13,
     fumbleRun: 0.009,
     fumbleCatch: 0.004,
     injuryPerPlay: 0.022,
-    scrambleChance: 0.035,
+    // QB rushing. mobility = (SPD+ACC+AGI)/3 mapped to 0..1 between these bounds.
+    qbMobilityFloor: 72,
+    qbMobilityRange: 24,
+    // Share of team run calls that are designed QB runs, at full mobility, by archetype.
+    qbDesignedRun: { Scrambler: 0.14, Improviser: 0.23, 'Field General': 0.02, 'Strong Arm': 0.03 } as Record<string, number>,
+    // Scramble chance per dropback: base + archetype rate x mobility.
+    scrambleBase: 0.018,
+    qbScramble: { Scrambler: 0.085, Improviser: 0.15, 'Field General': 0.025, 'Strong Arm': 0.03 } as Record<string, number>,
+    // Inside the 3: chance a run call is a QB keeper = base + archetype rate x power (TRK/BCV).
+    qbGoalLineBase: 0.04,
+    qbGoalLine: { Scrambler: 0.2, Improviser: 0.6, 'Field General': 0.06, 'Strong Arm': 0.08 } as Record<string, number>,
+    qbSneakBase: 0.15, // 3rd/4th-and-1 QB sneak, plus power bonus
+    qbDesignedRunBonus: 1.0, // extra mean yards on designed QB runs (option reads)
     secondsPerRun: 36,
     secondsPerPassComplete: 31,
     secondsPerIncomplete: 6,
@@ -64,12 +80,33 @@ export const CONFIG = {
 
   progression: {
     speed: 1.0,
-    // Age at which each position group stops improving and starts to decline.
+    // Age at which each position stops improving; decline starts two seasons later.
     peakAge: {
-      QB: 31, HB: 26, FB: 28, WR: 28, TE: 29, LT: 30, LG: 30, C: 30, RG: 30, RT: 30,
-      LE: 29, RE: 29, DT: 29, LOLB: 28, MLB: 28, ROLB: 28, CB: 28, FS: 29, SS: 29, K: 34, P: 34, LS: 34,
+      QB: 30, HB: 25, FB: 27, WR: 27, TE: 28, LT: 29, LG: 29, C: 29, RG: 29, RT: 29,
+      LE: 28, RE: 28, DT: 28, LOLB: 27, MLB: 27, ROLB: 27, CB: 27, FS: 28, SS: 28, K: 33, P: 33, LS: 33,
     } as Record<string, number>,
-    devBonus: { Normal: 0, Star: 1.5, Superstar: 3, 'X-Factor': 4 } as Record<string, number>,
+    // Growth phase: share of the gap to potential closed each offseason, by age (age <= key).
+    growthRateByAge: [[22, 0.36], [23, 0.32], [24, 0.28], [25, 0.25], [26, 0.22]] as [number, number][],
+    growthRateLate: 0.18,
+    primeGrowthRate: 0.12,
+    primeDrift: 0,
+    devGrowth: { Normal: 0.8, Star: 1.0, Superstar: 1.15, 'X-Factor': 1.3 } as Record<string, number>,
+    // Playing time multiplier: full-time starters develop faster than bench players.
+    playingTimeMin: 0.75,
+    playingTimeMax: 1.2,
+    fullTimeStarts: 12,
+    declineBase: 1.0,
+    declinePerYear: 1.3,
+    devDeclineRelief: { Normal: 0, Star: 0.3, Superstar: 0.6, 'X-Factor': 0.8 } as Record<string, number>,
+    youngNoise: 1.8,
+    oldNoise: 1.6,
+    potRevisionSd: 1.5,
+    // New players: [max age, mean headroom, sd] above current OVR, plus a dev-trait bonus.
+    headroomByAge: [[22, 13, 6], [23, 11, 5], [24, 7, 4.5], [25, 5, 4], [26, 3.5, 3], [27, 2, 2], [28, 1, 1.5]] as [number, number, number][],
+    devHeadroom: { Normal: 0, Star: 3, Superstar: 6, 'X-Factor': 8 } as Record<string, number>,
+    // Scouting confidence: +/- error band on displayed potential by accrued seasons.
+    potBandByYears: [8, 6, 4, 2] as number[],
+    potExactAfterYears: 4,
   },
 
   retirement: {
@@ -84,9 +121,22 @@ export const CONFIG = {
     maxAge: 32,
   },
 
+  // Weights for the team overall rating (starting lineup OVR). Tuned so the rating predicts wins.
+  teamRating: { QB: 3, HB: 0.8, WR: 1, TE: 0.8, OL: 0.9, DE: 1.1, DT: 0.9, LB: 0.8, CB: 1, S: 0.9, K: 0.3, P: 0.2 },
+
+  seed: {
+    // Generated filler players at a new league. Starters are replacement-level so the
+    // real cores decide team strength; teams with stronger cores also get better filler.
+    fillerStarterMean: 70,
+    fillerBackupMean: 63,
+    fillerDeepMean: 57,
+    fillerCoreFactor: 2.6, // filler OVR shift per point the team's real core is above league average
+    fillerMaxShift: 12,
+  },
+
   rookies: {
-    ovrMean: 58,
-    ovrSd: 7,
+    ovrMean: 60,
+    ovrSd: 8,
   },
 };
 

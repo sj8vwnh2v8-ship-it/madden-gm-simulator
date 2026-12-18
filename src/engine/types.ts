@@ -70,6 +70,8 @@ export interface Player {
   jersey: number;
   attrs: number[]; // indexed by ATTR_INDEX
   ovr: number;
+  pot: number; // hidden ceiling OVR
+  potNoise: number; // fixed scouting error (standard normal) for the displayed estimate
   dev: DevTrait;
   personality: Personality;
   morale: number; // 0-100
@@ -77,6 +79,7 @@ export interface Player {
   contract: Contract | null;
   injury: Injury | null;
   stats: Record<number, StatLine>; // by season (regular season)
+  preStats?: Record<number, StatLine>; // preseason games, current season only
   real: boolean; // from seed data (approximate)
   retired?: boolean;
 }
@@ -109,6 +112,7 @@ export interface Game {
   ot?: boolean;
   round?: PlayoffRound;
   neutral?: boolean;
+  preseason?: boolean; // week is 1-3 of the preseason; never counts in standings
 }
 
 export type PlayoffRound = 'Wild Card' | 'Divisional' | 'Conference' | 'Super Bowl';
@@ -167,13 +171,14 @@ export interface League {
   rng: RngState;
   season: number;
   phase: Phase;
-  week: number; // next week to play (1-18), or 19-22 in playoffs
+  week: number; // next week to play: preseason 1-3 (4 = preseason over), regular 1-18, playoffs 19-22
   userTeamId: number;
   teams: Team[];
   players: Record<number, Player>;
   nextPlayerId: number;
   nextGameId: number;
-  games: Game[]; // current season only
+  games: Game[]; // current season only (regular season and playoffs)
+  preGames: Game[]; // current season's preseason games
   boxScores: Record<number, BoxScore>; // current season only
   playoffSeeds: Record<Conference, number[]> | null;
   history: SeasonSummary[];

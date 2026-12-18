@@ -2,7 +2,8 @@ import { useMemo, useState } from 'react';
 import { useGame, useLeague } from '../store';
 import { Chips, DataTable, Header, type Column } from '../components';
 import { capHit, teamPlayers, yearsLeft } from '../../engine/contracts';
-import { DEV_SHORT, money, ovrClass } from '../format';
+import { CONF_SHORT, DEV_SHORT, gradeClass, money, ovrClass } from '../format';
+import { estimatedPotential, potentialConfidence, potentialGrade, projectedOvr } from '../../engine/progression';
 import { POSITION_GROUPS } from '../../engine/positions';
 import { POSITIONS, type Player } from '../../engine/types';
 import { CONFIG } from '../../config';
@@ -46,6 +47,37 @@ export function RosterScreen({ teamId }: { teamId?: number }) {
     },
     { key: 'pos', label: 'Pos', render: (p) => p.pos, sort: posOrder },
     { key: 'ovr', label: 'OVR', align: 'center', render: (p) => <span className={ovrClass(p.ovr)}>{p.ovr}</span>, sort: (p) => p.ovr },
+    {
+      key: 'pot',
+      label: 'Pot',
+      align: 'center',
+      render: (p) => {
+        const g = potentialGrade(estimatedPotential(p));
+        const c = potentialConfidence(p).level;
+        return (
+          <span title={`Potential ${g}, ${c} confidence`}>
+            <span className={gradeClass(g)}>{g}</span>
+            {CONF_SHORT[c] && <span className="conf">{CONF_SHORT[c]}</span>}
+          </span>
+        );
+      },
+      sort: (p) => estimatedPotential(p),
+    },
+    {
+      key: 'proj',
+      label: 'Proj',
+      align: 'center',
+      render: (p) => {
+        const n = projectedOvr(p, league.season, league.settings.progressionSpeed);
+        const d = n - p.ovr;
+        return (
+          <span>
+            {n} <span className={`small ${d > 0 ? 'good' : d < 0 ? 'bad' : 'muted'}`}>{d > 0 ? `+${d}` : d < 0 ? d : '·'}</span>
+          </span>
+        );
+      },
+      sort: (p) => projectedOvr(p, league.season, league.settings.progressionSpeed) - p.ovr,
+    },
     { key: 'age', label: 'Age', align: 'right', render: (p) => p.age, sort: (p) => p.age },
     { key: 'dev', label: 'Dev', align: 'center', render: (p) => (p.dev === 'Normal' ? <span className="muted">N</span> : <span className={`tag dev-${DEV_SHORT[p.dev]}`}>{DEV_SHORT[p.dev]}</span>), sort: (p) => ['Normal', 'Star', 'Superstar', 'X-Factor'].indexOf(p.dev) },
     { key: 'cap', label: 'Cap Hit', align: 'right', render: (p) => money(capHit(p, league.season)), sort: (p) => capHit(p, league.season) },
@@ -73,6 +105,9 @@ export function RosterScreen({ teamId }: { teamId?: number }) {
           ))}
         </select>
         <Chips value={filter} options={[...FILTERS]} onChange={setFilter} />
+        <div className="small muted" style={{ marginBottom: 6 }}>
+          Pot = scouted ceiling (L/M/H = low/medium/high confidence; no letter = exact). Proj = expected OVR next season.
+        </div>
         <DataTable rows={rows} columns={columns} rowKey={(p) => p.id} initialSort="ovr" onRowClick={(p) => navigate({ name: 'player', id: p.id })} />
       </div>
     </>

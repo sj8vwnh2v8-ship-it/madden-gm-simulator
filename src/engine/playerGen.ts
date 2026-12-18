@@ -1,8 +1,10 @@
 import { ATTRS, ATTR_INDEX, DEV_TRAITS, PERSONALITIES, type Attr, type DevTrait, type Personality, type Player, type Pos } from './types';
 import { ARCHETYPES, computeOvr, OVR_WEIGHTS, clampRating } from './ratings';
 import { JERSEY_RANGES } from './positions';
+import { initialPotential } from './progression';
 import { FIRST_NAMES, LAST_NAMES } from '../data/names';
 import type { Rng } from './rng';
+import { CONFIG } from '../config';
 
 // Typical physical profile (SPD ACC AGI COD STR JMP) for a 70-overall player at each position.
 const PHYSICAL: Record<Pos, [number, number, number, number, number, number]> = {
@@ -44,13 +46,25 @@ export interface GenOptions {
   first?: string;
   last?: string;
   yearsPro?: number;
+  /** Fixed attribute values (e.g. a seeded QB's real speed). The rest is tuned to hit the overall. */
+  physical?: Partial<Record<Attr, number>>;
 }
+
+/** Physical shifts by archetype (mainly QB run style). */
+const ARCHETYPE_PHYSICAL: Partial<Record<Pos, Record<string, Partial<Record<Attr, number>>>>> = {
+  QB: {
+    Scrambler: { SPD: 13, ACC: 11, AGI: 9, BCV: 12, ELU: 10 },
+    Improviser: { SPD: 6, ACC: 5, AGI: 5, BCV: 6, TRK: 6 },
+    'Field General': { SPD: -5, ACC: -3, AGI: -2 },
+    'Strong Arm': { SPD: -3, ACC: -2, AGI: -3 },
+  },
+};
 
 export function randomName(rng: Rng): [string, string] {
   return [rng.pick(FIRST_NAMES), rng.pick(LAST_NAMES)];
 }
 
-export function generateAttrs(rng: Rng, pos: Pos, target: number, archetype: string): number[] {
+export function generateAttrs(rng: Rng, pos: Pos, target: number, archetype: string, fixed: Partial<Record<Attr, number>> = {}): number[] {
   const a = new Array(ATTRS.length).fill(0).map(() => rng.int(18, 45));
   const shift = (target - 70) * 0.35;
   PHYSICAL[pos].forEach((v, i) => {
@@ -60,6 +74,7 @@ export function generateAttrs(rng: Rng, pos: Pos, target: number, archetype: str
   a[ATTR_INDEX.AWR] = clampRating(target + rng.normal(-2, 5));
   for (const s of SECONDARY[pos] ?? []) a[ATTR_INDEX[s]] = clampRating(target - 18 + rng.normal(0, 8));
 
+  for (const [k, v] of Object.entries(ARCHETYPE_PHYSICAL[pos]?.[archetype] ?? {})) a[ATTR_INDEX[k as Attr]] = clampRating(a[ATTR_INDEX[k as Attr]] + (v as number));
   const boosted = new Set(ARCHETYPES[pos][archetype] ?? []);
   const weighted = Object.keys(OVR_WEIGHTS[pos]) as Attr[];
   for (const w of weighted) {
@@ -67,11 +82,13 @@ export function generateAttrs(rng: Rng, pos: Pos, target: number, archetype: str
     a[ATTR_INDEX[w]] = clampRating(base + (boosted.has(w) ? 5 : -2));
   }
 
-  // Nudge the weighted attributes until the formula lands on the target overall.
-  for (let iter = 0; iter < 6; iter++) {
+  for (const [k, v] of Object.entries(fixed)) a[ATTR_INDEX[k as Attr]] = clampRating(v as number);
+  // Nudge the weighted attributes (except fixed ones) until the formula lands on the target overall.
+  const adjustable = weighted.filter((w) => !(w in fixed));
+  for (let iter = 0; iter < 8; iter++) {
     const diff = target - computeOvr(pos, a);
     if (diff === 0) break;
-    for (const w of weighted) a[ATTR_INDEX[w]] = clampRating(a[ATTR_INDEX[w]] + diff / 1.15);
+    for (const w of adjustable) a[ATTR_INDEX[w]] = clampRating(a[ATTR_INDEX[w]] + diff / 1.15);
   }
   for (let i = 0; i < a.length; i++) a[i] = Math.max(12, a[i]);
   return a;
@@ -93,8 +110,10 @@ export function randomDev(rng: Rng, ovr: number, age: number): DevTrait {
 export function createPlayer(rng: Rng, id: number, opts: GenOptions): Player {
   const archetypes = Object.keys(ARCHETYPES[opts.pos]);
   const archetype = opts.archetype && archetypes.includes(opts.archetype) ? opts.archetype : rng.pick(archetypes);
-  const attrs = generateAttrs(rng, opts.pos, opts.ovr, archetype);
+  const attrs = generateAttrs(rng, opts.pos, opts.ovr, archetype, opts.physical);
   const [first, last] = opts.first && opts.last ? [opts.first, opts.last] : randomName(rng);
+  const ovr = computeOvr(opts.pos, attrs);
+  const dev = opts.dev ?? randomDev(rng, opts.ovr, opts.age);
   const [jlo, jhi] = JERSEY_RANGES[opts.pos];
   return {
     id,
@@ -106,8 +125,10 @@ export function createPlayer(rng: Rng, id: number, opts: GenOptions): Player {
     yearsPro: opts.yearsPro ?? Math.max(0, opts.age - rng.int(21, 23)),
     jersey: rng.int(jlo, jhi),
     attrs,
-    ovr: computeOvr(opts.pos, attrs),
-    dev: opts.dev ?? randomDev(rng, opts.ovr, opts.age),
+    ovr,
+    pot: initialPotential(rng, ovr, opts.age, dev),
+    potNoise: Math.max(-2, Math.min(2, rng.normal(0, 1))),
+    dev,
     personality: rng.pick(PERSONALITIES) as Personality,
     morale: 70 + rng.int(0, 20),
     teamId: null,
@@ -119,10 +140,12 @@ export function createPlayer(rng: Rng, id: number, opts: GenOptions): Player {
 }
 
 /** Rough overall for a generated depth player given his slot on the depth chart (0 = starter). */
-export function depthSlotOvr(rng: Rng, slot: number, starters: number): number {
+/** Overall for a generated depth player given his depth slot (0 = starter) and his team's quality shift. */
+export function depthSlotOvr(rng: Rng, slot: number, starters: number, teamShift = 0): number {
+  const c = CONFIG.seed;
   const starter = slot < starters;
-  const mean = starter ? 74 : slot === starters ? 66 : 60;
-  return Math.round(Math.max(45, Math.min(88, rng.normal(mean, starter ? 5 : 4))));
+  const mean = starter ? c.fillerStarterMean + teamShift : slot === starters ? c.fillerBackupMean + teamShift * 0.6 : c.fillerDeepMean + teamShift * 0.4;
+  return Math.round(Math.max(45, Math.min(86, rng.normal(mean, starter ? 4 : 4))));
 }
 
 export function rookieAge(rng: Rng): number {

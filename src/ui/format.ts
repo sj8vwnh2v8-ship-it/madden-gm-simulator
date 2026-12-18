@@ -63,7 +63,7 @@ export function statSummary(p: Player, s: StatLine): string {
 export function phaseLabel(league: League): string {
   switch (league.phase) {
     case 'preseason':
-      return `${league.season} Preseason`;
+      return league.week <= 3 && (league.preGames ?? []).some((g) => !g.played) ? `${league.season} Preseason Week ${league.week}` : `${league.season} Cutdown to 53`;
     case 'regular':
       return `${league.season} Week ${Math.min(league.week, 18)}`;
     case 'playoffs':
@@ -71,4 +71,14 @@ export function phaseLabel(league: League): string {
     case 'seasonEnd':
       return `${league.season} Season Complete`;
   }
+}
+
+export const CONF_SHORT: Record<string, string> = { Low: 'L', Medium: 'M', High: 'H', Exact: '' };
+
+/** CSS class for a potential letter grade. */
+export function gradeClass(grade: string): string {
+  if (grade.startsWith('A')) return 'grade grade-a';
+  if (grade.startsWith('B')) return 'grade grade-b';
+  if (grade.startsWith('C')) return 'grade grade-c';
+  return 'grade grade-d';
 }

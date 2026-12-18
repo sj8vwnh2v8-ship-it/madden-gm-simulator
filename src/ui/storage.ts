@@ -1,3 +1,4 @@
+import { migrateLeague } from '../engine/migrate';
 import { get, set, del } from 'idb-keyval';
 import type { League } from '../engine/types';
 import { CONFIG } from '../config';
@@ -53,7 +54,7 @@ export function parseLeague(raw: string): League {
   if (!data || typeof data !== 'object' || !Array.isArray(data.teams) || !data.players || !Array.isArray(data.games) || !Array.isArray(data.rng))
     throw new Error('This file is not a GM Simulator save.');
   if (data.version > CONFIG.saveVersion) throw new Error('This save comes from a newer version of the app.');
-  return data;
+  return migrateLeague(data);
 }
 
 export function exportFileName(league: League): string {

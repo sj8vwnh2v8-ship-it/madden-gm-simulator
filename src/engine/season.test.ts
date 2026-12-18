@@ -29,6 +29,7 @@ describe('season loop', () => {
       advance(league);
       expect(league.season).toBe(season + 1);
       expect(league.games.length).toBe(272);
+      expect(league.preGames.length).toBe(48);
 
       // CPU teams are legal: 53 or fewer after the next preseason, minimums kept, under the cap.
       for (const t of league.teams) {
@@ -58,7 +59,8 @@ describe('season loop', () => {
   it('is deterministic from the seed', () => {
     const a = createLeague(77, 0);
     const b = createLeague(77, 0);
-    for (let i = 0; i < 4; i++) advance(a), advance(b);
+    for (let i = 0; i < 7; i++) advance(a), advance(b);
+    expect(a.preGames.map((g) => [g.hs, g.as])).toEqual(b.preGames.map((g) => [g.hs, g.as]));
     expect(a.games.map((g) => [g.hs, g.as])).toEqual(b.games.map((g) => [g.hs, g.as]));
   });
 

@@ -216,3 +216,10 @@ input[type='range'] { width: 140px; accent-color: var(--accent); }
   .team-grid { grid-template-columns: repeat(4, 1fr); }
   .content { padding: 16px; }
 }
+
+.grade { display: inline-block; min-width: 26px; padding: 1px 5px; border-radius: 6px; text-align: center; font-weight: 800; font-size: 12px; }
+.grade-a { background: #2ea04366; color: #7ee787; }
+.grade-b { background: #1f6feb44; color: #79c0ff; }
+.grade-c { background: #9e6a0344; color: #e3b341; }
+.grade-d { background: #6e768133; color: var(--muted); }
+.conf { font-size: 10px; color: var(--muted); margin-left: 3px; }

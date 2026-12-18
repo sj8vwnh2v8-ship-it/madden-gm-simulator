@@ -263,3 +263,35 @@ function assignWeeks(matchups: Matchup[], colors: number[], rng: Rng): number[] 
   fullColors.forEach((c, i) => (weekOf[c] = rest[i]));
   return weekOf;
 }
+
+/**
+ * Preseason: 3 weeks, every team plays 3 different non-division opponents, with
+ * 1 or 2 home games each. Random pairings, retried until valid.
+ */
+export function buildPreseason(season: number, rng: Rng, firstGameId: number, weeks = 3): Game[] {
+  const divOf = (id: number) => `${TEAMS[id].conf}-${TEAMS[id].div}`;
+  for (let attempt = 0; attempt < 500; attempt++) {
+    const met = new Set<string>();
+    const homes = new Array(TEAMS.length).fill(0);
+    const games: Game[] = [];
+    let ok = true;
+    for (let week = 1; week <= weeks && ok; week++) {
+      const open = rng.shuffle(TEAMS.map((_, i) => i));
+      while (open.length) {
+        const a = open.shift()!;
+        const idx = open.findIndex((b) => divOf(a) !== divOf(b) && !met.has(`${Math.min(a, b)}-${Math.max(a, b)}`));
+        if (idx < 0) {
+          ok = false;
+          break;
+        }
+        const b = open.splice(idx, 1)[0];
+        met.add(`${Math.min(a, b)}-${Math.max(a, b)}`);
+        const [home, away] = homes[a] < homes[b] || (homes[a] === homes[b] && rng.chance(0.5)) ? [a, b] : [b, a];
+        homes[home]++;
+        games.push({ id: firstGameId + games.length, season, week, home, away, played: false, preseason: true });
+      }
+    }
+    if (ok && homes.every((h) => h >= 1 && h <= 2)) return games;
+  }
+  throw new Error('Could not build a preseason schedule');
+}

@@ -53,36 +53,37 @@ export interface Lineup {
  * Picks the healthy players who take the field. Walks the depth chart in order and,
  * if a position runs dry, slides in the best healthy player from a fallback position.
  */
-export function buildLineup(league: League, team: Team): Lineup {
+export function buildLineup(league: League, team: Team, exclude?: Set<number>): Lineup {
   const used = new Set<number>();
   const roster = teamPlayers(league, team.id).filter(isHealthy);
+  // Excluded players (preseason starters after the first quarter) only play if nobody else can.
+  const free = (id: number, allowExcluded: boolean) => !used.has(id) && (allowExcluded || !exclude?.has(id));
   const take = (pos: Pos, n: number): Player[] => {
     const out: Player[] = [];
+    const add = (p: Player) => {
+      out.push(p);
+      used.add(p.id);
+    };
     for (const id of team.depth[pos] ?? []) {
       if (out.length >= n) break;
       const p = league.players[id];
-      if (p && p.teamId === team.id && isHealthy(p) && !used.has(id)) {
-        out.push(p);
-        used.add(id);
-      }
+      if (p && p.teamId === team.id && isHealthy(p) && free(id, false)) add(p);
     }
-    for (const fb of [pos, ...FALLBACKS[pos]]) {
-      if (out.length >= n) break;
-      const cands = roster
-        .filter((p) => p.pos === fb && !used.has(p.id))
-        .sort((a, b) => computeOvr(pos, b.attrs) - computeOvr(pos, a.attrs));
-      for (const p of cands) {
+    for (const allowExcluded of exclude ? [false, true] : [false]) {
+      for (const fb of [pos, ...FALLBACKS[pos]]) {
         if (out.length >= n) break;
-        out.push(p);
-        used.add(p.id);
+        const cands = roster.filter((p) => p.pos === fb && free(p.id, allowExcluded)).sort((a, b) => computeOvr(pos, b.attrs) - computeOvr(pos, a.attrs));
+        for (const p of cands) {
+          if (out.length >= n) break;
+          add(p);
+        }
       }
-    }
-    if (out.length < n) {
-      const cands = roster.filter((p) => !used.has(p.id)).sort((a, b) => computeOvr(pos, b.attrs) - computeOvr(pos, a.attrs));
-      for (const p of cands) {
-        if (out.length >= n) break;
-        out.push(p);
-        used.add(p.id);
+      if (out.length < n) {
+        const cands = roster.filter((p) => free(p.id, allowExcluded)).sort((a, b) => computeOvr(pos, b.attrs) - computeOvr(pos, a.attrs));
+        for (const p of cands) {
+          if (out.length >= n) break;
+          add(p);
+        }
       }
     }
     return out;
