@@ -1,6 +1,6 @@
 import { it } from 'vitest';
 import { createLeague } from '../engine/league';
-import { advance, simToEndOfRegularSeason, cutToMax } from '../engine/season';
+import { advance, simOffseason, simToEndOfRegularSeason, cutToMax } from '../engine/season';
 import { teamRating } from '../engine/teamRating';
 import { buildLineup } from '../engine/depth';
 import { computeRecords } from '../engine/standings';
@@ -27,7 +27,7 @@ it('spread', () => {
     console.log(`yr ${l.season} rating ${mean.toFixed(1)} sd ${sds.at(-1)!.toFixed(2)} starters ${sd(st)} QBs ${sd(qbs)}`);
     if (y === 0 || y === N - 1) console.log(`season ${l.season}: ratings ${Math.min(...r).toFixed(1)}..${Math.max(...r).toFixed(1)} sd ${sds.at(-1)!.toFixed(2)}`, order.slice(0, 4).map((i) => `${l.teams[i].abbr}:${r[i].toFixed(1)}/${w[i]}`).join(' '), '|', order.slice(-4).map((i) => `${l.teams[i].abbr}:${r[i].toFixed(1)}/${w[i]}`).join(' '));
     while (l.phase !== 'seasonEnd') advance(l);
-    advance(l);
+    simOffseason(l);
   }
   const avg = (a: number[]) => a.reduce((x, y) => x + y, 0) / a.length;
   const mx = avg(xs), my = avg(ys);

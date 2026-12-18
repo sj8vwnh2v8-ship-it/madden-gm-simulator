@@ -65,12 +65,34 @@ export function capHit(p: Player, season: number): number {
   return y ? y.base + y.proration : 0;
 }
 
+/** Last real (non-void) season of the deal. */
 export function contractEndSeason(c: Contract): number {
-  return c.years[c.years.length - 1].season;
+  for (let i = c.years.length - 1; i >= 0; i--) if (!c.years[i].void) return c.years[i].season;
+  return c.years[0].season;
 }
 
 export function yearsLeft(c: Contract, season: number): number {
-  return c.years.filter((y) => y.season >= season).length;
+  return c.years.filter((y) => y.season >= season && !y.void).length;
+}
+
+/** Average yearly cost of the deal's real seasons ($K). */
+export function contractApy(c: Contract): number {
+  const real = c.years.filter((y) => !y.void);
+  return real.length ? Math.round(real.reduce((s, y) => s + y.base + y.proration, 0) / real.length) : 0;
+}
+
+/** Total value of the real seasons ($K). */
+export function contractTotal(c: Contract): number {
+  return c.years.filter((y) => !y.void).reduce((s, y) => s + y.base + y.proration, 0);
+}
+
+export function contractGuaranteed(c: Contract): number {
+  return c.signingBonus + c.years.reduce((s, y) => s + y.gtd, 0);
+}
+
+/** Proration still to be charged in seasons at or after `season` (what a cut or trade accelerates). */
+export function remainingProration(c: Contract, season: number): number {
+  return c.years.filter((y) => y.season >= season).reduce((s, y) => s + y.proration, 0);
 }
 
 /** Dead money created by cutting the player now: every remaining proration plus remaining guaranteed base. */
@@ -88,22 +110,29 @@ export function capSavingsIfCut(p: Player, season: number): number {
  * Restructure: converts this season's base salary above the minimum into signing bonus,
  * prorated over the remaining years (at most 5). Returns this season's cap savings.
  */
-export function restructureContract(p: Player, season: number): number {
+export function restructureContract(p: Player, season: number, voidYears = 0): number {
   const c = p.contract;
   if (!c) return 0;
-  const rest = c.years.filter((y) => y.season >= season);
-  const now = rest[0];
-  if (!now || now.season !== season || rest.length < 2) return 0;
+  const now = c.years.find((y) => y.season === season);
+  if (!now || now.void) return 0;
   const convert = Math.max(0, now.base - minSalary(p.yearsPro));
   if (convert < 1000) return 0;
+  // Void years extend the proration window past the real end of the deal.
+  for (let i = 0; i < voidYears; i++) {
+    const last = c.years[c.years.length - 1];
+    c.years.push({ season: last.season + 1, base: 0, proration: 0, gtd: 0, void: true });
+  }
+  const rest = c.years.filter((y) => y.season >= season);
+  if (rest.length < 2) return 0;
   const spread = rest.slice(0, Math.min(rest.length, CONFIG.cap.maxBonusProrationYears));
   const per = Math.floor(convert / spread.length);
+  const first = per + (convert - per * spread.length);
   now.base -= convert;
   now.gtd = Math.min(now.gtd, now.base);
-  spread.forEach((y, i) => (y.proration += per + (i === 0 ? convert - per * spread.length : 0)));
+  spread.forEach((y, i) => (y.proration += i === 0 ? first : per));
   c.signingBonus += convert;
   c.restructured = season;
-  return convert - (per + convert - per * spread.length);
+  return convert - first;
 }
 
 /** The 53-man (active) roster. Practice squad players are not included. */
@@ -191,6 +220,39 @@ export function releasePlayer(league: League, p: Player): number {
   p.contract = null;
   p.ps = false;
   return dead;
+}
+
+/** Restructure preview: this season's savings, without changing the deal. */
+export function restructureSavings(p: Player, season: number, voidYears = 0): number {
+  if (!p.contract) return 0;
+  const copy: Player = { ...p, contract: structuredClone(p.contract) };
+  return restructureContract(copy, season, voidYears);
+}
+
+export function canRestructure(p: Player, season: number): boolean {
+  const c = p.contract;
+  if (!c || c.tag || c.tender || p.ps) return false;
+  const now = contractYear(c, season);
+  return !!now && !now.void && now.base - minSalary(p.yearsPro) >= 1000 && c.years.some((y) => y.season > season);
+}
+
+/**
+ * Trade accounting: the old team keeps every remaining bonus proration as dead money now;
+ * the new team takes the remaining base salaries (and their guarantees).
+ */
+export function transferContract(league: League, p: Player, toTeam: number) {
+  if (p.teamId === null) return;
+  const from = league.teams[p.teamId];
+  if (p.contract) {
+    const dead = remainingProration(p.contract, league.season);
+    if (dead > 0) from.deadMoney[league.season] = (from.deadMoney[league.season] ?? 0) + dead;
+    p.contract.years = p.contract.years.filter((y) => !y.void || y.season < league.season);
+    for (const y of p.contract.years) if (y.season >= league.season) y.proration = 0;
+    p.contract.signingBonus = 0;
+  }
+  for (const pos of Object.keys(from.depth) as Pos[]) from.depth[pos] = from.depth[pos]!.filter((id) => id !== p.id);
+  p.teamId = toTeam;
+  p.ps = false;
 }
 
 /** Signing is blocked when the cap is on and the first-year hit does not fit. */

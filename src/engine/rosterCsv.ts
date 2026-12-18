@@ -51,7 +51,85 @@ export interface RosterRow {
   attrs?: Partial<Record<Attr, number>>;
   gen?: boolean;
   detail?: Contract;
+  reserve?: boolean; // nflverse RES (injured reserve etc.): kept only while the team has room on the 53
   line: number;
+}
+
+// ---------------------------------------------------------------------------
+// nflverse / nflreadr roster files (load_rosters): season, team, position,
+// depth_chart_position, status, full_name, birth_date, years_exp, college, jersey_number,
+// entry_year, draft_club, draft_number. They have no ratings or contracts: players already
+// in the league keep theirs, new players get an estimate from draft slot and experience.
+// ---------------------------------------------------------------------------
+
+const NFLVERSE_TEAM: Record<string, string> = { LA: 'LAR', STL: 'LAR', SD: 'LAC', OAK: 'LV', WSH: 'WAS', JAC: 'JAX' };
+const SIDES: Record<string, [Pos, Pos]> = { T: ['LT', 'RT'], OT: ['LT', 'RT'], G: ['LG', 'RG'], OG: ['LG', 'RG'], DE: ['LE', 'RE'], EDGE: ['LE', 'RE'], OLB: ['LOLB', 'ROLB'], S: ['FS', 'SS'] };
+const DIRECT: Record<string, Pos> = { RB: 'HB', HB: 'HB', NT: 'DT', DL: 'DT', ILB: 'MLB', LB: 'MLB', MLB: 'MLB', DB: 'CB', OL: 'LG', SAF: 'SS' };
+
+export function isNflverseRoster(header: string[]): boolean {
+  return header.includes('full_name') && header.includes('depth_chart_position') && !header.includes('pos');
+}
+
+/** Rough OVR for a real player with no ratings in the file: draft slot, years in the league, age. */
+export function estimateOvr(pick: number | undefined, exp: number, age: number, pos: Pos): number {
+  const start = pick === undefined ? 56 : pick <= 10 ? 72 : pick <= 32 ? 69 : pick <= 64 ? 65 : pick <= 100 ? 62 : pick <= 160 ? 59 : 57;
+  let ovr = start + Math.min(exp, 5) * 2.2;
+  if (exp >= 3) ovr = Math.max(ovr, 64); // still in the league after three years
+  if (age > 31 && pos !== 'K' && pos !== 'P' && pos !== 'LS') ovr -= (age - 31) * 1.5;
+  return Math.round(Math.max(50, Math.min(84, ovr)));
+}
+
+const SIDE_PAIR: Partial<Record<Pos, Pos>> = { LT: 'RT', RT: 'LT', LG: 'RG', RG: 'LG', LE: 'RE', RE: 'LE', LOLB: 'ROLB', ROLB: 'LOLB', FS: 'SS', SS: 'FS' };
+
+function ageOn(birth: string, season: number): number | undefined {
+  const m = /^(\d{4})-(\d{2})-(\d{2})/.exec(birth.trim());
+  if (!m) return undefined;
+  const [y, mo, d] = [Number(m[1]), Number(m[2]), Number(m[3])];
+  return season - y - (mo > 9 || (mo === 9 && d > 1) ? 1 : 0); // age on Sept 1
+}
+
+/** Converts nflverse records to this game's columns. Released, retired and other inactive rows are skipped. */
+function fromNflverse(objs: Record<string, string>[]): { recs: (Record<string, string> | null)[]; skipped: number } {
+  const sideCount = new Map<string, number>();
+  let skipped = 0;
+  const recs = objs.map((r) => {
+    const status = (r.status ?? '').toUpperCase();
+    const ps = /^(DEV|PRA|PS|P)$/.test(status);
+    const reserve = /^(RES|PUP|NFI|SUS)$/.test(status);
+    if (status !== 'ACT' && !ps && !reserve) {
+      skipped++;
+      return null;
+    }
+    const team = NFLVERSE_TEAM[(r.team ?? '').toUpperCase()] ?? (r.team ?? '').toUpperCase();
+    const raw = (r.depth_chart_position || r.position || '').toUpperCase();
+    let pos: string = raw;
+    if (SIDES[raw]) {
+      const k = `${team}-${raw}`;
+      const n = sideCount.get(k) ?? 0;
+      sideCount.set(k, n + 1);
+      pos = SIDES[raw][n % 2];
+    } else if (DIRECT[raw]) pos = DIRECT[raw];
+    const season = Number(r.season) || CONFIG.startSeason;
+    const exp = num(r.years_exp) ?? 0;
+    const age = ageOn(r.birth_date ?? '', season) ?? 22 + exp;
+    const pick = num(r.draft_number);
+    const entry = num(r.entry_year) ?? num(r.rookie_year) ?? season - exp;
+    const drafted = !!r.draft_club && pick !== undefined;
+    return {
+      team,
+      status: ps ? 'PS' : reserve ? 'RES' : '53',
+      pos,
+      name: r.full_name || `${r.first_name ?? ''} ${r.last_name ?? ''}`,
+      age: String(age),
+      exp: String(exp),
+      ovr: '',
+      est: String(estimateOvr(drafted ? pick : undefined, exp, age, (POSITIONS as readonly string[]).includes(pos) ? (pos as Pos) : 'WR')),
+      draft: drafted ? `${entry}-${Math.min(7, Math.ceil(pick! / 32))}-${pick}` : `${entry}-UDFA`,
+      jersey: r.jersey_number ?? '',
+      college: (r.college ?? '').split(';')[0].trim(),
+    };
+  });
+  return { recs, skipped };
 }
 
 /** Exact contract text for the detail column. */
@@ -99,10 +177,14 @@ export function formatDraft(d: DraftInfo | null | undefined, fallbackYear?: numb
 }
 
 /** Parses roster CSV text. Rows with problems are skipped and reported in `errors`. */
-export function parseRosterCsv(text: string, defaultTeam?: string): { rows: RosterRow[]; errors: string[] } {
+export function parseRosterCsv(text: string, defaultTeam?: string): { rows: RosterRow[]; errors: string[]; skipped: number } {
   const rows: RosterRow[] = [];
   const errors: string[] = [];
-  parseCsvObjects(text).forEach((r, i) => {
+  let objs: (Record<string, string> | null)[] = parseCsvObjects(text);
+  let skipped = 0;
+  if (objs.length && isNflverseRoster(Object.keys(objs[0]!))) ({ recs: objs, skipped } = fromNflverse(objs as Record<string, string>[]));
+  objs.forEach((r, i) => {
+    if (!r) return;
     const line = i + 2;
     const pos = (r.pos ?? '').toUpperCase() as Pos;
     if (!(POSITIONS as readonly string[]).includes(pos)) return void errors.push(`Row ${line}: unknown position "${r.pos ?? ''}"`);
@@ -117,7 +199,8 @@ export function parseRosterCsv(text: string, defaultTeam?: string): { rows: Rost
       if (v !== undefined) attrs[a] = clampRating(v);
     }
     const hasAttrs = Object.keys(attrs).length >= 20;
-    if (ovr === undefined && !hasAttrs) return void errors.push(`Row ${line}: missing ovr for ${first} ${last}`);
+    const est = num(r.est);
+    if (ovr === undefined && !hasAttrs && est === undefined) return void errors.push(`Row ${line}: missing ovr for ${first} ${last}`);
     const devRaw = (r.dev ?? '').trim();
     const dev = DEV_CODES[devRaw.toUpperCase()] ?? (DEV_TRAITS as readonly string[]).find((d) => d.toLowerCase() === devRaw.toLowerCase());
     const apy = num(r.apy);
@@ -126,12 +209,13 @@ export function parseRosterCsv(text: string, defaultTeam?: string): { rows: Rost
     rows.push({
       team: (r.team || defaultTeam || '').toUpperCase() || undefined,
       ps: /^ps$/i.test(r.status ?? ''),
+      reserve: /^res$/i.test(r.status ?? '') || undefined,
       pos,
       first,
       last,
       age: Math.round(age),
       exp: num(r.exp),
-      ovr: Math.max(30, Math.min(99, Math.round(ovr ?? 50))),
+      ovr: Math.max(30, Math.min(99, Math.round(ovr ?? est ?? 50))),
       ovrSet: ovr !== undefined,
       dev: dev as DevTrait | undefined,
       draft: parseDraft(r.draft),
@@ -146,7 +230,7 @@ export function parseRosterCsv(text: string, defaultTeam?: string): { rows: Rost
       line,
     });
   });
-  return { rows, errors };
+  return { rows, errors, skipped };
 }
 
 /** A contract from the row's columns, or an estimate when they are blank or already expired. */
@@ -288,10 +372,14 @@ export interface ImportSummary {
   added: number; // new players
   updated: number; // players already in the league, updated in place (stats kept)
   removed: number; // left out of the file: now free agents
+  skipped: number; // rows for released, retired or inactive players (nflverse files)
+  reserve: number; // reserve-list players left off because the team's 53 was full
   errors: string[];
 }
 
-const nameKey = (first: string, last: string) => `${first} ${last}`.toLowerCase().replace(/[^a-z0-9 ]/g, '').trim();
+/** Name match key: case, punctuation and suffixes (Jr., III) don't matter. */
+const nameKey = (first: string, last: string) =>
+  `${first} ${last}`.toLowerCase().replace(/[^a-z0-9 ]/g, '').replace(/\s+(jr|sr|ii|iii|iv|v)$/, '').replace(/\s+/g, ' ').trim();
 
 /**
  * Sets the rosters of every team named in the file. Players already in the league are matched
@@ -300,16 +388,30 @@ const nameKey = (first: string, last: string) => `${first} ${last}`.toLowerCase(
  * money: this is a data correction, not a release).
  */
 export function importRosterCsv(league: League, text: string, rng: Rng): ImportSummary {
-  const { rows, errors } = parseRosterCsv(text);
+  const { rows, errors, skipped } = parseRosterCsv(text);
   const byAbbr = new Map(league.teams.map((t) => [t.abbr, t]));
   const teamsInFile = new Set<number>();
   const valid: RosterRow[] = [];
-  for (const r of rows) {
+  const active = new Map<number, number>();
+  const withPs = new Set<number>();
+  let reserve = 0;
+  // Active rows first, then reserve-list rows while the team has room on the 53.
+  const ordered = [...rows.filter((r) => !r.reserve), ...rows.filter((r) => r.reserve)];
+  for (const r of ordered) {
     const t = r.team ? byAbbr.get(r.team) : undefined;
     if (!t) {
       errors.push(`Row ${r.line}: unknown team "${r.team ?? ''}" for ${r.first} ${r.last}`);
       continue;
     }
+    if (r.reserve) {
+      if ((active.get(t.id) ?? 0) >= CONFIG.roster.maxActive) {
+        reserve++;
+        continue;
+      }
+      r.reserve = undefined;
+    }
+    if (r.ps) withPs.add(t.id);
+    else active.set(t.id, (active.get(t.id) ?? 0) + 1);
     teamsInFile.add(t.id);
     valid.push(r);
   }
@@ -336,11 +438,15 @@ export function importRosterCsv(league: League, text: string, rng: Rng): ImportS
     }
     used.add(old.id);
     updated++;
+    // Same spot on the other side (LT/RT, LE/RE...): keep the side he already plays.
+    if (!r.ovrSet && SIDE_PAIR[old.pos] === r.pos) r.pos = old.pos;
     updatePlayerFromRow(rng, league, old, r, t.id);
   }
   let removed = 0;
   for (const p of Object.values(league.players)) {
     if (p.teamId === null || !teamsInFile.has(p.teamId) || used.has(p.id)) continue;
+    // Files without practice squads (like nflverse week snapshots) leave practice squads alone.
+    if (p.ps && !withPs.has(p.teamId)) continue;
     p.teamId = null;
     p.contract = null;
     p.ps = false;
@@ -351,7 +457,7 @@ export function importRosterCsv(league: League, text: string, rng: Rng): ImportS
     const team = league.teams[id];
     if (team.depthAuto) autoDepth(league, team);
   }
-  return { teams: [...teamsInFile].map((id) => league.teams[id].abbr), added, updated, removed, errors };
+  return { teams: [...teamsInFile].map((id) => league.teams[id].abbr), added, updated, removed, skipped, reserve, errors };
 }
 
 /** Applies a row to a player already in the league, keeping his id, stats and history. */
@@ -368,6 +474,9 @@ function updatePlayerFromRow(rng: Rng, league: League, p: Player, r: RosterRow, 
   if (r.attrs) {
     p.attrs = fresh.attrs;
     p.ovr = fresh.ovr;
+  } else if (!r.ovrSet) {
+    // No ratings in the file (e.g. nflverse): he keeps his own, re-fit if his position changed.
+    if (posChanged) setRatings(p, p.attrs, { ...r, ovr: p.ovr, ovrSet: true });
   } else if (posChanged || computeOvr(p.pos, p.attrs) !== r.ovr) {
     // No attribute columns: keep his ratings profile and move it to the new overall.
     setRatings(p, p.attrs, { ...r, ovrSet: true });

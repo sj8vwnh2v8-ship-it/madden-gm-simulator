@@ -7,6 +7,8 @@ import { ROSTER_TEMPLATE, ROSTER_MINIMUMS, STARTERS } from './positions';
 import { buildContract, defaultTerms, practiceSquad, practiceSquadContract, teamPayroll, teamPlayers } from './contracts';
 import { estimatedContract, parseRosterCsv, playerFromRow } from './rosterCsv';
 import { buildDraftClass } from './draft';
+import { ensurePicks } from './picks';
+import { defaultScouting } from './scouting';
 import { autoDepth } from './depth';
 import { buildPreseason, buildSchedule } from './schedule';
 import { POSITIONS, type League, type Player, type Pos, type Settings, type Team } from './types';
@@ -18,6 +20,8 @@ export const DEFAULT_SETTINGS: Settings = {
   simRandomness: 1,
   progressionSpeed: 1,
   tradeDifficulty: 'Normal',
+  tradeDeadline: true,
+  draftClassStrength: 0,
 };
 
 export function newPlayerId(league: League): number {
@@ -120,6 +124,18 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
     prevDivRank: {},
     draftClass: [],
     draftYear: season + 1,
+    picks: [],
+    nextPickId: 1,
+    draftOrder: null,
+    draft: null,
+    fa: null,
+    scouting: defaultScouting(season + 1),
+    trades: [],
+    offers: [],
+    nextOfferId: 1,
+    tradeBlock: [],
+    training: 'Balanced',
+    tagged: {},
   };
 
   for (const team of league.teams) {
@@ -143,6 +159,7 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
     autoDepth(league, team);
   }
   league.draftClass = buildDraftClass(league, rng, league.draftYear);
+  ensurePicks(league);
 
   league.games = buildSchedule(season, {}, rng, league.nextGameId);
   league.nextGameId += league.games.length;

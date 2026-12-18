@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 3,
+  saveVersion: 4,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -169,6 +169,117 @@ export const CONFIG = {
   rookies: {
     ovrMean: 60,
     ovrSd: 8,
+  },
+
+  // ---------------------------------------------------------------------------
+  // Phase 2: trades, re-signing, tags, free agency, scouting, draft, progression
+  // ---------------------------------------------------------------------------
+
+  offseason: {
+    maxRoster: 90, // offseason roster limit (cut to 53 after the preseason)
+    cpuTargetRoster: 62, // CPU teams stop adding bodies here before the draft
+    rookieReservePerPick: 1_400, // $K a CPU team keeps free per draft pick it holds
+    cpuCapBuffer: 3_000, // $K CPU teams keep free when signing veterans
+    maxVoidYears: 3,
+  },
+
+  trade: {
+    maxAssets: 6,
+    maxPlayers: 3,
+    deadlineWeek: 9, // trades allowed until the Week 9 games kick off (deadline after Week 8)
+    futureYears: 2, // picks this year plus the next 2
+    // Required surplus for the CPU side, by difficulty: flat points plus a share of what they give.
+    difficulty: {
+      Easy: { flat: 0, share: -0.05 },
+      Normal: { flat: 15, share: 0.06 },
+      Hard: { flat: 40, share: 0.15 },
+    } as Record<string, { flat: number; share: number }>,
+    // Player value: points for a prime player at the position's typical value, on the draft chart's scale.
+    ovrBase: 60, // value starts above this overall
+    ovrScale: 1000, // value of a 90 overall
+    ovrPower: 2.6,
+    positionPremium: {
+      QB: 1.9, HB: 0.65, FB: 0.25, WR: 1.0, TE: 0.75, LT: 1.1, LG: 0.75, C: 0.75, RG: 0.75, RT: 0.9,
+      LE: 1.1, RE: 1.1, DT: 0.95, LOLB: 0.8, MLB: 0.8, ROLB: 0.8, CB: 1.0, FS: 0.75, SS: 0.7, K: 0.15, P: 0.1, LS: 0.03,
+    } as Record<string, number>,
+    surplusPerMillion: 9, // points per $1M a year of contract surplus (fair APY minus cap hit)
+    surplusYears: 3,
+    rentalFactor: 0.75, // a player in the last year of his deal
+    devBonus: { Normal: 0, Star: 0.08, Superstar: 0.16, 'X-Factor': 0.25 } as Record<string, number>,
+    youthUpside: 0.35, // share of (potential value - current value) credited to young players
+    // Contending teams weight the present; rebuilding teams weight youth and picks.
+    contender: { pickMult: 0.8, oldMult: 1.1, youngMult: 0.95 },
+    rebuilder: { pickMult: 1.2, oldMult: 0.6, youngMult: 1.1 },
+    needMult: 1.15,
+    surplusMult: 0.85,
+    futurePickDiscount: 0.85, // per year out
+    // CPU activity
+    cpuTradesPerWeek: 0.35, // expected CPU-to-CPU trades in a normal week
+    deadlineBoost: 3, // multiplier in the last two weeks before the deadline
+    offseasonTrades: 3, // expected CPU-to-CPU trades during the offseason stages
+    draftTradeChance: 0.045, // per CPU pick: a team trades up into the slot
+    userOfferChance: 0.25, // weekly chance of an unsolicited offer for a player on your block
+  },
+
+  // Draft value chart (points by overall pick): exponential decay with a floor.
+  pickValue: { first: 1000, decay: 0.036, floor: 4 },
+
+  tags: {
+    franchiseTop: 5, // average of the top N salaries at the position
+    transitionTop: 10,
+    nonExclusiveFactor: 0.95,
+    priorRaise: 1.2, // a tag pays at least 120% of last year's salary
+    // RFA tender amounts ($K, 2026 values; they grow with the cap).
+    tender: { '1st': 7_460, '2nd': 5_350, original: 3_410, rofr: 3_330 } as Record<string, number>,
+    optionTopPick: 0.9, // 5th-year option for top-10 picks: share of the transition tag
+    optionOther: 0.7, // other first-rounders
+  },
+
+  freeAgency: {
+    frenzyHours: 12,
+    days: 3, // Day 1 is the Frenzy; Days 2 and 3 are the open market
+    // Chance a player holding an acceptable offer signs on Day 1 (the Frenzy), by overall:
+    // base + perOvr * (OVR - 70), clamped. Stars go fast; role players wait for Days 2-3.
+    dayOne: { base: 0.25, perOvr: 0.045, min: 0.12, max: 0.95 },
+    dayDecide: [0.7, 0.6] as number[], // Day 2, Day 3
+    askFloorShare: 0.88, // a player accepts an offer worth at least this share of his ask
+    askDecayPerDay: 0.1, // asks fall each day after the Frenzy as the market dries up
+    motivationWeight: 0.18, // top fit at all three motivations can make an offer feel this much bigger
+    personalityAsk: { 'Team Player': 0.97, Leader: 1.0, Competitor: 1.0, Steady: 0.98, Mercenary: 1.08, Diva: 1.06 } as Record<string, number>,
+    homeDiscount: 0.05, // own team's re-sign discount for loyal personalities
+    testMarketChance: { 'Team Player': 0.03, Leader: 0.05, Competitor: 0.08, Steady: 0.05, Mercenary: 0.22, Diva: 0.15 } as Record<string, number>,
+    contenderPull: 0.06, // veterans 78+ value a contender this much more (and a bad team this much less)
+    ringChase: 0.22, // extra chance a good veteran on a losing team tests the market (scaled by how bad the team was)
+    cpuOffersPerHour: 2,
+    udfaPerTeam: 8,
+  },
+
+  scouting: {
+    tierBonus: { 1: 0.05, 2: 0.15, 3: 0.25 } as Record<number, number>,
+    regional: 28, // progress from a regional pass on prospects in that region
+    nationalOnAll: 10, // the national scout's pass on everyone
+    nationalPass: 18, // Week 8 pass (all scouts) on their regions
+    focus: 45,
+    combine: 10,
+    // Displayed rating range half-width at 0 progress, shrinking to `minBand` at 100.
+    maxBand: 14,
+    minBand: 1,
+  },
+
+  xp: {
+    // In-season growth: XP per game played (more for starters) and per training week.
+    perGame: 8,
+    perStart: 10,
+    training: { Balanced: 6, Offense: 6, Defense: 6, 'Young Players': 6, Rest: 0 } as Record<string, number>,
+    focusBonus: 5, // extra XP for players the focus covers
+    threshold: 220, // XP for a +1 step on the position's key ratings (a young starter gains ~1 OVR a season)
+    devMult: { Normal: 0.8, Star: 1.0, Superstar: 1.25, 'X-Factor': 1.5 } as Record<string, number>,
+  },
+
+  devChange: {
+    upAge: 28, // only players this young can move up a tier
+    upChance: 0.3,
+    downChance: 0.35,
   },
 };
 

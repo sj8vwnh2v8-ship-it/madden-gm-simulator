@@ -8,7 +8,7 @@ import { createLeague } from './league';
 import { allTeamPlayers, capHit, practiceSquad, restructureContract, teamCapLimit, teamCapUsed, teamPlayers } from './contracts';
 import { buildDraftClass, draftOrder, exportDraftClass, importDraftClass, parseDraftCsv, runDraft } from './draft';
 import { applyPlayerEdit, editFromPlayer, shiftAttrsToOvr } from './editPlayer';
-import { advance, canMoveToPracticeSquad, moveToPracticeSquad, promoteFromPracticeSquad } from './season';
+import { advance, simOffseason, canMoveToPracticeSquad, moveToPracticeSquad, promoteFromPracticeSquad } from './season';
 import { computeOvr } from './ratings';
 import { Rng } from './rng';
 import { CONFIG } from '../config';
@@ -143,7 +143,7 @@ describe('draft', () => {
     const l = createLeague(9, 0);
     while (l.phase !== 'seasonEnd') advance(l);
     const year = l.draftYear;
-    advance(l);
+    simOffseason(l);
     const rookies = Object.values(l.players).filter((p) => p.draft?.year === year && p.teamId !== null);
     expect(rookies.length).toBeGreaterThan(180);
     expect(l.draftYear).toBe(year + 1);
@@ -199,5 +199,49 @@ describe('practice squad, restructures and the player editor', () => {
     expect(p.contract!.years.length).toBe(3);
     expect(p.contract!.signingBonus).toBe(6_000);
     expect(p.contract!.years.reduce((s, y) => s + y.base + y.proration, 0)).toBe(30_000);
+  });
+});
+
+describe('nflverse roster files', () => {
+  const header = 'season,team,position,depth_chart_position,jersey_number,status,full_name,first_name,last_name,birth_date,college,years_exp,entry_year,rookie_year,draft_club,draft_number';
+  const sample = [
+    header,
+    '2026,KC,RB,RB,9,ACT,Kenneth Walker III,Kenneth,Walker,2000-10-20,Michigan State,4,2022,2022,SEA,41',
+    '2026,LA,OL,T,77,ACT,Brand New Tackle,Brand,Tackle,2003-01-15,Iowa; Iowa State,0,2026,2026,LA,20',
+    '2026,KC,OL,G,70,ACT,Brand New Guard,Brand,Guard,2001-05-01,Texas,2,2024,2024,,',
+    '2026,KC,WR,WR,10,CUT,Released Guy,Released,Guy,1998-01-01,Ohio,5,2021,2021,,',
+    '2026,KC,DB,CB,25,RES,Hurt Corner,Hurt,Corner,1999-01-01,Utah,4,2022,2022,KC,100',
+  ].join('\n');
+
+  it('parses status, positions, age, draft slot and estimates ratings', () => {
+    const { rows, errors, skipped } = parseRosterCsv(sample);
+    expect(errors).toEqual([]);
+    expect(skipped).toBe(1);
+    const walker = rows.find((r) => r.last === 'Walker III')!;
+    expect(walker.pos).toBe('HB');
+    expect(walker.age).toBe(25);
+    expect(walker.ovrSet).toBe(false);
+    expect(walker.draft).toEqual({ year: 2022, round: 2, pick: 41 });
+    const t = rows.find((r) => r.last.endsWith('Tackle'))!;
+    expect(t.team).toBe('LAR');
+    expect(['LT', 'RT']).toContain(t.pos);
+    expect(t.college).toBe('Iowa');
+    expect(rows.find((r) => r.last.endsWith('Guard'))!.draft).toBeNull();
+    expect(rows.find((r) => r.last === 'Corner')!.reserve).toBe(true);
+  });
+
+  it('moves existing players by name (suffixes ignored), keeps their ratings and stats', () => {
+    const l = createLeague(41, 0);
+    const walker = Object.values(l.players).find((p) => p.first === 'Kenneth' && p.last.startsWith('Walker'))!;
+    walker.stats[2025] = { gp: 17, ry: 1200 };
+    const ovr = walker.ovr;
+    const kc = l.teams.find((t) => t.abbr === 'KC')!;
+    const r = importRosterCsv(l, sample, new Rng(l.rng));
+    expect(r.errors).toEqual([]);
+    expect(walker.teamId).toBe(kc.id);
+    expect(walker.ovr).toBe(ovr);
+    expect(walker.stats[2025].ry).toBe(1200);
+    // KC has room on the 53 in this file, so the reserve-list player is kept.
+    expect(Object.values(l.players).some((p) => p.last === 'Corner' && p.teamId === kc.id)).toBe(true);
   });
 });

@@ -54,3 +54,71 @@ export const CONFERENCES: Conference[] = ['AFC', 'NFC'];
 export function divisionTeamIds(conf: Conference, div: Division): number[] {
   return TEAMS.map((t, i) => ({ t, i })).filter(({ t }) => t.conf === conf && t.div === div).map(({ i }) => i);
 }
+
+export type HomeRegion = 'West' | 'Central' | 'Northeast' | 'Southeast';
+
+/** Static facts used by free agent motivations. Market: 3 = biggest. Titles: Super Bowl wins through the 2025 season. */
+export interface TeamInfo {
+  market: 1 | 2 | 3;
+  region: HomeRegion;
+  warm: boolean; // warm climate or dome
+  noTax: boolean; // no state income tax
+  titles: number;
+}
+
+const INFO: Record<string, TeamInfo> = {
+  BUF: { market: 1, region: 'Northeast', warm: false, noTax: false, titles: 0 },
+  MIA: { market: 2, region: 'Southeast', warm: true, noTax: true, titles: 2 },
+  NE: { market: 2, region: 'Northeast', warm: false, noTax: false, titles: 6 },
+  NYJ: { market: 3, region: 'Northeast', warm: false, noTax: false, titles: 1 },
+  BAL: { market: 2, region: 'Northeast', warm: false, noTax: false, titles: 2 },
+  CIN: { market: 1, region: 'Central', warm: false, noTax: false, titles: 0 },
+  CLE: { market: 1, region: 'Central', warm: false, noTax: false, titles: 0 },
+  PIT: { market: 2, region: 'Northeast', warm: false, noTax: false, titles: 6 },
+  HOU: { market: 3, region: 'Central', warm: true, noTax: true, titles: 0 },
+  IND: { market: 1, region: 'Central', warm: true, noTax: false, titles: 2 },
+  JAX: { market: 1, region: 'Southeast', warm: true, noTax: true, titles: 0 },
+  TEN: { market: 2, region: 'Southeast', warm: false, noTax: true, titles: 0 },
+  DEN: { market: 2, region: 'West', warm: false, noTax: false, titles: 3 },
+  KC: { market: 1, region: 'Central', warm: false, noTax: false, titles: 4 },
+  LV: { market: 2, region: 'West', warm: true, noTax: true, titles: 3 },
+  LAC: { market: 3, region: 'West', warm: true, noTax: false, titles: 0 },
+  DAL: { market: 3, region: 'Central', warm: true, noTax: true, titles: 5 },
+  NYG: { market: 3, region: 'Northeast', warm: false, noTax: false, titles: 4 },
+  PHI: { market: 3, region: 'Northeast', warm: false, noTax: false, titles: 2 },
+  WAS: { market: 3, region: 'Northeast', warm: false, noTax: false, titles: 3 },
+  CHI: { market: 3, region: 'Central', warm: false, noTax: false, titles: 1 },
+  DET: { market: 2, region: 'Central', warm: true, noTax: false, titles: 0 },
+  GB: { market: 1, region: 'Central', warm: false, noTax: false, titles: 4 },
+  MIN: { market: 2, region: 'Central', warm: true, noTax: false, titles: 0 },
+  ATL: { market: 2, region: 'Southeast', warm: true, noTax: false, titles: 0 },
+  CAR: { market: 2, region: 'Southeast', warm: true, noTax: false, titles: 0 },
+  NO: { market: 1, region: 'Southeast', warm: true, noTax: false, titles: 1 },
+  TB: { market: 2, region: 'Southeast', warm: true, noTax: true, titles: 2 },
+  ARI: { market: 2, region: 'West', warm: true, noTax: false, titles: 0 },
+  LAR: { market: 3, region: 'West', warm: true, noTax: false, titles: 2 },
+  SF: { market: 3, region: 'West', warm: true, noTax: false, titles: 5 },
+  SEA: { market: 2, region: 'West', warm: false, noTax: true, titles: 2 },
+};
+
+export function teamInfo(abbr: string): TeamInfo {
+  return INFO[abbr] ?? { market: 1, region: 'Central', warm: false, noTax: false, titles: 0 };
+}
+
+/** Region of a college for scouting and Close to Home (rough). */
+const COLLEGE_REGION: Record<string, HomeRegion> = {};
+for (const c of ['USC', 'UCLA', 'Oregon', 'Oregon State', 'Washington', 'Washington State', 'Stanford', 'California', 'Utah', 'Colorado', 'Arizona', 'Arizona State', 'BYU', 'Boise State', 'Fresno State', 'San Diego State', 'Montana', 'Sacramento State', 'Hawaii', 'Nevada', 'UNLV', 'San Jose State', 'Wyoming', 'Utah State', 'Air Force', 'New Mexico'])
+  COLLEGE_REGION[c] = 'West';
+for (const c of ['Texas', 'Texas A&M', 'Oklahoma', 'Oklahoma State', 'TCU', 'Baylor', 'Texas Tech', 'Houston', 'SMU', 'UTSA', 'Kansas', 'Kansas State', 'Iowa', 'Iowa State', 'Nebraska', 'Missouri', 'Minnesota', 'Wisconsin', 'Illinois', 'Northwestern', 'Purdue', 'Indiana', 'Notre Dame', 'Michigan', 'Michigan State', 'Ohio State', 'Toledo', 'Western Michigan', 'Cincinnati', 'North Dakota State', 'South Dakota State', 'North Texas', 'Arkansas', 'Tulsa', 'Northern Illinois', 'Central Michigan', 'Ball State', 'Bowling Green', 'Miami (OH)', 'Kent State', 'Eastern Michigan', 'Akron', 'Ohio'])
+  COLLEGE_REGION[c] = 'Central';
+for (const c of ['Penn State', 'Maryland', 'Rutgers', 'Pittsburgh', 'West Virginia', 'Boston College', 'Syracuse', 'Army', 'Navy', 'Virginia', 'Virginia Tech', 'James Madison', 'Temple', 'UConn', 'Buffalo', 'UMass', 'Delaware', 'Villanova', 'Penn', 'Harvard', 'Yale', 'Princeton'])
+  COLLEGE_REGION[c] = 'Northeast';
+for (const c of ['Alabama', 'Georgia', 'LSU', 'Florida', 'Florida State', 'Miami', 'Tennessee', 'Auburn', 'Ole Miss', 'South Carolina', 'Kentucky', 'Mississippi State', 'Vanderbilt', 'Clemson', 'Louisville', 'North Carolina', 'NC State', 'Duke', 'Wake Forest', 'Georgia Tech', 'UCF', 'Tulane', 'Memphis', 'Appalachian State', 'Liberty', 'South Florida', 'FAU', 'FIU', 'Troy', 'Southern Miss', 'Georgia Southern', 'Coastal Carolina', 'Jackson State', 'Alabama State', 'Florida A&M', 'Marshall', 'East Carolina', 'Charlotte', 'UAB', 'Louisiana Tech', 'Louisiana', 'South Alabama'])
+  COLLEGE_REGION[c] = 'Southeast';
+
+export function collegeRegion(college: string | undefined): HomeRegion {
+  if (college && COLLEGE_REGION[college]) return COLLEGE_REGION[college];
+  let h = 0;
+  for (const ch of college ?? '') h = (h * 31 + ch.charCodeAt(0)) >>> 0;
+  return (['West', 'Central', 'Northeast', 'Southeast'] as HomeRegion[])[h % 4];
+}

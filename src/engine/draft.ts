@@ -6,10 +6,13 @@ import { createPlayer } from './playerGen';
 import { estimatedPotential, potentialGrade } from './progression';
 import { computeRecords } from './standings';
 import { rookieContract, teamPlayers } from './contracts';
+import { chartValue, ensurePicks, pickLabel, pickValue } from './picks';
+import { executeTrade, offerKey } from './trade';
+import { resetScouting, scoutedBoard } from './scouting';
 import { ROSTER_TEMPLATE, STARTERS } from './positions';
 import { splitName } from './rosterCsv';
 import type { Rng } from './rng';
-import { DEV_TRAITS, POSITIONS, type DevTrait, type League, type Player, type Pos } from './types';
+import { DEV_TRAITS, POSITIONS, type DevTrait, type DraftSlot, type League, type PickAsset, type Player, type Pos, type TradeOffer } from './types';
 
 // ---------------------------------------------------------------------------
 // Draft classes
@@ -83,9 +86,11 @@ function generatedProspect(league: League, rng: Rng, year: number, ovr = generat
   return prospectFromRow(league, rng, { pos, first: '', last: '', college: rng.pick(COLLEGES), age, ovr }, year, false);
 }
 
+let classShift = 0;
+
 function generatedOvr(rng: Rng): number {
   const d = CONFIG.draft;
-  return Math.round(Math.max(d.ovrMin, Math.min(d.ovrMax, rng.normal(d.ovrMean, d.ovrSd))));
+  return Math.round(Math.max(d.ovrMin, Math.min(d.ovrMax, rng.normal(d.ovrMean + classShift, d.ovrSd))));
 }
 
 /**
@@ -101,6 +106,7 @@ function fillClass(league: League, rng: Rng, year: number, real: number): Player
 
 /** A full class for the given draft year: the real class file if there is one, filled out with generated prospects. */
 export function buildDraftClass(league: League, rng: Rng, year: number, csv = DRAFT_CLASS_CSV[year]): Player[] {
+  classShift = league.settings?.draftClassStrength ?? 0;
   const out: Player[] = [];
   if (csv) for (const row of parseDraftCsv(csv).rows) out.push(prospectFromRow(league, rng, row, year, true));
   return [...out, ...fillClass(league, rng, year, out.length)];
@@ -174,11 +180,24 @@ export function draftOrder(league: League, rng: Rng): number[] {
 }
 
 /** How much a team needs a position: below its template count, or a weak starter. */
-function needAt(league: League, teamId: number, pos: Pos, taken: Player[]): number {
+export function needAt(league: League, teamId: number, pos: Pos, taken: Player[]): number {
   const roster = [...teamPlayers(league, teamId), ...taken].filter((p) => p.pos === pos).sort((a, b) => b.ovr - a.ovr);
   const short = Math.max(0, ROSTER_TEMPLATE[pos] - roster.length);
   const starterOvr = roster[STARTERS[pos] - 1]?.ovr ?? 50;
   return Math.min(2, short * 0.6 + Math.max(0, (75 - starterOvr) / 10));
+}
+
+/** Need at every position for one team (one roster scan). */
+export function needMap(league: League, teamId: number): Record<Pos, number> {
+  const roster = teamPlayers(league, teamId);
+  const out = {} as Record<Pos, number>;
+  for (const pos of POSITIONS) {
+    const at = roster.filter((p) => p.pos === pos).sort((a, b) => b.ovr - a.ovr);
+    const short = Math.max(0, ROSTER_TEMPLATE[pos] - at.length);
+    const starterOvr = at[STARTERS[pos] - 1]?.ovr ?? 50;
+    out[pos] = Math.min(2, short * 0.6 + Math.max(0, (75 - starterOvr) / 10));
+  }
+  return out;
 }
 
 export interface DraftPick {
@@ -230,4 +249,209 @@ export function runDraft(league: League, rng: Rng, order: number[]): DraftPick[]
   }
   league.draftClass = [...pool];
   return picks;
+}
+
+// ---------------------------------------------------------------------------
+// The live draft (Phase 2): pick by pick, with draft-day trades
+// ---------------------------------------------------------------------------
+
+/** Sets up the draft board: every pick of this year's draft, in order. */
+export function startDraft(league: League) {
+  const order = league.draftOrder ?? league.teams.map((t) => t.id);
+  const year = league.draftYear;
+  const slots: DraftSlot[] = [];
+  let overall = 0;
+  for (let round = 1; round <= CONFIG.draft.rounds; round++) {
+    for (const orig of order) {
+      overall++;
+      const pk = league.picks.find((p) => p.season === year && p.round === round && p.orig === orig);
+      if (pk) slots.push({ overall, round, pickId: pk.id });
+    }
+  }
+  league.draft = { year, slots, next: 0, offers: [], log: [] };
+}
+
+export function slotPick(league: League, slot: DraftSlot): PickAsset {
+  return league.picks.find((p) => p.id === slot.pickId)!;
+}
+
+export function onTheClock(league: League): { slot: DraftSlot; teamId: number } | null {
+  const d = league.draft;
+  if (!d || d.next >= d.slots.length) return null;
+  const slot = d.slots[d.next];
+  return { slot, teamId: slotPick(league, slot).owner };
+}
+
+export function draftDone(league: League): boolean {
+  return !!league.draft && league.draft.next >= league.draft.slots.length;
+}
+
+export function userOnClock(league: League): boolean {
+  return onTheClock(league)?.teamId === league.userTeamId;
+}
+
+/** Drafts a prospect with the pick on the clock. */
+export function makePick(league: League, playerId: number): Player | null {
+  const now = onTheClock(league);
+  if (!now) return null;
+  const p = league.draftClass.find((x) => x.id === playerId);
+  if (!p) return null;
+  const { slot, teamId } = now;
+  p.draft = { year: league.draftYear, round: slot.round, pick: slot.overall, teamId };
+  p.teamId = teamId;
+  p.ps = false;
+  p.contract = { ...rookieContract(league.draftYear, slot.overall), rookie: true };
+  league.players[p.id] = p;
+  league.draftClass = league.draftClass.filter((x) => x !== p);
+  slot.playerId = p.id;
+  const t = league.teams[teamId];
+  const line = `R${slot.round} #${slot.overall} ${t.abbr}: ${p.pos} ${p.first} ${p.last} (${p.college})`;
+  league.draft!.log.push(line);
+  league.draft!.next++;
+  league.draft!.offers = [];
+  if (teamId === league.userTeamId || slot.overall === 1)
+    league.news.unshift({ season: league.season, week: league.week, text: slot.overall === 1 ? `${t.abbr} take ${p.pos} ${p.first} ${p.last} (${p.college}) first overall in the ${league.draftYear} draft.` : `You drafted ${line}.` });
+  return p;
+}
+
+/** CPU choice: consensus value plus positional need, with a little noise. */
+export function cpuChoice(league: League, rng: Rng, teamId: number): Player | null {
+  const d = CONFIG.draft;
+  const need = needMap(league, teamId);
+  let best: Player | null = null;
+  let bestScore = -Infinity;
+  for (const p of league.draftClass) {
+    const score = prospectValue(p) + d.needBonus * need[p.pos] + rng.normal(0, d.noise);
+    if (score > bestScore) {
+      bestScore = score;
+      best = p;
+    }
+  }
+  return best;
+}
+
+/** The user's auto pick: their own scouted board plus need. */
+export function userAutoChoice(league: League): Player | null {
+  const board = scoutedBoard(league).slice(0, 25);
+  const need = needMap(league, league.userTeamId);
+  let best: Player | null = null;
+  let bestScore = -Infinity;
+  board.forEach((p, i) => {
+    const score = -i + CONFIG.draft.needBonus * need[p.pos];
+    if (score > bestScore) {
+      bestScore = score;
+      best = p;
+    }
+  });
+  return best;
+}
+
+/** A CPU team on a later pick trades up into this slot when a prospect it likes has fallen. */
+function draftDayTrade(league: League, rng: Rng): boolean {
+  const now = onTheClock(league);
+  if (!now || now.teamId === league.userTeamId || !rng.chance(CONFIG.trade.draftTradeChance)) return false;
+  const year = league.draftYear;
+  const later = league.draft!.slots.slice(league.draft!.next + 1, league.draft!.next + 40).map((s) => slotPick(league, s)).filter((p) => p.owner !== league.userTeamId && p.owner !== now.teamId);
+  if (!later.length) return false;
+  const buyerPick = rng.pick(later);
+  const buyer = buyerPick.owner;
+  const need = chartValue(now.slot.overall) * 1.05;
+  const give: PickAsset[] = [buyerPick];
+  let value = chartValue(league.draft!.slots.find((s) => s.pickId === buyerPick.id)!.overall);
+  const extras = league.picks
+    .filter((p) => p.owner === buyer && p.id !== buyerPick.id && !league.draft!.slots.some((s) => s.pickId === p.id && s.playerId !== undefined) && (p.season > year || league.draft!.slots.findIndex((s) => s.pickId === p.id) > league.draft!.next))
+    .sort((a, b) => pickValue(league, b) - pickValue(league, a));
+  for (const pk of extras) {
+    if (value >= need || give.length >= 3) break;
+    const v = pickValue(league, pk);
+    if (value + v > need * 1.6) continue;
+    give.push(pk);
+    value += v;
+  }
+  if (value < need) return false;
+  executeTrade(league, { teamId: now.teamId, players: [], picks: [now.slot.pickId] }, { teamId: buyer, players: [], picks: give.map((p) => p.id) });
+  league.draft!.log.push(`Trade: ${league.teams[buyer].abbr} move up to #${now.slot.overall} with ${league.teams[now.teamId].abbr}.`);
+  return true;
+}
+
+/** Offers to the user, on the clock, from teams that want to move up. */
+export function userTradeDownOffers(league: League, rng: Rng): TradeOffer[] {
+  const now = onTheClock(league);
+  if (!now || now.teamId !== league.userTeamId) return [];
+  const d = league.draft!;
+  const target = chartValue(now.slot.overall);
+  const out: TradeOffer[] = [];
+  const later = d.slots.slice(d.next + 1, d.next + 50).map((s) => ({ s, pk: slotPick(league, s) })).filter((x) => x.pk.owner !== league.userTeamId);
+  rng.shuffle(later);
+  const used = new Set<number>();
+  for (const { s, pk } of later) {
+    if (out.length >= 2 || used.has(pk.owner)) continue;
+    const give: PickAsset[] = [pk];
+    let value = chartValue(s.overall);
+    const want = target * rng.range(1.02, 1.15);
+    const extras = league.picks
+      .filter((p) => p.owner === pk.owner && p.id !== pk.id && !d.slots.some((x) => x.pickId === p.id && (x.playerId !== undefined || d.slots.indexOf(x) <= d.next)))
+      .sort((a, b) => pickValue(league, a) - pickValue(league, b));
+    for (const x of extras) {
+      if (value >= want || give.length >= 3) break;
+      give.push(x);
+      value += pickValue(league, x);
+    }
+    if (value < target) continue;
+    used.add(pk.owner);
+    out.push({
+      id: league.nextOfferId++,
+      from: { teamId: pk.owner, players: [], picks: give.map((p) => p.id) },
+      to: { teamId: league.userTeamId, players: [], picks: [now.slot.pickId] },
+      note: `${league.teams[pk.owner].abbr} want to move up to #${now.slot.overall}: ${give.map((p) => pickLabel(league, p)).join(' + ')}`,
+      expires: offerKey(league),
+    });
+  }
+  return out;
+}
+
+/**
+ * Sims picks until the user is on the clock (or the draft ends). With `throughUser`, the
+ * user's picks are made automatically too.
+ */
+export function simDraft(league: League, rng: Rng, throughUser = false) {
+  for (let guard = 0; guard < 400; guard++) {
+    const now = onTheClock(league);
+    if (!now) return;
+    if (now.teamId === league.userTeamId) {
+      if (!throughUser) {
+        if (!league.draft!.offers.length) league.draft!.offers = userTradeDownOffers(league, rng);
+        return;
+      }
+      const p = userAutoChoice(league);
+      if (!p) return;
+      makePick(league, p.id);
+      continue;
+    }
+    if (draftDayTrade(league, rng)) continue;
+    const p = cpuChoice(league, rng, now.teamId);
+    if (!p) {
+      league.draft!.next = league.draft!.slots.length;
+      return;
+    }
+    makePick(league, p.id);
+  }
+}
+
+/** After the last pick: used picks go away, undrafted prospects become free agents, the next class arrives. */
+export function finishDraft(league: League, rng: Rng): Player[] {
+  const year = league.draftYear;
+  league.picks = league.picks.filter((p) => p.season !== year);
+  const undrafted = [...league.draftClass].sort((a, b) => prospectValue(b) - prospectValue(a)).slice(0, 140);
+  for (const p of undrafted) {
+    p.draft = null;
+    p.teamId = null;
+    p.contract = null;
+    league.players[p.id] = p;
+  }
+  league.draftYear = year + 1;
+  league.draftClass = buildDraftClass(league, rng, league.draftYear);
+  ensurePicks(league);
+  resetScouting(league);
+  return undrafted;
 }

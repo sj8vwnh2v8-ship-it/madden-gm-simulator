@@ -71,6 +71,16 @@ export function phaseLabel(league: League): string {
       return `${league.season} Playoffs`;
     case 'seasonEnd':
       return `${league.season} Season Complete`;
+    case 'resign':
+      return `${league.season} Offseason: Re-Sign Players`;
+    case 'freeAgency':
+      return `${league.season} Free Agency Day ${league.fa?.day ?? 1}${league.fa?.day === 1 ? ' (Frenzy)' : ''}`;
+    case 'draftPrep':
+      return `${league.season} Draft Prep and Combine`;
+    case 'draft':
+      return `${league.season} NFL Draft`;
+    case 'udfa':
+      return `${league.season} Undrafted Rookies`;
   }
 }
 

@@ -1,16 +1,32 @@
 import { CONFIG } from '../config';
 import { Rng } from './rng';
 import { simulateGame, type WatchPlay } from './sim';
-import { autoDepth, syncDepth } from './depth';
-import { computeRecords, conferenceSeeds, divisionRanks, fmtRecord } from './standings';
-import { buildPreseason, buildSchedule } from './schedule';
-import { progressPlayer, retirementChance } from './progression';
-import { buildContract, canAfford, capHit, restructureContract, capSavingsIfCut, contractEndSeason, deadMoneyIfCut, defaultTerms, marketApy, minSalary, practiceSquad, practiceSquadContract, releasePlayer, teamCapLimit, teamCapSpace, teamCapUsed, teamPlayers } from './contracts';
-import { buildDraftClass, draftOrder, prospectValue, runDraft } from './draft';
-import { createPlayer, rookieAge } from './playerGen';
-import { addPracticeSquadPlayer, newPlayerId } from './league';
-import { ROSTER_MINIMUMS, ROSTER_TEMPLATE } from './positions';
-import { POSITIONS, type Conference, type Game, type League, type Player, type PlayoffRound, type Pos, type StatLine, type Team } from './types';
+import { syncDepth } from './depth';
+import { computeRecords, conferenceSeeds, fmtRecord } from './standings';
+import { contractEndSeason, teamCapSpace, teamPlayers } from './contracts';
+import { draftDone, makePick, simDraft, userAutoChoice, userOnClock } from './draft';
+import { answerSheet, frenzyOver } from './freeAgency';
+import { weeklyXp } from './progression';
+import { cpuCutdown, cutToMax, getUnderCap, refillRoster } from './roster';
+import { scoutingWeek } from './scouting';
+import { weeklyTrades } from './trade';
+import {
+  advanceFreeAgency,
+  autoResignUser,
+  beginLeagueYear,
+  endDraftStage,
+  endResignStage,
+  expiringPlayers,
+  finishOffseason,
+  OFFSEASON_STAGES,
+  offseasonStage,
+  optionEligible,
+  startDraftStage,
+} from './offseason';
+import { ROSTER_MINIMUMS } from './positions';
+import { POSITIONS, type Conference, type Game, type League, type PlayoffRound, type StatLine } from './types';
+
+export { cutToMax, canMoveToPracticeSquad, moveToPracticeSquad, promoteFromPracticeSquad } from './roster';
 
 export const REGULAR_WEEKS = 18;
 export const PRESEASON_WEEKS = 3;
@@ -69,6 +85,17 @@ function playWeek(league: League, rng: Rng, week: number, preseason = false, opt
     }
   }
   healInjuries(league);
+  if (!preseason && league.phase === 'regular') {
+    // Weekly XP from games and training.
+    const lines: Record<number, StatLine> = {};
+    for (const g of games) Object.assign(lines, league.boxScores[g.id]?.players ?? {});
+    for (const team of league.teams) {
+      const focus = team.id === league.userTeamId ? league.training : 'Balanced';
+      const up = weeklyXp(teamPlayers(league, team.id), lines, focus, rng);
+      if (team.id === league.userTeamId && up.length)
+        addNews(league, `Training: ${up.slice(0, 4).map((p) => `${p.pos} ${p.last} (${p.ovr})`).join(', ')}${up.length > 4 ? ` and ${up.length - 4} more` : ''} improved.`);
+    }
+  }
 }
 
 /** True while preseason games remain to be played. */
@@ -139,8 +166,32 @@ export function attentionItems(league: League): Attention[] {
     items.push({ level: 'info', text: `Preseason: starters play about the first quarter, backups and rookies the rest. Results don't count.` });
   if (league.phase === 'seasonEnd') {
     const expiring = roster.filter((p) => p.contract && contractEndSeason(p.contract) <= league.season);
-    if (expiring.length) items.push({ level: 'info', text: `${expiring.length} contracts expire. Players ${CONFIG.resign.maxAge} and under rated ${CONFIG.resign.minOvr}+ re-sign automatically if they fit under the cap.` });
+    if (expiring.length) items.push({ level: 'info', text: `${expiring.length} contracts expire. You'll decide on them in the Re-Sign Players stage.` });
   }
+  if (league.phase === 'regular' && league.week >= 9 && league.week <= 11 && !league.scouting.focusDone && league.scouting.focus.length < 3)
+    items.push({ level: 'info', text: `Pick up to 3 focus prospects before Week 11 (Scouting).` });
+  if (league.phase === 'resign') {
+    const exp = expiringPlayers(league, team.id);
+    if (exp.length) items.push({ level: 'warn', text: `${exp.length} expiring contract${exp.length > 1 ? 's' : ''}: re-sign, tag or tender them, or they become free agents.` });
+    const opts = roster.filter((p) => optionEligible(league, p));
+    if (opts.length) items.push({ level: 'info', text: `5th-year option decision${opts.length > 1 ? 's' : ''}: ${opts.map((p) => `${p.pos} ${p.last}`).join(', ')} (declined if you don't decide).` });
+    if (league.settings.salaryCap && teamCapSpace(league, team) < 0)
+      items.push({ level: 'block', text: `Over the ${league.season} cap by $${(-teamCapSpace(league, team) / 1000).toFixed(1)}M. Release, restructure or trade players before free agency.` });
+  }
+  if (league.phase === 'freeAgency' && league.fa) {
+    for (const o of league.fa.sheets) {
+      const p = league.players[o.playerId];
+      items.push({ level: 'block', text: `${league.teams[o.teamId].abbr} signed your ${p.pos} ${p.first} ${p.last} to an offer sheet. Match or decline it (Free Agency).` });
+    }
+    const mine = league.fa.offers.filter((o) => o.teamId === team.id).length;
+    items.push({
+      level: 'info',
+      text: league.fa.day === 1 ? `Free Agent Frenzy: hour ${league.fa.hour} of 12. You have ${mine} offer${mine === 1 ? '' : 's'} out.` : `Open market, Day ${league.fa.day} of 3. You have ${mine} offer${mine === 1 ? '' : 's'} out.`,
+    });
+  }
+  if (league.phase === 'draft' && userOnClock(league)) items.push({ level: 'info', text: `You're on the clock! Pick in the Draft Room, or Advance to auto-pick from your board.` });
+  if (league.phase === 'udfa') items.push({ level: 'info', text: `Sign undrafted rookies from Free Agents. Rosters can hold ${CONFIG.offseason.maxRoster} until the cut to 53.` });
+  if (league.offers.length) items.push({ level: 'info', text: `${league.offers.length} trade offer${league.offers.length > 1 ? 's' : ''} waiting in the Trade Center.` });
   return items;
 }
 
@@ -153,8 +204,35 @@ export function advanceLabel(league: League): string {
     case 'playoffs':
       return `Play ${ROUNDS[league.week - 19]}`;
     case 'seasonEnd':
-      return `Advance to ${league.season + 1} Offseason`;
+      return `Start ${league.season + 1} Offseason: Re-Sign Players`;
+    case 'resign':
+      return 'Advance to Free Agency (Frenzy)';
+    case 'freeAgency':
+      if (league.fa?.day === 1) return frenzyOver(league) ? 'Advance to Free Agency Day 2' : 'Finish the Frenzy (Day 1)';
+      return league.fa?.day === 2 ? 'Advance to Free Agency Day 3' : 'Advance to Draft Prep and Combine';
+    case 'draftPrep':
+      return `Start the ${league.draftYear} Draft`;
+    case 'draft':
+      if (draftDone(league)) return 'Advance to Undrafted Rookies';
+      return userOnClock(league) ? 'Auto-Pick for Me' : 'Sim to My Next Pick';
+    case 'udfa':
+      return `Open ${league.season} Training Camp`;
   }
+}
+
+/** "Offseason Stage 2 of 7: Free Agency: Day 1 (Frenzy)" (empty outside the offseason). */
+export function stageLabel(league: League): string {
+  const n = offseasonStage(league);
+  return n ? `Offseason Stage ${n} of ${OFFSEASON_STAGES.length}: ${OFFSEASON_STAGES[n - 1].name}` : '';
+}
+
+export function isOffseason(league: League): boolean {
+  return offseasonStage(league) > 0;
+}
+
+/** Season whose stats are current (last season's during the offseason stages). */
+export function statSeason(league: League): number {
+  return isOffseason(league) ? league.season - 1 : league.season;
 }
 
 export function canAdvance(league: League): boolean {
@@ -177,24 +255,94 @@ export function advance(league: League, opts: AdvanceOptions = {}): void {
           break;
         }
         cpuCutdown(league);
+        weeklyTrades(league, rng);
         league.phase = 'regular';
         league.week = 1;
         addNews(league, `The ${league.season} regular season is underway.`);
         break;
       case 'regular':
         playWeek(league, rng, league.week, false, opts);
+        scoutingWeek(league, league.week);
         league.week++;
         if (league.week > REGULAR_WEEKS) startPlayoffs(league);
+        else weeklyTrades(league, rng);
         break;
       case 'playoffs':
         playWeek(league, rng, league.week, false, opts);
         nextPlayoffRound(league);
         break;
       case 'seasonEnd':
-        rollover(league, rng);
+        beginLeagueYear(league, rng);
+        break;
+      case 'resign':
+        endResignStage(league, rng);
+        break;
+      case 'freeAgency':
+        advanceFreeAgency(league, rng);
+        break;
+      case 'draftPrep':
+        startDraftStage(league);
+        simDraft(league, rng);
+        break;
+      case 'draft':
+        if (draftDone(league)) endDraftStage(league, rng);
+        else if (userOnClock(league)) {
+          const p = userAutoChoice(league);
+          if (p) makePick(league, p.id);
+          simDraft(league, rng);
+        } else simDraft(league, rng);
+        break;
+      case 'udfa':
+        finishOffseason(league, rng);
         break;
     }
   });
+}
+
+function simPreseasonAndCut(league: League) {
+  simPreseason(league);
+  if (league.phase === 'preseason') {
+    cutToMax(league, league.teams[league.userTeamId]);
+    advance(league);
+  }
+}
+
+/** Sims regular-season weeks until `week` is next to play (Sim to Week 6 / Week 12). */
+export function simToWeek(league: League, week: number) {
+  simPreseasonAndCut(league);
+  while (league.phase === 'regular' && league.week < week) advance(league);
+}
+
+/** Sims through the playoffs to the end of the season. */
+export function simToSeasonEnd(league: League) {
+  simToEndOfRegularSeason(league);
+  while (league.phase === 'playoffs') advance(league);
+}
+
+/**
+ * Runs every offseason stage with the user's decisions made automatically (re-signings the
+ * way a CPU team would, offer sheets matched for good players, auto draft picks). Stops at
+ * training camp (preseason).
+ */
+export function simOffseason(league: League) {
+  if (league.phase === 'seasonEnd') advance(league);
+  for (let guard = 0; guard < 600 && isOffseason(league); guard++) {
+    if (league.phase === 'resign') {
+      autoResignUser(league);
+      if (league.settings.salaryCap) getUnderCap(league, league.teams[league.userTeamId]);
+    }
+    if (league.phase === 'freeAgency' && league.fa) for (const o of [...league.fa.sheets]) answerSheet(league, o, league.players[o.playerId].ovr >= 74);
+    if (league.phase === 'udfa') withRng(league, (rng) => autoFillUser(league, rng));
+    advance(league);
+  }
+}
+
+/** Fills the user's roster to the template and minimums from free agents (Auto-fill). */
+export function autoFillUser(league: League, rng: Rng) {
+  const team = league.teams[league.userTeamId];
+  const pool = Object.values(league.players).filter((p) => p.teamId === null && !p.retired).sort((a, b) => b.ovr - a.ovr);
+  refillRoster(league, rng, team, pool);
+  if (league.settings.salaryCap) getUnderCap(league, team);
 }
 
 /** Plays every remaining preseason game. Stops before Week 1 so cuts can be made. */
@@ -301,254 +449,3 @@ export function superBowlNumeral(season: number): string {
   return out;
 }
 
-// ---------------------------------------------------------------------------
-// Roster maintenance
-// ---------------------------------------------------------------------------
-
-/** How much a team would miss a player: quality, adjusted for what he costs. */
-function keepScore(league: League, p: Player): number {
-  const fair = marketApy(p.pos, p.ovr, p.age, p.yearsPro);
-  const hit = p.contract?.years.find((y) => y.season === league.season);
-  const cost = hit ? hit.base + hit.proration : 0;
-  return p.ovr + (fair - cost) / 1500 - Math.max(0, p.age - 30) * 0.5;
-}
-
-/** Cuts the least valuable players down to the roster maximum, keeping position minimums. */
-export function cutToMax(league: League, team: Team) {
-  const max = CONFIG.roster.maxActive;
-  let roster = teamPlayers(league, team.id);
-  while (roster.length > max) {
-    const counts = countByPos(roster);
-    const cand = roster.filter((p) => counts[p.pos] > ROSTER_MINIMUMS[p.pos]).sort((a, b) => keepScore(league, a) - keepScore(league, b))[0];
-    if (!cand) break;
-    // Young cuts go to the practice squad when there is room; the rest are released.
-    if (canMoveToPracticeSquad(league, cand)) moveToPracticeSquad(league, cand);
-    else releasePlayer(league, cand);
-    roster = teamPlayers(league, team.id);
-  }
-  syncDepth(league, team);
-}
-
-export function canMoveToPracticeSquad(league: League, p: Player): boolean {
-  return p.teamId !== null && !p.ps && p.yearsPro <= CONFIG.roster.psMaxYearsPro && practiceSquad(league, p.teamId).length < CONFIG.roster.practiceSquad;
-}
-
-/** Moves a player from the 53 to the practice squad. His contract becomes a practice squad deal; any bonus left is dead money. */
-export function moveToPracticeSquad(league: League, p: Player) {
-  if (p.teamId === null) return;
-  const team = league.teams[p.teamId];
-  const dead = deadMoneyIfCut(p, league.season);
-  if (dead > 0) team.deadMoney[league.season] = (team.deadMoney[league.season] ?? 0) + dead;
-  for (const pos of Object.keys(team.depth) as Pos[]) team.depth[pos] = team.depth[pos]!.filter((id) => id !== p.id);
-  p.ps = true;
-  p.contract = practiceSquadContract(league.season);
-}
-
-/** Promotes a practice squad player to the 53 on a one-year minimum deal. */
-export function promoteFromPracticeSquad(league: League, p: Player) {
-  if (p.teamId === null || !p.ps) return;
-  p.ps = false;
-  p.contract = buildContract({ startSeason: league.season, years: 1, apy: minSalary(p.yearsPro), bonusPct: 0, gtdYears: 0 });
-  syncDepth(league, league.teams[p.teamId]);
-}
-
-function countByPos(roster: Player[]): Record<Pos, number> {
-  const c = Object.fromEntries(POSITIONS.map((p) => [p, 0])) as Record<Pos, number>;
-  for (const p of roster) c[p.pos]++;
-  return c;
-}
-
-function cpuCutdown(league: League) {
-  for (const team of league.teams) if (team.id !== league.userTeamId) cutToMax(league, team);
-}
-
-/** CPU teams get under the cap by releasing players whose cut saves the most relative to their value. */
-function cpuGetUnderCap(league: League, team: Team) {
-  if (!league.settings.salaryCap || team.id === league.userTeamId) return;
-  // First restructure a few big deals of core players (never the same deal in back-to-back years),
-  // then release the players whose cuts save the most relative to their value.
-  const c = CONFIG.cpuCap;
-  const restructurable = teamPlayers(league, team.id)
-    .filter((p) => p.ovr >= c.restructureMinOvr && p.age <= c.restructureMaxAge && p.contract && (p.contract.restructured ?? -9) < league.season - 1)
-    .sort((a, b) => capHit(b, league.season) - capHit(a, league.season));
-  for (const p of restructurable.slice(0, c.maxRestructures)) {
-    if (teamCapSpace(league, team) >= 0) break;
-    restructureContract(p, league.season);
-  }
-  for (let i = 0; i < 30 && teamCapSpace(league, team) < 0; i++) {
-    const roster = teamPlayers(league, team.id);
-    const counts = countByPos(roster);
-    const cand = roster
-      .filter((p) => capSavingsIfCut(p, league.season) > 0 && counts[p.pos] > ROSTER_MINIMUMS[p.pos])
-      .sort((a, b) => keepScore(league, a) - capSavingsIfCut(a, league.season) / 2000 - (keepScore(league, b) - capSavingsIfCut(b, league.season) / 2000))[0];
-    if (!cand) break;
-    releasePlayer(league, cand);
-  }
-}
-
-function makeRookie(league: League, rng: Rng, pos: Pos, team: Team | null): Player {
-  const ovr = Math.round(Math.max(45, Math.min(80, rng.normal(CONFIG.rookies.ovrMean, CONFIG.rookies.ovrSd))));
-  const p = createPlayer(rng, newPlayerId(league), { pos, ovr, age: rookieAge(rng), yearsPro: 0 });
-  const apy = Math.max(minSalary(0), Math.round((ovr >= 70 ? 2_500 + (ovr - 70) * 600 : minSalary(0)) / 5) * 5);
-  p.contract = buildContract({ startSeason: league.season, years: 4, apy, bonusPct: ovr >= 66 ? 0.25 : 0.05, gtdYears: ovr >= 70 ? 2 : 0 });
-  p.teamId = team ? team.id : null;
-  league.players[p.id] = p;
-  return p;
-}
-
-/** Positions where this team most needs a body (furthest below template). */
-function neediestPositions(league: League, team: Team): Pos[] {
-  const counts = countByPos(teamPlayers(league, team.id));
-  return [...POSITIONS].sort((a, b) => counts[a] / ROSTER_TEMPLATE[a] - counts[b] / ROSTER_TEMPLATE[b]);
-}
-
-function refillRoster(league: League, rng: Rng, team: Team, freeAgents: Player[]) {
-  // Fill position minimums, then up to the template, from free agents or generated players.
-  for (let guard = 0; guard < 60; guard++) {
-    const roster = teamPlayers(league, team.id);
-    const counts = countByPos(roster);
-    const need = POSITIONS.find((p) => counts[p] < ROSTER_MINIMUMS[p]) ?? (roster.length < CONFIG.roster.maxActive ? neediestPositions(league, team)[0] : undefined);
-    if (!need) break;
-    const fa = freeAgents.filter((p) => p.pos === need && p.teamId === null).sort((a, b) => b.ovr - a.ovr)[0];
-    if (fa) {
-      const c = buildContract({ ...defaultTerms(fa, league.season, 1), bonusPct: 0, gtdYears: 0 });
-      if (canAfford(league, team, c) || team.id !== league.userTeamId) {
-        fa.teamId = team.id;
-        fa.contract = c;
-        fa.ps = false;
-        continue;
-      }
-    }
-    makeRookie(league, rng, need, team);
-  }
-  // Practice squad: undrafted rookies and young free agents first, then generated players.
-  for (let guard = 0; guard < 40 && practiceSquad(league, team.id).length < CONFIG.roster.practiceSquad; guard++) {
-    const fa = freeAgents.find((p) => p.teamId === null && p.yearsPro <= CONFIG.roster.psMaxYearsPro && p.age <= 26);
-    if (fa) {
-      fa.teamId = team.id;
-      fa.ps = true;
-      fa.contract = practiceSquadContract(league.season);
-    } else addPracticeSquadPlayer(league, rng, team);
-  }
-}
-
-// ---------------------------------------------------------------------------
-// Season rollover
-// ---------------------------------------------------------------------------
-
-function rollover(league: League, rng: Rng) {
-  const old = league.season;
-  league.prevDivRank = divisionRanks(league);
-  // Unused cap carries into next season.
-  for (const team of league.teams) {
-    const unused = teamCapLimit(league, team, old) - teamCapUsed(league, team, old);
-    team.rollover[old + 1] = league.settings.salaryCap ? Math.max(0, Math.round(unused)) : 0;
-    for (const s of Object.keys(team.deadMoney)) if (Number(s) < old) delete team.deadMoney[Number(s)];
-  }
-
-  league.season = old + 1;
-  league.week = 0;
-  const season = league.season;
-  const user = league.userTeamId;
-
-  // Aging, progression and retirements
-  for (const p of Object.values(league.players)) {
-    if (p.retired) continue;
-    const delta = progressPlayer(p, rng, league.settings.progressionSpeed * CONFIG.progression.speed, old);
-    p.age++;
-    p.yearsPro++;
-    if (p.teamId === user && Math.abs(delta) >= 4) addNews(league, `${p.pos} ${p.first} ${p.last} ${delta > 0 ? 'improved' : 'declined'} to ${p.ovr} OVR (${delta > 0 ? '+' : ''}${delta}).`);
-    if (rng.chance(retirementChance(p))) {
-      if (p.teamId !== null) {
-        if (p.teamId === user || p.ovr >= 85) addNews(league, `${league.teams[p.teamId].abbr} ${p.pos} ${p.first} ${p.last} retires at ${p.age}.`);
-        releasePlayer(league, p);
-      }
-      p.retired = true;
-    }
-    p.injury = null;
-    if (p.preStats) for (const k of Object.keys(p.preStats)) if (Number(k) < season) delete p.preStats[Number(k)];
-  }
-
-  // Expiring contracts: re-sign or let walk (Phase 1 placeholder for the re-sign stage).
-  const freeAgents: Player[] = [];
-  for (const p of Object.values(league.players)) {
-    if (p.retired) continue;
-    if (p.teamId === null) {
-      freeAgents.push(p);
-      continue;
-    }
-    if (!p.contract || contractEndSeason(p.contract) >= season) continue;
-    const team = league.teams[p.teamId];
-    if (p.ps) {
-      // Practice squad deals run one season; teams keep most of their still-eligible players.
-      if (p.yearsPro <= CONFIG.roster.psMaxYearsPro && rng.chance(0.6)) p.contract = practiceSquadContract(season);
-      else {
-        p.teamId = null;
-        p.contract = null;
-        p.ps = false;
-        freeAgents.push(p);
-      }
-      continue;
-    }
-    const keep = (p.ovr >= CONFIG.resign.minOvr && p.age <= CONFIG.resign.maxAge) || (p.ovr >= 80 && p.age <= 34);
-    const c = buildContract(defaultTerms(p, season));
-    if (keep && canAfford(league, team, c)) {
-      p.contract = c;
-      if (p.teamId === user) addNews(league, `Re-signed ${p.pos} ${p.first} ${p.last}: ${c.years.length} yrs, $${(c.years.reduce((s, y) => s + y.base + y.proration, 0) / 1000).toFixed(1)}M.`);
-    } else {
-      if (p.teamId === user) addNews(league, `${p.pos} ${p.first} ${p.last} left in free agency.`);
-      p.teamId = null;
-      p.contract = null;
-      freeAgents.push(p);
-    }
-  }
-
-  // The draft: seven rounds in reverse order of finish. Undrafted prospects join the free agent pool.
-  const picks = runDraft(league, rng, draftOrder(league, rng));
-  const first = picks[0] && league.players[picks[0].playerId];
-  if (first) addNews(league, `${league.teams[picks[0].teamId].abbr} take ${first.pos} ${first.first} ${first.last} (${first.college}) first overall in the ${league.draftYear} draft.`);
-  const mine = picks.filter((pk) => pk.teamId === user).map((pk) => `R${pk.round} #${pk.pick} ${league.players[pk.playerId].pos} ${league.players[pk.playerId].last}`);
-  if (mine.length) addNews(league, `Your draft class (auto-picked): ${mine.join(', ')}.`);
-  const undrafted = league.draftClass.sort((a, b) => prospectValue(b) - prospectValue(a)).slice(0, 120);
-  for (const p of undrafted) {
-    league.players[p.id] = p;
-    freeAgents.push(p);
-  }
-  freeAgents.sort((a, b) => b.ovr - a.ovr);
-  league.draftYear += 1;
-  league.draftClass = buildDraftClass(league, rng, league.draftYear);
-
-  for (const team of league.teams) cpuGetUnderCap(league, team);
-  for (const team of rng.shuffle([...league.teams])) refillRoster(league, rng, team, freeAgents);
-  for (const team of league.teams) {
-    if (team.id !== user) {
-      cutToMax(league, team);
-      cpuGetUnderCap(league, team);
-    }
-    // Cap cuts can leave holes: fill them with minimum-salary players.
-    if (team.id !== user) refillRoster(league, rng, team, freeAgents);
-    team.depthAuto = team.id !== user ? true : team.depthAuto;
-    syncDepth(league, team);
-  }
-
-  // Prune: forget unsigned free agents and retired players who never mattered, to keep saves small.
-  const pool = Object.values(league.players).filter((p) => p.teamId === null && !p.retired).sort((a, b) => b.ovr - a.ovr);
-  for (const p of pool.slice(150)) delete league.players[p.id];
-  for (const p of Object.values(league.players)) {
-    if (!p.retired) continue;
-    const gp = Object.values(p.stats).reduce((s, l) => s + (l.gp ?? 0), 0);
-    if (!p.real && gp < 48) delete league.players[p.id];
-  }
-
-  // New schedule
-  league.games = buildSchedule(season, league.prevDivRank, rng, league.nextGameId);
-  league.nextGameId += league.games.length;
-  league.preGames = buildPreseason(season, rng, league.nextGameId, PRESEASON_WEEKS);
-  league.nextGameId += league.preGames.length;
-  league.boxScores = {};
-  league.playoffSeeds = null;
-  league.phase = 'preseason';
-  league.week = 1;
-  for (const team of league.teams) if (team.depthAuto) autoDepth(league, team);
-  addNews(league, `Welcome to the ${season} season. Rookies have reported to camp.`);
-}

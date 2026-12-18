@@ -33,13 +33,22 @@ export interface ContractYear {
   base: number; // $K
   proration: number; // $K of signing bonus charged this season
   gtd: number; // $K of this season's base that is guaranteed
+  void?: boolean; // void year: no salary, only carries bonus proration; the deal ends before it
 }
+
+/** One-year deals from the re-sign stage. */
+export type TagKind = 'exclusive' | 'franchise' | 'transition';
+export type TenderKind = '1st' | '2nd' | 'original' | 'rofr' | 'erfa';
 
 export interface Contract {
   signedSeason: number;
   years: ContractYear[]; // every season of the deal, including past ones
   signingBonus: number;
   restructured?: number; // last season this deal was restructured
+  tag?: TagKind; // franchise / transition tag (one-year deal)
+  tender?: TenderKind; // RFA / ERFA tender (one-year deal)
+  rookie?: boolean; // rookie-scale deal (first-rounders get a 5th-year option)
+  option?: 'exercised' | 'declined';
 }
 
 export interface Injury {
@@ -86,6 +95,10 @@ export interface Player {
   ps?: boolean; // on the practice squad (not the 53-man roster)
   college?: string;
   draft?: DraftInfo | null; // null = undrafted
+  xp?: number; // in-season experience toward the next small rating bump
+  scout?: number; // draft prospects: the user's scouting progress, 0-100
+  combine?: boolean; // draft prospects: combine measurables are known
+  devHistory?: number; // last season the dev trait changed
 }
 
 export interface DraftInfo {
@@ -163,9 +176,109 @@ export interface Settings {
   simRandomness: number; // multiplier
   progressionSpeed: number;
   tradeDifficulty: 'Easy' | 'Normal' | 'Hard';
+  tradeDeadline: boolean;
+  draftClassStrength: number; // shifts generated prospect ratings (+/- OVR points)
 }
 
-export type Phase = 'preseason' | 'regular' | 'playoffs' | 'seasonEnd';
+/**
+ * The year loop. After the Super Bowl ('seasonEnd') the new league year starts with the
+ * offseason stages, one per Advance (like Madden's Franchise offseason):
+ *   1 Re-Sign Players (tags, tenders, 5th-year options)  'resign'
+ *   2-4 Free Agency Day 1 (the 12-hour Frenzy), Day 2, Day 3  'freeAgency'
+ *   5 Draft Prep and Combine  'draftPrep'
+ *   6 The Draft  'draft'
+ *   7 Undrafted Rookies  'udfa'
+ * Progression and aging run when training camp opens ('preseason').
+ */
+export type Phase = 'preseason' | 'regular' | 'playoffs' | 'seasonEnd' | 'resign' | 'freeAgency' | 'draftPrep' | 'draft' | 'udfa';
+
+/** A tradable draft pick. `season` is the draft year. */
+export interface PickAsset {
+  id: number;
+  season: number;
+  round: number;
+  orig: number; // team whose record sets the slot
+  owner: number;
+}
+
+export interface TradeSide {
+  teamId: number;
+  players: number[];
+  picks: number[]; // PickAsset ids
+}
+
+export interface TradeRecord {
+  season: number;
+  week: number;
+  phase: Phase;
+  sides: [TradeSide, TradeSide];
+  text: string;
+}
+
+/** A trade a CPU team has offered the user. */
+export interface TradeOffer {
+  id: number;
+  from: TradeSide; // what the CPU team gives
+  to: TradeSide; // what the user gives
+  note: string;
+  expires: string; // phase/week key after which the offer lapses
+}
+
+export interface FaOffer {
+  playerId: number;
+  teamId: number;
+  years: number;
+  apy: number; // $K
+  bonusPct: number;
+  gtdYears: number;
+  hour: number; // when it was made: (day - 1) * 12 + hour
+  sheet?: boolean; // offer sheet to a restricted / tagged player
+}
+
+export interface FaState {
+  day: number; // 1 = Frenzy day, 2-3 = open market
+  hour: number; // Day 1 Frenzy hours played so far (0-12)
+  offers: FaOffer[];
+  /** Offer sheets the user must answer: a CPU team signed one of the user's restricted players. */
+  sheets: FaOffer[];
+  log: string[];
+}
+
+export interface DraftSlot {
+  overall: number;
+  round: number;
+  pickId: number;
+  playerId?: number;
+}
+
+export interface DraftState {
+  year: number;
+  slots: DraftSlot[];
+  next: number; // index into slots of the pick on the clock
+  /** CPU offers to move up into the user's slot while the user is on the clock. */
+  offers: TradeOffer[];
+  log: string[];
+}
+
+export type ScoutRegion = 'National' | 'West' | 'Central' | 'Northeast' | 'Southeast';
+
+export interface Scout {
+  name: string;
+  tier: 1 | 2 | 3;
+  region: ScoutRegion;
+}
+
+export interface ScoutingState {
+  year: number; // draft year being scouted
+  scouts: Scout[];
+  regional: boolean; // Week 3 pass done
+  national: boolean; // Week 8 pass done
+  focus: number[]; // up to 3 prospect ids for the Week 11 focus pass
+  focusDone: boolean;
+  combine: boolean;
+}
+
+export type TrainingFocus = 'Balanced' | 'Offense' | 'Defense' | 'Young Players' | 'Rest';
 
 export interface SeasonSummary {
   season: number;
@@ -198,4 +311,17 @@ export interface League {
   prevDivRank: Record<number, number>; // teamId -> 0-3 finish in division last season
   draftClass: Player[]; // prospects for the next draft (held outside players until drafted)
   draftYear: number; // year of the next draft
+  // Phase 2
+  picks: PickAsset[];
+  nextPickId: number;
+  draftOrder: number[] | null; // team ids in first-round order, set when the league year starts
+  draft: DraftState | null;
+  fa: FaState | null;
+  scouting: ScoutingState;
+  trades: TradeRecord[];
+  offers: TradeOffer[]; // incoming CPU offers to the user
+  nextOfferId: number;
+  tradeBlock: number[]; // the user's players on the block
+  training: TrainingFocus;
+  tagged: Record<number, number>; // teamId -> season a franchise/transition tag was used
 }

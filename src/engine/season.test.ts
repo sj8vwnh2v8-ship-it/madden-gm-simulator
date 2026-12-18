@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createLeague } from './league';
-import { advance, simToEndOfRegularSeason, superBowlNumeral, canAdvance } from './season';
+import { advance, simOffseason, simToEndOfRegularSeason, superBowlNumeral, canAdvance } from './season';
 import { teamCapSpace, teamPlayers } from './contracts';
 import { ROSTER_MINIMUMS } from './positions';
 import { POSITIONS } from './types';
@@ -26,7 +26,8 @@ describe('season loop', () => {
       expect(league.history.at(-1)!.season).toBe(season);
       expect(league.history.at(-1)!.champion).toBe(sb.hs! > sb.as! ? sb.home : sb.away);
       expect(league.phase).toBe('seasonEnd');
-      advance(league);
+      simOffseason(league);
+      expect(league.phase).toBe('preseason');
       expect(league.season).toBe(season + 1);
       expect(league.games.length).toBe(272);
       expect(league.preGames.length).toBe(48);
@@ -50,8 +51,8 @@ describe('season loop', () => {
     const age = someone.age;
     simToEndOfRegularSeason(league);
     while (league.phase !== 'seasonEnd') advance(league);
-    advance(league);
-    expect(league.players[someone.id].age).toBe(age + 1);
+    simOffseason(league);
+    if (!league.players[someone.id]?.retired) expect(league.players[someone.id].age).toBe(age + 1);
     const rookies = Object.values(league.players).filter((p) => p.yearsPro === 0 && p.teamId !== null);
     expect(rookies.length).toBeGreaterThan(32 * 5);
   });

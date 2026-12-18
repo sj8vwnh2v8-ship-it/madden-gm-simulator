@@ -115,3 +115,66 @@ export function retirementChance(p: Player): number {
   if (p.injury && p.injury.weeks >= 10 && age >= 30) chance += 0.15;
   return Math.min(0.97, chance);
 }
+
+// ---------------------------------------------------------------------------
+// In-season XP and training (Phase 2)
+// ---------------------------------------------------------------------------
+
+const OFFENSE = new Set(['QB', 'HB', 'FB', 'WR', 'TE', 'LT', 'LG', 'C', 'RG', 'RT']);
+
+/**
+ * Weekly XP: playing in a game (more for starting) plus the team's training focus.
+ * Every `threshold` XP (faster for better dev traits) a player below his ceiling and not
+ * past his prime gains a small step on his position's key ratings.
+ * Returns players who improved this week.
+ */
+export function weeklyXp(players: Player[], lines: Record<number, { gp?: number; gs?: number }>, focus: string, rng: Rng): Player[] {
+  const c = CONFIG.xp;
+  const out: Player[] = [];
+  for (const p of players) {
+    const line = lines[p.id];
+    let xp = (line?.gp ? c.perGame : 0) + (line?.gs ? c.perStart : 0) + (c.training[focus] ?? 0);
+    const covered = focus === 'Offense' ? OFFENSE.has(p.pos) : focus === 'Defense' ? !OFFENSE.has(p.pos) && !['K', 'P', 'LS'].includes(p.pos) : focus === 'Young Players' ? p.age <= 25 : false;
+    if (covered) xp += c.focusBonus;
+    p.xp = (p.xp ?? 0) + xp * (c.devMult[p.dev] ?? 1);
+    if (p.xp < c.threshold) continue;
+    p.xp -= c.threshold;
+    const peak = CONFIG.progression.peakAge[p.pos];
+    if (p.age > peak + 1 || p.ovr >= p.pot) continue;
+    const before = p.ovr;
+    const idx = weightedAttrIndices(p.pos);
+    for (const i of idx) if (rng.chance(0.6)) p.attrs[i] = clampRating(p.attrs[i] + 1);
+    p.ovr = Math.min(p.pot, computeOvr(p.pos, p.attrs));
+    if (p.ovr > before) out.push(p);
+  }
+  return out;
+}
+
+// ---------------------------------------------------------------------------
+// Dev trait changes (once per offseason, at most one tier)
+// ---------------------------------------------------------------------------
+
+const TIERS: Player['dev'][] = ['Normal', 'Star', 'Superstar', 'X-Factor'];
+/** OVR a full-time starter needs to earn the next tier up. */
+const UP_OVR: Record<string, number> = { Normal: 78, Star: 85, Superstar: 91 };
+/** Below this OVR (or benched) a player can drop from the tier. */
+const KEEP_OVR: Record<string, number> = { Star: 72, Superstar: 80, 'X-Factor': 86 };
+
+/** Moves the dev trait with performance: big seasons by young starters go up, poor or benched seasons go down (one tier max). */
+export function devTraitChange(p: Player, season: number, rng: Rng): -1 | 0 | 1 {
+  const c = CONFIG.devChange;
+  const tier = TIERS.indexOf(p.dev);
+  const starts = p.stats[season]?.gs ?? 0;
+  if (tier < 3 && p.age <= c.upAge && starts >= 12 && p.ovr >= UP_OVR[p.dev] && rng.chance(c.upChance)) {
+    p.dev = TIERS[tier + 1];
+    p.devHistory = season;
+    return 1;
+  }
+  const peak = CONFIG.progression.peakAge[p.pos];
+  if (tier > 0 && (p.ovr < KEEP_OVR[p.dev] || (starts < 4 && p.yearsPro >= 3) || p.age > peak + 3) && rng.chance(c.downChance)) {
+    p.dev = TIERS[tier - 1];
+    p.devHistory = season;
+    return -1;
+  }
+  return 0;
+}

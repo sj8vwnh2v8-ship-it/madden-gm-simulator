@@ -2,6 +2,8 @@ import { CONFIG } from '../config';
 import { Rng } from './rng';
 import { initialPotential } from './progression';
 import { buildDraftClass } from './draft';
+import { ensurePicks } from './picks';
+import { defaultScouting } from './scouting';
 import type { League } from './types';
 
 /**
@@ -23,6 +25,24 @@ export function migrateLeague(league: League): League {
     const rng = Rng.fromSeed((league.seed ^ 0xd4af7) >>> 0);
     league.draftYear ??= league.season + 1;
     if (!Array.isArray(league.draftClass)) league.draftClass = buildDraftClass(league, rng, league.draftYear);
+  }
+  if ((league.version ?? 1) < 4) {
+    // v4: Phase 2 (trades, picks, re-signing, free agency, scouting, live draft).
+    league.settings.tradeDeadline ??= true;
+    league.settings.draftClassStrength ??= 0;
+    league.picks ??= [];
+    league.nextPickId ??= 1;
+    league.draftOrder ??= null;
+    league.draft ??= null;
+    league.fa ??= null;
+    league.scouting ??= defaultScouting(league.draftYear);
+    league.trades ??= [];
+    league.offers ??= [];
+    league.nextOfferId ??= 1;
+    league.tradeBlock ??= [];
+    league.training ??= 'Balanced';
+    league.tagged ??= {};
+    ensurePicks(league);
   }
   league.version = CONFIG.saveVersion;
   return league;

@@ -4,6 +4,7 @@ import { createPlayer } from './playerGen';
 import { estimatedPotential, expectedChange, initialPotential, potentialConfidence, potentialGrade, progressPlayer, projectedOvr } from './progression';
 import { createLeague } from './league';
 import { migrateLeague } from './migrate';
+import { CONFIG } from '../config';
 import type { Player } from './types';
 
 const mk = (seed: number, opts: Partial<Pick<Player, 'pos' | 'ovr' | 'age' | 'yearsPro'>> = {}) =>
@@ -94,7 +95,8 @@ describe('save migration', () => {
       delete p.potNoise;
     }
     const m = migrateLeague(old);
-    expect(m.version).toBe(3);
+    expect(m.version).toBe(CONFIG.saveVersion);
+    expect(m.picks.length).toBe(32 * 7 * 3);
     expect(m.draftClass.length).toBeGreaterThan(200);
     expect(m.preGames).toEqual([]);
     for (const p of Object.values(m.players)) {
