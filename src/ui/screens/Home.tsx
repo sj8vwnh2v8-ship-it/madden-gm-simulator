@@ -80,6 +80,13 @@ export function HomeScreen() {
                 {i.text}
               </div>
             ))}
+            {league.fantasy && (
+              <div className="row wrap" style={{ marginBottom: 8 }}>
+                <button className="btn small primary" onClick={() => navigate({ name: "fantasy" })}>
+                  Go to the fantasy draft
+                </button>
+              </div>
+            )}
             {(league.fired || league.phase === "seasonEnd") && (
               <div className="row wrap" style={{ marginBottom: 8 }}>
                 <button className="btn small primary" onClick={() => navigate({ name: "coaches" })}>

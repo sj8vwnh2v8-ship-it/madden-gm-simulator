@@ -194,6 +194,7 @@ export function attentionItems(league: League): Attention[] {
   if (holdouts.length) items.push({ level: 'warn', text: `Holding out for a new deal: ${holdouts.map((p) => `${p.pos} ${p.last}`).join(', ')}. Extend him from his player card, or wait for him to report.` });
   const demands = roster.filter((p) => p.demand);
   if (demands.length) items.push({ level: 'info', text: `Requested a trade: ${demands.map((p) => `${p.pos} ${p.last} (morale ${p.morale})`).join(', ')}. Trade him, extend him, or win to win him back.` });
+  if (league.fantasy) items.push({ level: 'block', text: 'Finish the fantasy draft first (Draft Room).' });
   if (league.fired) items.push({ level: 'block', text: `You were fired (approval ${league.approval}). Pick one of your job offers on the Coaches screen.` });
   if (league.phase === 'seasonEnd') {
     const open = openJobs(league, team.id);

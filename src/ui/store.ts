@@ -1,8 +1,10 @@
 import { create } from 'zustand';
 import type { League } from '../engine/types';
 import type { WatchPlay } from '../engine/sim';
-import { advance } from '../engine/season';
-import { createLeague } from '../engine/league';
+import { advance, withRng } from '../engine/season';
+import { importRosterCsv } from '../engine/rosterCsv';
+import { startFantasyDraft } from '../engine/fantasy';
+import { createLeague, fillRosterAfterImport } from '../engine/league';
 import { newSlotId, readSave, writeSave } from './storage';
 
 export type Route =
@@ -26,6 +28,7 @@ export type Route =
   | { name: 'freeAgency'; id?: number }
   | { name: 'scouting' }
   | { name: 'coaches' }
+  | { name: 'fantasy' }
   | { name: 'negotiate'; id: number }
   | { name: 'draftRoom' }
   | { name: 'trades'; with?: number; give?: number; get?: number };
@@ -39,6 +42,7 @@ export function tabOf(r: Route): Tab {
     case 'resign':
     case 'freeAgency':
     case 'draftRoom':
+    case 'fantasy':
       return 'home';
     case 'roster':
     case 'depth':
@@ -67,7 +71,7 @@ interface GameState {
   /** The last watched game's play feed (kept in memory only, not saved). */
   watch: { gameId: number; plays: WatchPlay[] } | null;
   watchNextGame: () => void;
-  newGame: (teamId: number, name: string) => void;
+  newGame: (teamId: number, name: string, opts?: { fantasy?: boolean; rosterCsv?: string }) => string | null;
   loadSlot: (slot: string) => Promise<boolean>;
   setLeague: (league: League, slot?: string) => void;
   closeGame: () => void;
@@ -112,11 +116,21 @@ export const useGame = create<GameState>((set, get) => {
       }, 30);
     },
 
-    newGame(teamId, name) {
+    newGame(teamId, name, opts = {}) {
       const seed = Math.floor(Math.random() * 2 ** 31);
       const league = createLeague(seed, teamId, name);
-      set({ league, slot: newSlotId(), version: get().version + 1, route: { name: 'home' }, stack: [] });
+      let note: string | null = null;
+      if (opts.rosterCsv) {
+        const r = withRng(league, (rng) => importRosterCsv(league, opts.rosterCsv!, rng));
+        note = `Imported rosters for ${r.teams.length} teams: ${r.added} added, ${r.updated} matched, ${r.reserve} on reserve lists${r.errors.length ? `, ${r.errors.length} rows skipped` : ''}.`;
+        if (!r.teams.length) return `No rosters found in that file. ${r.errors.slice(0, 3).join(' ')}`;
+        for (const t of league.teams) withRng(league, (rng) => fillRosterAfterImport(league, rng, t));
+      }
+      if (opts.fantasy) withRng(league, (rng) => startFantasyDraft(league, rng));
+      if (note) league.news.unshift({ season: league.season, week: 0, kind: 'general', text: note });
+      set({ league, slot: newSlotId(), version: get().version + 1, route: opts.fantasy ? { name: 'fantasy' } : { name: 'home' }, stack: [] });
       scheduleSave();
+      return null;
     },
 
     async loadSlot(slot) {

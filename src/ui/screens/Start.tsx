@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { TEAMS, CONFERENCES, DIVISIONS } from '../../data/teams';
 import { useGame } from '../store';
 import { deleteSave, listSaves, parseLeague, type SaveMeta } from '../storage';
-import { Card } from '../components';
+import { Card, Segmented } from '../components';
 
 export function StartScreen() {
   const [saves, setSaves] = useState<SaveMeta[] | null>(null);
@@ -90,6 +90,10 @@ function NewGame({ onCancel }: { onCancel?: () => void }) {
   const [name, setName] = useState('My Franchise');
   const newGame = useGame((s) => s.newGame);
   const [starting, setStarting] = useState(false);
+  const [start, setStart] = useState<'real' | 'fantasy'>('real');
+  const [csv, setCsv] = useState<{ name: string; text: string } | null>(null);
+  const [err, setErr] = useState<string | null>(null);
+  const csvRef = useRef<HTMLInputElement>(null);
 
   return (
     <div className="app">
@@ -137,14 +141,58 @@ function NewGame({ onCancel }: { onCancel?: () => void }) {
             </div>
           )),
         )}
-        <p className="small muted">Rosters use approximate real-player data for 2026 plus generated depth players. Ratings are estimates.</p>
+        <Card title="League setup">
+          <Segmented
+            value={start}
+            onChange={setStart}
+            options={[
+              { value: 'real', label: 'Real rosters' },
+              { value: 'fantasy', label: 'Fantasy draft' },
+            ]}
+          />
+          <p className="small muted" style={{ marginTop: 8 }}>
+            {start === 'real'
+              ? 'Every team starts with its 2026 roster (approximate ratings and contracts).'
+              : 'Every player goes into one pool and all 32 teams draft new 53-man rosters in a snake draft. Players keep their contracts.'}
+          </p>
+          <input
+            ref={csvRef}
+            type="file"
+            accept=".csv,text/csv"
+            hidden
+            onChange={async (e) => {
+              const file = e.target.files?.[0];
+              if (file) setCsv({ name: file.name, text: await file.text() });
+              e.target.value = '';
+            }}
+          />
+          <div className="row wrap" style={{ gap: 8 }}>
+            <button className="btn small" onClick={() => csvRef.current?.click()}>
+              {csv ? 'Change roster file' : 'Use my roster file (CSV)'}
+            </button>
+            {csv && (
+              <button className="btn small" onClick={() => setCsv(null)}>
+                Remove {csv.name}
+              </button>
+            )}
+          </div>
+          <p className="small muted">Optional: a roster CSV (this game's export format or an nflverse roster file) replaces the bundled rosters for the teams it lists.</p>
+          {err && <p className="bad small">{err}</p>}
+        </Card>
         <div style={{ position: 'sticky', bottom: 12 }}>
           <button
             className="advance"
             disabled={teamId === null || starting}
             onClick={() => {
               setStarting(true);
-              setTimeout(() => newGame(teamId!, name.trim() || 'My Franchise'), 20);
+              setErr(null);
+              setTimeout(() => {
+                const e = newGame(teamId!, name.trim() || 'My Franchise', { fantasy: start === 'fantasy', rosterCsv: csv?.text });
+                if (e) {
+                  setErr(e);
+                  setStarting(false);
+                }
+              }, 20);
             }}
           >
             {starting ? 'Building league…' : teamId === null ? 'Select a team' : `Start as ${TEAMS[teamId].abbr}`}

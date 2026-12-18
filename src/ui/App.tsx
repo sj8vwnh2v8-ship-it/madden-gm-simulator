@@ -21,6 +21,7 @@ import { ResignScreen } from "./screens/Resign";
 import { FreeAgencyScreen } from "./screens/FreeAgency";
 import { ScoutingScreen } from "./screens/Scouting";
 import { CoachesScreen } from "./screens/Coaches";
+import { FantasyDraftScreen } from "./screens/FantasyDraft";
 import { NegotiateScreen } from "./screens/Negotiate";
 import { DraftRoomScreen } from "./screens/DraftRoom";
 import { UpdateBanner } from "./UpdateBanner";
@@ -110,6 +111,9 @@ export default function App() {
       break;
     case "negotiate":
       screen = <NegotiateScreen id={route.id} />;
+      break;
+    case "fantasy":
+      screen = <FantasyDraftScreen />;
       break;
     case "coaches":
       screen = <CoachesScreen />;

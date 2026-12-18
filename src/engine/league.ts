@@ -62,7 +62,7 @@ export function addPracticeSquadPlayer(league: League, rng: Rng, team: Team, pos
  * payroll is over (or right at) the cap, the team gets the carryover it needs plus a
  * small cushion, as if it had been declared from 2025.
  */
-function fitCap(league: League, rng: Rng, team: Team) {
+export function fitCap(league: League, rng: Rng, team: Team) {
   const cap = capForSeason(league.season);
   const pay = teamPayroll(league, team.id, league.season);
   const cushion = rng.int(2, 9) * 1000;
@@ -240,4 +240,13 @@ function coreRating(league: League, teamId: number): number {
 /** Fresh contract at market value, used when filling rosters. */
 export function marketContract(p: Player, season: number, years?: number) {
   return buildContract(defaultTerms(p, season, years));
+}
+
+/** After a roster file replaces the bundled data at a new game: fill gaps, practice squad, cap carryover, depth chart. */
+export function fillRosterAfterImport(league: League, rng: Rng, team: Team) {
+  fillRoster(league, rng, team);
+  fillPracticeSquad(league, rng, team);
+  team.rollover = {};
+  fitCap(league, rng, team);
+  autoDepth(league, team);
 }

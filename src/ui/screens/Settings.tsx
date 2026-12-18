@@ -17,7 +17,13 @@ export function SettingsScreen() {
   const draftFile = useRef<HTMLInputElement>(null);
   const [msg, setMsg] = useState<{ text: string; errors: string[] } | null>(null);
   const user = league.teams[league.userTeamId];
-  const set = <K extends keyof Settings>(k: K, v: Settings[K]) => mutate((l) => void (l.settings[k] = v));
+  const set = <K extends keyof Settings>(k: K, v: Settings[K]) =>
+    mutate((l) => {
+      l.settings[k] = v;
+      // Turning holdouts off ends the ones in progress.
+      if (k === 'holdouts' && !v) for (const p of Object.values(l.players)) (p.holdout = undefined), (p.demand = undefined);
+      if (k === 'wearAndTear' && !v) for (const p of Object.values(l.players)) p.wear = 0;
+    });
 
   return (
     <>
@@ -68,6 +74,27 @@ export function SettingsScreen() {
               <div className="small muted">On: no trades after Week {CONFIG.trade.deadlineWeek - 1}'s games until the new league year</div>
             </span>
             <input type="checkbox" checked={s.tradeDeadline !== false} onChange={(e) => set('tradeDeadline', e.target.checked)} />
+          </div>
+          <div className="switch-row">
+            <span>
+              You can be fired
+              <div className="small muted">On: a low owner approval after your first two seasons costs you the job</div>
+            </span>
+            <input type="checkbox" checked={s.gmCanBeFired !== false} onChange={(e) => set('gmCanBeFired', e.target.checked)} />
+          </div>
+          <div className="switch-row">
+            <span>
+              Holdouts and trade demands
+              <div className="small muted">On: underpaid stars can hold out of camp and unhappy players can ask for a trade</div>
+            </span>
+            <input type="checkbox" checked={s.holdouts !== false} onChange={(e) => set('holdouts', e.target.checked)} />
+          </div>
+          <div className="switch-row">
+            <span>
+              Wear and tear
+              <div className="small muted">On: heavy workloads wear players down (slower, more injury-prone) until they rest</div>
+            </span>
+            <input type="checkbox" checked={s.wearAndTear !== false} onChange={(e) => set('wearAndTear', e.target.checked)} />
           </div>
           <div className="switch-row">
             <span>
@@ -166,8 +193,8 @@ export function SettingsScreen() {
             )}
           </Card>
         )}
-        <Card title="Coming later">
-          <p className="small muted">A fantasy draft start, coaches and awards arrive in later phases (see the roadmap).</p>
+        <Card title="New franchise options">
+          <p className="small muted">A fantasy draft and a roster file at the start are options when you create a new franchise.</p>
         </Card>
       </div>
     </>

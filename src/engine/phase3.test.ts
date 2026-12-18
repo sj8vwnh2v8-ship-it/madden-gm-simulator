@@ -131,3 +131,20 @@ describe('awards, records and news', () => {
     expect(l.news[0].season).toBe(l.season);
   }, 60_000);
 });
+
+describe('fantasy draft', () => {
+  it('drafts full rosters for all 32 teams', async () => {
+    const { startFantasyDraft, simFantasy } = await import('./fantasy');
+    const { withRng } = await import('./season');
+    const { teamPlayers: activeRoster, practiceSquad } = await import('./contracts');
+    const l = createLeague(11, 0);
+    withRng(l, (rng) => startFantasyDraft(l, rng));
+    expect(l.fantasy).toBeTruthy();
+    withRng(l, (rng) => simFantasy(l, rng, true));
+    expect(l.fantasy).toBeNull();
+    for (const t of l.teams) {
+      expect(activeRoster(l, t.id).length).toBe(53);
+      expect(practiceSquad(l, t.id).length).toBe(16);
+    }
+  }, 30000);
+});
