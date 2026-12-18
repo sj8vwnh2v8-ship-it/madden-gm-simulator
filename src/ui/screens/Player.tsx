@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { moraleLabel } from '../../engine/morale';
 import { injuryText, wearLabel } from '../../engine/injury';
 import { useGame, useLeague } from "../store";
 import { Card, Header, TeamChip } from "../components";
@@ -183,7 +184,16 @@ export function PlayerScreen({ id }: { id: number }) {
                 Dev:{" "}
                 <span className={`tag dev-${DEV_SHORT[p.dev]}`}>{p.dev}</span>
               </div>
-              <div className="muted">{p.personality}</div>
+              <div className="muted">
+                {p.personality}
+                {!prospect && ` · ${moraleLabel(p.morale)} (${p.morale})`}
+              </div>
+              {(p.holdout || p.demand) && (
+                <div>
+                  {p.holdout && <span className="tag inj">Holding out</span>} {p.demand && <span className="tag inj">Wants a trade</span>}
+                </div>
+              )}
+              {p.awards && p.awards.length > 0 && <div className="small">{p.awards.slice(-4).join(" · ")}</div>}
               {p.college && <div className="muted">{p.college}</div>}
               {!prospect && p.draft !== undefined && (
                 <div className="muted">

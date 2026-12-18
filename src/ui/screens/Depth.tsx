@@ -57,7 +57,7 @@ export function DepthScreen() {
                 <span className="slot">{i < STARTERS[pos] ? `${i + 1}★` : i + 1}</span>
                 <span className={ovrClass(p.ovr)}>{p.ovr}</span>
                 <button className="nm link" style={{ textAlign: 'left', color: 'var(--text)' }} onClick={() => navigate({ name: 'player', id })}>
-                  {p.first} {p.last} {!isHealthy(p) && <span className="tag inj">INJ</span>}
+                  {p.first} {p.last} {!isHealthy(p) && <span className="tag inj">{p.holdout ? "HOLD" : p.ir ? "IR" : "INJ"}</span>}
                 </button>
                 <button className="mv" onClick={() => move(i, -1)} disabled={i === 0} aria-label="Move up">
                   ↑

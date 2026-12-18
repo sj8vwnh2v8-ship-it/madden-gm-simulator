@@ -1,9 +1,12 @@
 import { describe, expect, it } from 'vitest';
 import { createLeague } from './league';
 import { advance } from './season';
-import { teamPlayers } from './contracts';
+import { contractEndSeason, teamPlayers } from './contracts';
 import { activateBlocker, injuredReserve, injuryText, makeInjury, placeOnIr } from './injury';
 import { Rng } from './rng';
+import { interest, makeOffer } from './negotiation';
+import { isExpiring, resignAsk } from './offseason';
+import { isHealthy } from './depth';
 import { acceptJob, availableCoaches, coachName, coachUnitBonus, openJobs, staff } from './coaches';
 
 describe('injured reserve and wear', () => {
@@ -71,5 +74,41 @@ describe('coaches', () => {
       expect(l.userTeamId).toBe(offer);
       expect(l.fired).toBe(null);
     }
+  }, 60_000);
+});
+
+describe('morale, holdouts and negotiation', () => {
+  it('lowballing uses up patience until he walks; a fair offer signs him', () => {
+    const l = createLeague(11, 0);
+    const p = teamPlayers(l, 0).filter((x) => x.contract && !isExpiring(l, x)).sort((a, b) => b.ovr - a.ovr)[0];
+    // Put him in the last year of his deal.
+    p.contract!.years = p.contract!.years.filter((y) => y.season <= l.season);
+    p.holdout = undefined;
+    const ask = resignAsk(l, p);
+    expect(interest(l, p, ask)).toBeGreaterThanOrEqual(97);
+    const low = { ...ask, apy: Math.round(ask.apy * 0.5) };
+    expect(interest(l, p, low)).toBe(0);
+    let walked = false;
+    for (let i = 0; i < 10 && !walked; i++) walked = makeOffer(l, p, low).negotiation.walked;
+    expect(walked).toBe(true);
+    expect(makeOffer(l, p, ask).ok).toBe(false);
+    // A different player accepts his number.
+    const q = teamPlayers(l, 0).filter((x) => x !== p && x.contract && !isExpiring(l, x) && x.ovr > 70)[0];
+    q.contract!.years = q.contract!.years.filter((y) => y.season <= l.season);
+    q.holdout = undefined;
+    const r = makeOffer(l, q, resignAsk(l, q));
+    expect(r.ok).toBe(true);
+    expect(contractEndSeason(q.contract!)).toBeGreaterThan(l.season);
+  });
+
+  it('morale follows winning and playing time, and holdouts sit out until they report or sign', () => {
+    const l = createLeague(12, 0);
+    const p = teamPlayers(l, 0).sort((a, b) => b.ovr - a.ovr)[0];
+    p.holdout = l.season;
+    expect(isHealthy(p)).toBe(false);
+    for (let i = 0; i < 30 && p.holdout; i++) advance(l);
+    expect(p.holdout).toBeFalsy();
+    const all = Object.values(l.players).filter((x) => x.teamId !== null);
+    expect(new Set(all.map((x) => x.morale)).size).toBeGreaterThan(20);
   }, 60_000);
 });

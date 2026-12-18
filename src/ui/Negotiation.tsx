@@ -1,0 +1,70 @@
+import { useState } from 'react';
+import { useGame, useLeague } from './store';
+import { ContractForm, type Terms } from './ContractForm';
+import { interest, makeOffer, negotiation, patienceCost } from '../engine/negotiation';
+import { contractEndSeason } from '../engine/contracts';
+import { isExpiring, resignAsk, wantsToTestMarket } from '../engine/offseason';
+import { moraleLabel } from '../engine/morale';
+import { money } from './format';
+
+function Bar({ label, value, color, hint }: { label: string; value: number; color: string; hint?: string }) {
+  return (
+    <div style={{ marginBottom: 8 }}>
+      <div className="row" style={{ justifyContent: 'space-between' }}>
+        <span className="small">{label}</span>
+        <span className="small muted">
+          {value}
+          {hint ? ` · ${hint}` : ''}
+        </span>
+      </div>
+      <div className="bar" role="meter" aria-label={label} aria-valuenow={value} aria-valuemin={0} aria-valuemax={100}>
+        <div style={{ width: `${Math.max(0, Math.min(100, value))}%`, background: color }} />
+      </div>
+    </div>
+  );
+}
+
+/** Contract talks with Patience and Interest meters (re-sign for expiring players, extension otherwise). */
+export function NegotiationPanel({ id }: { id: number }) {
+  const league = useLeague();
+  const mutate = useGame((s) => s.mutate);
+  const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
+  const p = league.players[id];
+  const [terms, setTerms] = useState<Terms | null>(null);
+  if (!p || !p.contract) return null;
+  const ask = resignAsk(league, p);
+  const expiring = isExpiring(league, p);
+  const n = negotiation(league, p);
+  const testing = expiring && wantsToTestMarket(league, p);
+  const i = interest(league, p, terms ?? ask);
+  const cost = patienceCost(league, p, terms ?? ask);
+  const start = expiring ? league.season : contractEndSeason(p.contract) + 1;
+  return (
+    <div>
+      <div className="small muted" style={{ marginBottom: 6 }}>
+        {p.personality} · morale {p.morale} ({moraleLabel(p.morale)}) · asks about {money(ask.apy)}/yr for {ask.years} yr
+        {!expiring && ` · new years start in ${start}`}
+      </div>
+      {p.holdout && <div className="attn warn">Holding out. A new deal ends it; otherwise he may report on his own.</div>}
+      {testing && <div className="attn warn">He wants to test free agency. A new deal won't work, but a tag or tender keeps his rights.</div>}
+      <Bar label="Patience" value={n.patience} color={n.patience > 50 ? 'var(--good)' : n.patience > 25 ? 'var(--warn)' : 'var(--bad)'} hint={n.walked ? 'talks over' : i >= 97 ? 'he accepts' : `a no costs ~${cost}`} />
+      <Bar label="Interest in this offer" value={i} color={i >= 97 ? 'var(--good)' : i >= 70 ? 'var(--warn)' : 'var(--bad)'} hint={i >= 97 ? 'he signs' : i >= 80 ? 'close' : i > 0 ? 'short' : 'insulting'} />
+      {n.last && <div className="small" style={{ marginBottom: 6 }}>“{n.last}”</div>}
+      {msg && <div className={`attn ${msg.ok ? 'info' : 'warn'}`}>{msg.text}</div>}
+      <ContractForm
+        initial={ask}
+        startSeason={start}
+        onChange={setTerms}
+        submitLabel={expiring ? 'Offer contract' : 'Offer extension'}
+        disabled={n.walked || testing}
+        onSubmit={(t) => {
+          let out: { ok: boolean; msg: string } = { ok: false, msg: '' };
+          mutate((l) => {
+            out = makeOffer(l, l.players[id], t);
+          });
+          setMsg({ ok: out.ok, text: out.msg });
+        }}
+      />
+    </div>
+  );
+}

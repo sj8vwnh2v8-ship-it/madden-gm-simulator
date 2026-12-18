@@ -1,4 +1,5 @@
 import { CONFIG, capForSeason } from '../config';
+import { startHoldouts } from './morale';
 import { coachDevMult } from './coaches';
 import type { Rng } from './rng';
 import {
@@ -74,7 +75,8 @@ export function expiringPlayers(league: League, teamId: number): Player[] {
 export function canExtend(league: League, p: Player): boolean {
   if (p.teamId === null || p.ps || !p.contract || p.contract.tag || p.contract.tender) return false;
   if (league.phase === 'playoffs' || league.phase === 'seasonEnd') return false;
-  return contractEndSeason(p.contract) === league.season && !isExpiring(league, p);
+  const end = contractEndSeason(p.contract);
+  return !isExpiring(league, p) && end >= league.season && (end <= league.season + 1 || !!p.holdout || !!p.demand);
 }
 
 /** Deterministic per player and season: does he want to test the market rather than re-sign? */
@@ -143,13 +145,19 @@ export interface Result {
 /** Does the player accept these re-sign (or extension) terms? */
 export function acceptsResign(league: League, p: Player, terms: ContractTerms): Result {
   if (isExpiring(league, p) && wantsToTestMarket(league, p)) return { ok: false, msg: `${p.first} ${p.last} wants to test free agency. Tag him to keep him.` };
+  const { need, value, pref } = resignGap(league, p, terms);
+  if (value < need * 0.97) return { ok: false, msg: `He wants about ${fmtM(Math.round(need))} a year over ${pref} year${pref > 1 ? 's' : ''}.` };
+  return { ok: true, msg: '' };
+}
+
+/** What an offer is worth to him (per-year money adjusted for bonus and guarantees) against what he needs. */
+export function resignGap(league: League, p: Player, terms: Omit<ContractTerms, 'startSeason'>): { need: number; value: number; pref: number } {
   const ask = resignAsk(league, p);
   const pref = preferredYears(p);
   const yearsOff = Math.abs(terms.years - pref);
   const need = ask.apy * (1 + 0.03 * yearsOff);
   const gtdBonus = 1 + 0.15 * (terms.bonusPct - ask.bonusPct) + 0.05 * (terms.gtdYears - ask.gtdYears);
-  if (terms.apy * gtdBonus < need * 0.97) return { ok: false, msg: `He wants about ${fmtM(Math.round(need))} a year over ${pref} year${pref > 1 ? 's' : ''}.` };
-  return { ok: true, msg: '' };
+  return { need, value: terms.apy * gtdBonus, pref };
 }
 
 /** Re-signs an expiring player (new deal from this season). */
@@ -168,17 +176,20 @@ export function resignPlayer(league: League, p: Player, terms: Omit<ContractTerm
 
 /** Extends a player in the last year of his deal: new seasons are added after this one. */
 export function extendPlayer(league: League, p: Player, terms: Omit<ContractTerms, 'startSeason'>): Result {
-  if (!canExtend(league, p)) return { ok: false, msg: 'Only players in the final year of a deal can be extended.' };
-  const full = { ...terms, startSeason: league.season + 1 };
+  if (!canExtend(league, p)) return { ok: false, msg: 'Only players in the last two years of a deal (or holding out) can be extended.' };
+  const full = { ...terms, startSeason: contractEndSeason(p.contract!) + 1 };
   const a = acceptsResign(league, p, full);
   if (!a.ok) return a;
   const next = buildContract(full);
-  // The new seasons must fit under next year's cap.
+  // The new seasons must fit under that year's cap.
   const team = league.teams[p.teamId!];
-  if (league.settings.salaryCap && teamCapSpace(league, team, league.season + 1) < next.years[0].base + next.years[0].proration)
+  if (league.settings.salaryCap && teamCapSpace(league, team, full.startSeason) < next.years[0].base + next.years[0].proration)
     return { ok: false, msg: `Doesn't fit under next season's cap.` };
   const old = p.contract!;
   p.contract = { ...old, years: [...old.years.filter((y) => !y.void), ...next.years], signingBonus: old.signingBonus + next.signingBonus, tag: undefined, tender: undefined, rookie: undefined };
+  p.holdout = undefined;
+  p.demand = undefined;
+  p.morale = Math.max(p.morale, 75);
   if (p.teamId === league.userTeamId) news(league, `Extended ${p.pos} ${p.first} ${p.last}: ${terms.years} more yr, ${fmtM(terms.apy)}/yr.`);
   return { ok: true, msg: `Extended ${p.first} ${p.last}.` };
 }
@@ -547,6 +558,8 @@ export function finishOffseason(league: League, rng: Rng) {
   league.week = 1;
   for (const team of league.teams) if (team.depthAuto) autoDepth(league, team);
   news(league, `Welcome to ${season} training camp. Rookies have reported.`);
+  startHoldouts(league, rng);
+  for (const team of league.teams) syncDepth(league, team);
 }
 
 /** The user's expiring players handled the way a CPU team would (for Auto Re-sign and simming). */

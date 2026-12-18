@@ -15,7 +15,9 @@ const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.le
 const A = (p: Player | null | undefined, a: Parameters<typeof attr>[1]) => {
   if (!p) return 40;
   const v = attr(p.attrs, a);
-  return p.wear && (a === 'SPD' || a === 'ACC' || a === 'AGI') ? v - (p.wear * CONFIG.injury.wearSpeed) / 100 : v;
+  const worn = p.wear && (a === 'SPD' || a === 'ACC' || a === 'AGI') ? v - (p.wear * CONFIG.injury.wearSpeed) / 100 : v;
+  // A miserable player (morale under 30) loses up to 3 points of focus.
+  return p.morale < 30 && (a === 'AWR' || a === 'CTH' || a === 'PRC') ? worn - (30 - p.morale) * 0.1 : worn;
 };
 
 interface Units {

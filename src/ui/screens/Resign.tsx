@@ -1,7 +1,7 @@
 import { useState } from 'react';
+import { NegotiationPanel } from '../Negotiation';
 import { useGame, useLeague } from '../store';
 import { Card, Header } from '../components';
-import { ContractForm } from '../ContractForm';
 import {
   applyTag,
   applyTender,
@@ -11,12 +11,10 @@ import {
   canTender,
   decideOption,
   expiringPlayers,
-  extendPlayer,
   optionAmount,
   optionEligible,
   rescind,
   resignAsk,
-  resignPlayer,
   tagAmount,
   tagUsed,
   tenderAmount,
@@ -158,7 +156,7 @@ export function ResignScreen({ focusId }: { focusId?: number }) {
 
         <Card title={`Extensions (${extendable.length})`}>
           <div className="small muted" style={{ marginBottom: 6 }}>
-            Players in the final year of their deal. New years start in {league.season + 1}.
+            Players in the last two years of their deal (and holdouts). New years start after the current deal ends.
           </div>
           {extendable.length === 0 && <div className="small muted">Nobody is in the last year of a deal right now.</div>}
           {extendable.map((p) => (
@@ -172,7 +170,7 @@ export function ResignScreen({ focusId }: { focusId?: number }) {
               </button>
               {open === p.id && (
                 <div style={{ padding: '8px 0 12px' }}>
-                  <ContractForm initial={resignAsk(league, p)} startSeason={league.season + 1} submitLabel="Offer extension" onSubmit={(t) => act(() => extendPlayer(league, p, t))} />
+                  <NegotiationPanel id={p.id} />
                 </div>
               )}
             </div>
@@ -212,8 +210,7 @@ function ExpiringRow({ p, open, onToggle, act }: { p: Player; open: boolean; onT
               Player card
             </button>
           </div>
-          {testing && <div className="attn warn">He wants to see what's out there. A new deal won't work, but a tag or tender keeps his rights.</div>}
-          <ContractForm initial={ask} startSeason={league.season} submitLabel="Offer contract" disabled={testing} onSubmit={(t) => act(() => resignPlayer(league, p, t))} />
+          <NegotiationPanel id={p.id} />
           {canTag(league, p) && status === 'UFA' && (
             <div className="btn-col" style={{ marginTop: 10 }}>
               {(['exclusive', 'franchise', 'transition'] as TagKind[]).map((k) => (

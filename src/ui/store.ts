@@ -26,6 +26,7 @@ export type Route =
   | { name: 'freeAgency'; id?: number }
   | { name: 'scouting' }
   | { name: 'coaches' }
+  | { name: 'negotiate'; id: number }
   | { name: 'draftRoom' }
   | { name: 'trades'; with?: number; give?: number; get?: number };
 
@@ -43,6 +44,7 @@ export function tabOf(r: Route): Tab {
     case 'depth':
     case 'player':
     case 'editPlayer':
+    case 'negotiate':
       return 'roster';
     case 'trades':
       return 'trades';

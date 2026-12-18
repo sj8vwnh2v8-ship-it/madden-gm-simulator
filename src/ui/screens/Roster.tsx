@@ -43,7 +43,7 @@ export function RosterScreen({ teamId }: { teamId?: number }) {
       sticky: true,
       render: (p) => (
         <span>
-          {p.first[0]}. {p.last} {p.ps && <span className="tag">PS</span>} {p.ir && <span className="tag inj">IR</span>} {p.injury && !p.ir && <span className="tag inj" title={injuryText(p.injury)}>INJ</span>}
+          {p.first[0]}. {p.last} {p.ps && <span className="tag">PS</span>} {p.ir && <span className="tag inj">IR</span>} {p.holdout && <span className="tag inj">HOLD</span>} {p.demand && <span className="tag inj" title="Wants a trade">TRADE</span>} {p.injury && !p.ir && <span className="tag inj" title={injuryText(p.injury)}>INJ</span>}
         </span>
       ),
       sort: (p) => p.last,

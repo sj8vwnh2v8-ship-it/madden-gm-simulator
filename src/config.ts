@@ -321,7 +321,7 @@ export const CONFIG = {
     benchPenalty: 18, // a starter-quality player buried on the depth chart
     starterBonus: 6,
     underpaidPenalty: 14, // well below market value
-    demandBelow: 22, // trade demand under this morale
+    demandBelow: 32, // trade demand under this morale
     demandChance: { 'Team Player': 0.02, Leader: 0.03, Competitor: 0.12, Steady: 0.03, Mercenary: 0.18, Diva: 0.25 } as Record<string, number>,
     demandMinOvr: 72,
     holdoutMinOvr: 80,

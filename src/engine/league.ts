@@ -1,4 +1,5 @@
 import { CONFIG, capForSeason } from '../config';
+import { startHoldouts } from './morale';
 import { seedCoaches } from './coaches';
 import { TEAMS } from '../data/teams';
 import { TEAM_ROSTER_CSV } from '../data/rosters';
@@ -216,6 +217,7 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
     autoDepth(league, team);
   }
   seedCoaches(league, rng);
+  startHoldouts(league, rng);
   league.draftClass = buildDraftClass(league, rng, league.draftYear);
   ensurePicks(league);
 

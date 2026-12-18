@@ -1,4 +1,4 @@
-import { useState } from 'react';
+import { useEffect, useState } from 'react';
 import { buildContract, contractGuaranteed, type ContractTerms } from '../engine/contracts';
 import { money } from './format';
 
@@ -12,6 +12,7 @@ export function ContractForm({
   onSubmit,
   disabled,
   extra,
+  onChange,
 }: {
   initial: Terms;
   startSeason: number;
@@ -19,6 +20,7 @@ export function ContractForm({
   onSubmit: (t: Terms) => void;
   disabled?: boolean;
   extra?: React.ReactNode;
+  onChange?: (t: Terms) => void;
 }) {
   const [years, setYears] = useState(initial.years);
   const [apyM, setApyM] = useState((initial.apy / 1000).toFixed(2));
@@ -27,6 +29,8 @@ export function ContractForm({
   const apy = Math.max(0, Math.round((Number(apyM) || 0) * 1000));
   const terms: Terms = { years, apy, bonusPct: bonusPct / 100, gtdYears: Math.min(gtd, years) };
   const c = buildContract({ ...terms, startSeason });
+  const sig = `${terms.years}|${terms.apy}|${terms.bonusPct}|${terms.gtdYears}`;
+  useEffect(() => onChange?.(terms), [sig]); // eslint-disable-line react-hooks/exhaustive-deps
   const first = c.years[0];
   return (
     <div>

@@ -69,8 +69,8 @@ export function PlayerActions({ id }: { id: number }) {
           </button>
         )}
         {(canExtend(league, p) || optionEligible(league, p)) && (
-          <button className="btn" onClick={() => navigate({ name: 'resign', id })}>
-            {optionEligible(league, p) ? '5th-year option / extend' : 'Extend contract'}
+          <button className="btn" onClick={() => navigate(optionEligible(league, p) ? { name: 'resign', id } : { name: 'negotiate', id })}>
+            {optionEligible(league, p) ? '5th-year option / extend' : p.holdout ? 'Negotiate (holding out)' : 'Extend contract'}
           </button>
         )}
         {canPlaceOnIr(league, p) && (
