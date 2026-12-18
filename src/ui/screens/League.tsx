@@ -1,0 +1,224 @@
+import { useMemo, useState } from 'react';
+import { useGame, useLeague } from '../store';
+import { Chips, DataTable, Header, Segmented, TeamChip, type Column } from '../components';
+import { computeRecords, conferenceSeeds, divisionStandings, fmtRecord, pct, recPct, type TeamRecord } from '../../engine/standings';
+import type { Conference, Game, Player, StatKey } from '../../engine/types';
+import { ResultText } from './Home';
+
+type LTab = 'schedule' | 'standings' | 'leaders';
+
+export function LeagueScreen({ tab }: { tab?: LTab }) {
+  const [t, setT] = useState<LTab>(tab ?? 'schedule');
+  return (
+    <>
+      <Header title="League" back={false} />
+      <div className="content">
+        <Segmented
+          value={t}
+          onChange={setT}
+          options={[
+            { value: 'schedule', label: 'Schedule' },
+            { value: 'standings', label: 'Standings' },
+            { value: 'leaders', label: 'Leaders' },
+          ]}
+        />
+        {t === 'schedule' && <Schedule />}
+        {t === 'standings' && <Standings />}
+        {t === 'leaders' && <Leaders />}
+      </div>
+    </>
+  );
+}
+
+function Schedule() {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const user = league.userTeamId;
+  const [view, setView] = useState<string>('Mine');
+  const weeks = ['Mine', ...Array.from({ length: 18 }, (_, i) => String(i + 1)), 'Playoffs'];
+
+  const games = useMemo(() => {
+    if (view === 'Mine') return league.games.filter((g) => g.home === user || g.away === user).sort((a, b) => a.week - b.week);
+    if (view === 'Playoffs') return league.games.filter((g) => g.round).sort((a, b) => a.week - b.week);
+    return league.games.filter((g) => g.week === Number(view));
+  }, [league, view, user, league.games.length]);
+
+  const recs = useMemo(() => computeRecords(league), [league, league.week, league.phase]);
+
+  if (view === 'Mine') {
+    const byWeek = new Map(games.map((g) => [g.week, g]));
+    const rows = Array.from({ length: 18 }, (_, i) => i + 1).map((w) => ({ w, g: byWeek.get(w) }));
+    const playoff = games.filter((g) => g.round);
+    return (
+      <>
+        <Chips value={view} options={weeks} onChange={setView} />
+        <div className="card">
+          {rows.map(({ w, g }) =>
+            g ? (
+              <MyGameRow key={w} g={g} label={`W${w}`} recs={recs} />
+            ) : (
+              <div key={w} className="game-row" style={{ cursor: 'default' }}>
+                <span className="wk">W{w}</span>
+                <span className="opp muted">BYE</span>
+              </div>
+            ),
+          )}
+          {playoff.map((g) => (
+            <MyGameRow key={g.id} g={g} label={g.round!.split(' ').map((s) => s[0]).join('')} recs={recs} />
+          ))}
+        </div>
+      </>
+    );
+  }
+
+  return (
+    <>
+      <Chips value={view} options={weeks} onChange={setView} />
+      <div className="card">
+        {games.length === 0 && <div className="muted">No games yet.</div>}
+        {games.map((g) => {
+          const h = league.teams[g.home];
+          const a = league.teams[g.away];
+          const mine = g.home === user || g.away === user;
+          return (
+            <button key={g.id} className="game-row" onClick={() => g.played && navigate({ name: 'box', gameId: g.id })} style={mine ? { background: '#1c2533' } : undefined}>
+              <span className="opp">
+                {g.round && <span className="small muted">{g.round}</span>}
+                <TeamChip team={a} small />
+                <b className="num" style={{ width: 24, textAlign: 'right' }}>{g.played ? g.as : ''}</b>
+                <span className="muted small">@</span>
+                <TeamChip team={h} small />
+                <b className="num" style={{ width: 24 }}>{g.played ? g.hs : ''}</b>
+                {g.ot && <span className="small muted">OT</span>}
+              </span>
+              <span className="muted small">{g.played ? 'Final ›' : 'Upcoming'}</span>
+            </button>
+          );
+        })}
+      </div>
+    </>
+  );
+}
+
+function MyGameRow({ g, label, recs }: { g: Game; label: string; recs: Map<number, TeamRecord> }) {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const user = league.userTeamId;
+  const opp = league.teams[g.home === user ? g.away : g.home];
+  return (
+    <button className="game-row" onClick={() => g.played && navigate({ name: 'box', gameId: g.id })}>
+      <span className="wk">{label}</span>
+      <span className="opp">
+        <span className="muted" style={{ width: 18 }}>{g.home === user ? 'vs' : '@'}</span>
+        <TeamChip team={opp} small />
+        <span className="small">{opp.name}</span>
+        <span className="small muted">{fmtRecord(recs.get(opp.id)!)}</span>
+      </span>
+      {g.played ? <ResultText g={g} teamId={user} /> : <span className="muted small">—</span>}
+    </button>
+  );
+}
+
+function Standings() {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const [mode, setMode] = useState<'division' | 'conference'>('division');
+  const [conf, setConf] = useState<Conference>(league.teams[league.userTeamId].conf);
+  const recs = useMemo(() => computeRecords(league), [league, league.week, league.phase]);
+  const divs = useMemo(() => divisionStandings(league, recs), [league, recs]);
+  const seeds = useMemo(() => conferenceSeeds(league, conf, recs), [league, recs, conf]);
+
+  const columns = (seeded: boolean): Column<TeamRecord>[] => [
+    {
+      key: 'team',
+      label: 'Team',
+      sticky: true,
+      render: (r) => (
+        <span className="row">
+          {seeded && <span className="muted small" style={{ width: 16 }}>{seeds.indexOf(r.teamId) < 7 ? seeds.indexOf(r.teamId) + 1 : ''}</span>}
+          <TeamChip team={league.teams[r.teamId]} small />
+        </span>
+      ),
+    },
+    { key: 'wlt', label: 'W-L-T', align: 'right', render: (r) => `${r.w}-${r.l}-${r.t}` },
+    { key: 'pct', label: 'PCT', align: 'right', render: (r) => recPct(r).toFixed(3).replace(/^0/, '') },
+    { key: 'div', label: 'DIV', align: 'right', render: (r) => fmtRecord({ w: r.divW, l: r.divL, t: r.divT }) },
+    { key: 'conf', label: 'CONF', align: 'right', render: (r) => fmtRecord({ w: r.confW, l: r.confL, t: r.confT }) },
+    { key: 'pf', label: 'PF', align: 'right', render: (r) => r.pf },
+    { key: 'pa', label: 'PA', align: 'right', render: (r) => r.pa },
+    { key: 'net', label: 'NET', align: 'right', render: (r) => <span className={r.pf - r.pa > 0 ? 'good' : r.pf - r.pa < 0 ? 'bad' : ''}>{r.pf - r.pa > 0 ? '+' : ''}{r.pf - r.pa}</span> },
+    { key: 'strk', label: 'STRK', align: 'right', render: (r) => r.streak || '-' },
+  ];
+
+  return (
+    <>
+      <Segmented value={mode} onChange={setMode} options={[{ value: 'division', label: 'Division' }, { value: 'conference', label: 'Conference' }]} />
+      <Segmented value={conf} onChange={setConf} options={[{ value: 'AFC', label: 'AFC' }, { value: 'NFC', label: 'NFC' }]} />
+      {mode === 'division' &&
+        Object.entries(divs)
+          .filter(([k]) => k.startsWith(conf))
+          .map(([k, ids]) => (
+            <div key={k} style={{ marginBottom: 12 }}>
+              <div className="small muted" style={{ fontWeight: 700, margin: '4px 0' }}>{k}</div>
+              <DataTable rows={ids.map((id) => recs.get(id)!)} columns={columns(false)} rowKey={(r) => r.teamId} maxHeight="none" onRowClick={(r) => navigate({ name: 'roster', teamId: r.teamId })} rowClass={(r) => (r.teamId === league.userTeamId ? 'user-row' : '')} />
+            </div>
+          ))}
+      {mode === 'conference' && (
+        <>
+          <DataTable rows={seeds.map((id) => recs.get(id)!)} columns={columns(true)} rowKey={(r) => r.teamId} maxHeight="none" onRowClick={(r) => navigate({ name: 'roster', teamId: r.teamId })} rowClass={(r) => `${r.teamId === league.userTeamId ? 'user-row' : ''} ${seeds.indexOf(r.teamId) === 6 ? 'cut-line' : ''}`} />
+          <p className="small muted">Seeds 1-4 are division winners; 5-7 are wild cards. The line marks the playoff cut. The 1 seed gets a bye. Ties are broken with NFL procedures (head-to-head, division/conference record, common games, strength of victory and schedule).</p>
+        </>
+      )}
+      <p className="small muted">Win pct counts ties as half a win: {pct(1, 0, 1).toFixed(3)} for 1-0-1.</p>
+    </>
+  );
+}
+
+const LEADER_CATS: { label: string; key: StatKey; min?: (league: number) => number; fmt?: (v: number) => string }[] = [
+  { label: 'Pass Yds', key: 'py' },
+  { label: 'Pass TD', key: 'ptd' },
+  { label: 'INT Thrown', key: 'pint' },
+  { label: 'Rush Yds', key: 'ry' },
+  { label: 'Rush TD', key: 'rtd' },
+  { label: 'Receptions', key: 'rec' },
+  { label: 'Rec Yds', key: 'recy' },
+  { label: 'Rec TD', key: 'rectd' },
+  { label: 'Tackles', key: 'tk' },
+  { label: 'Sacks', key: 'sacks' },
+  { label: 'Interceptions', key: 'dint' },
+  { label: 'FG Made', key: 'fgm' },
+];
+
+function Leaders() {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const [cat, setCat] = useState(LEADER_CATS[0].label);
+  const c = LEADER_CATS.find((x) => x.label === cat)!;
+  const rows = useMemo(() => {
+    const out: { p: Player; v: number; gp: number }[] = [];
+    for (const p of Object.values(league.players)) {
+      const s = p.stats[league.season];
+      if (!s || !s[c.key]) continue;
+      out.push({ p, v: s[c.key]!, gp: s.gp ?? 0 });
+    }
+    return out.sort((a, b) => b.v - a.v).slice(0, 30);
+  }, [league, league.week, c.key]);
+
+  const columns: Column<{ p: Player; v: number; gp: number }>[] = [
+    { key: 'rank', label: '#', render: (r) => rows.indexOf(r) + 1 },
+    { key: 'name', label: 'Player', sticky: true, render: (r) => `${r.p.first[0]}. ${r.p.last}` },
+    { key: 'team', label: 'Team', render: (r) => (r.p.teamId !== null ? <TeamChip team={league.teams[r.p.teamId]} small /> : 'FA') },
+    { key: 'pos', label: 'Pos', render: (r) => r.p.pos },
+    { key: 'v', label: cat, align: 'right', render: (r) => <b>{r.v}</b> },
+    { key: 'gp', label: 'GP', align: 'right', render: (r) => r.gp },
+    { key: 'pg', label: 'Per G', align: 'right', render: (r) => (r.gp ? (r.v / r.gp).toFixed(1) : '-') },
+  ];
+
+  return (
+    <>
+      <Chips value={cat} options={LEADER_CATS.map((x) => x.label)} onChange={setCat} />
+      <div className="small muted" style={{ marginBottom: 6 }}>{league.season} regular season</div>
+      <DataTable rows={rows} columns={columns} rowKey={(r) => r.p.id} onRowClick={(r) => navigate({ name: 'player', id: r.p.id })} rowClass={(r) => (r.p.teamId === league.userTeamId ? 'user-row' : '')} />
+    </>
+  );
+}

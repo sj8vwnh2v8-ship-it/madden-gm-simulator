@@ -1,0 +1,157 @@
+import { create } from 'zustand';
+import type { League } from '../engine/types';
+import { createLeague } from '../engine/league';
+import { newSlotId, readSave, writeSave } from './storage';
+
+export type Route =
+  | { name: 'home' }
+  | { name: 'roster'; teamId?: number }
+  | { name: 'depth' }
+  | { name: 'player'; id: number }
+  | { name: 'trades' }
+  | { name: 'league'; tab?: 'schedule' | 'standings' | 'leaders' }
+  | { name: 'box'; gameId: number }
+  | { name: 'more' }
+  | { name: 'cap' }
+  | { name: 'settings' }
+  | { name: 'saves' }
+  | { name: 'news' }
+  | { name: 'history' };
+
+export type Tab = 'home' | 'roster' | 'trades' | 'league' | 'more';
+
+export function tabOf(r: Route): Tab {
+  switch (r.name) {
+    case 'home':
+      return 'home';
+    case 'roster':
+    case 'depth':
+    case 'player':
+      return 'roster';
+    case 'trades':
+      return 'trades';
+    case 'league':
+    case 'box':
+      return 'league';
+    default:
+      return 'more';
+  }
+}
+
+interface GameState {
+  league: League | null;
+  slot: string | null;
+  version: number;
+  busy: string | null;
+  route: Route;
+  stack: Route[];
+  saveError: string | null;
+  newGame: (teamId: number, name: string) => void;
+  loadSlot: (slot: string) => Promise<boolean>;
+  setLeague: (league: League, slot?: string) => void;
+  closeGame: () => void;
+  mutate: (fn: (league: League) => void) => void;
+  runBusy: (label: string, fn: (league: League) => void) => void;
+  navigate: (route: Route) => void;
+  switchTab: (tab: Tab) => void;
+  back: () => void;
+  saveNow: () => Promise<void>;
+}
+
+let saveTimer: ReturnType<typeof setTimeout> | null = null;
+
+export const useGame = create<GameState>((set, get) => {
+  const scheduleSave = () => {
+    if (saveTimer) clearTimeout(saveTimer);
+    saveTimer = setTimeout(() => void get().saveNow(), 400);
+  };
+  return {
+    league: null,
+    slot: null,
+    version: 0,
+    busy: null,
+    route: { name: 'home' },
+    stack: [],
+    saveError: null,
+
+    newGame(teamId, name) {
+      const seed = Math.floor(Math.random() * 2 ** 31);
+      const league = createLeague(seed, teamId, name);
+      set({ league, slot: newSlotId(), version: get().version + 1, route: { name: 'home' }, stack: [] });
+      scheduleSave();
+    },
+
+    async loadSlot(slot) {
+      const league = await readSave(slot);
+      if (!league) return false;
+      set({ league, slot, version: get().version + 1, route: { name: 'home' }, stack: [] });
+      await writeSave(slot, league); // marks as last played
+      return true;
+    },
+
+    setLeague(league, slot) {
+      set({ league, slot: slot ?? newSlotId(), version: get().version + 1, route: { name: 'home' }, stack: [] });
+      scheduleSave();
+    },
+
+    closeGame() {
+      set({ league: null, slot: null, route: { name: 'home' }, stack: [] });
+    },
+
+    mutate(fn) {
+      const { league } = get();
+      if (!league) return;
+      fn(league);
+      set({ version: get().version + 1 });
+      scheduleSave();
+    },
+
+    runBusy(label, fn) {
+      set({ busy: label });
+      // Let the "Simulating…" overlay paint before the synchronous sim runs.
+      setTimeout(() => {
+        try {
+          get().mutate(fn);
+        } finally {
+          set({ busy: null });
+        }
+      }, 30);
+    },
+
+    navigate(route) {
+      set({ stack: [...get().stack, get().route], route });
+      window.scrollTo(0, 0);
+    },
+
+    switchTab(tab) {
+      const roots: Record<Tab, Route> = { home: { name: 'home' }, roster: { name: 'roster' }, trades: { name: 'trades' }, league: { name: 'league' }, more: { name: 'more' } };
+      set({ route: roots[tab], stack: [] });
+      window.scrollTo(0, 0);
+    },
+
+    back() {
+      const stack = [...get().stack];
+      const prev = stack.pop();
+      set({ route: prev ?? { name: 'home' }, stack });
+    },
+
+    async saveNow() {
+      const { league, slot } = get();
+      if (!league || !slot) return;
+      try {
+        await writeSave(slot, league);
+        set({ saveError: null });
+      } catch (e) {
+        set({ saveError: e instanceof Error ? e.message : String(e) });
+      }
+    },
+  };
+});
+
+/** Re-render on every league change and return the (mutable) league. */
+export function useLeague(): League {
+  const league = useGame((s) => s.league);
+  useGame((s) => s.version);
+  if (!league) throw new Error('No league loaded');
+  return league;
+}
