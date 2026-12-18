@@ -1,0 +1,46 @@
+# New Orleans Saints 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Tyler Shough,26,1,72,,2025-2-40,,,,
+53,QB,Spencer Rattler,25,2,65,,2024-5-150,,,,
+53,QB,Jake Haener,27,3,59,,2023-4-127,,,,
+53,HB,Alvin Kamara,31,9,79,,2017-3-67,12.25,3,2025,10.0
+53,HB,Kendre Miller,24,3,67,,2023-3-71,,,,
+53,HB,Devin Neal,23,1,65,,2025-6-184,,,,
+53,WR,Chris Olave,26,4,83,,2022-1-11,,,,
+53,WR,Brandin Cooks,33,12,69,,2014-1-20,,,,
+53,WR,Devaughn Vele,28,2,67,,2024-7-235,,,,
+53,WR,Mason Tipton,25,2,63,,2024-UDFA,,,,
+53,WR,Bub Means,25,2,61,,2024-5-170,,,,
+53,TE,Juwan Johnson,29,6,75,,2020-UDFA,,,,
+53,TE,Taysom Hill,36,9,71,,2016-UDFA,,,,
+53,TE,Foster Moreau,29,7,65,,2019-4-137,,,,
+53,LT,Kelvin Banks Jr.,22,1,75,S,2025-1-9,,,,
+53,LG,Trevor Penning,27,4,69,,2022-1-19,,,,
+53,C,Erik McCoy,29,7,81,,2019-2-48,13.6,5,2022,12.0
+53,RG,Cesar Ruiz,27,6,75,,2020-1-24,11.4,4,2024,8.0
+53,RT,Taliese Fuaga,24,2,81,,2024-1-14,,,,
+53,LG,Dillon Radunz,27,5,65,,2021-2-53,,,,
+53,RT,Landon Young,28,5,61,,2021-6-206,,,,
+53,DT,Bryan Bresee,25,3,78,,2023-1-29,,,,
+53,DT,Nathan Shepherd,33,9,69,,2018-3-72,,,,
+53,DT,Vernon Broughton,24,1,65,,2025-3-93,,,,
+53,DT,Khristian Boyd,25,2,61,,2024-UDFA,,,,
+53,RE,Chase Young,29,6,79,,2020-1-2,17.0,3,2025,15.0
+53,LE,Carl Granderson,30,7,78,,2019-UDFA,13.0,4,2023,10.0
+53,RE,Cameron Jordan,37,15,73,,2011-1-24,,,,
+53,LE,Isaiah Foskey,26,3,65,,2023-2-40,,,,
+53,MLB,Demario Davis,37,14,83,,2012-3-77,,,,
+53,ROLB,Pete Werner,27,5,73,,2021-2-60,,,,
+53,LOLB,Danny Stutsman,23,1,67,,2025-4-112,,,,
+53,CB,Alontae Taylor,27,4,76,,2022-2-49,,,,
+53,CB,Kool-Aid McKinstry,24,2,75,,2024-2-41,,,,
+53,CB,Isaac Yiadom,30,8,67,,2018-3-99,,,,
+53,CB,Quincy Riley,24,1,65,,2025-4-112,,,,
+53,SS,Justin Reid,29,8,79,,2018-3-68,10.5,3,2025,8.0
+53,FS,Jordan Howden,26,3,65,,2023-5-146,,,,
+53,FS,Julian Blackmon,28,6,73,,2020-3-85,,,,
+53,K,Blake Grupe,27,3,75,,2022-UDFA,,,,
+53,P,Kai Kroeger,25,1,65,,2024-UDFA,,,,
+53,LS,Zach Wood,33,10,63,,2016-UDFA,,,,

@@ -14,7 +14,7 @@ A single-player NFL general manager game modeled on Madden NFL's Franchise mode,
 ## Architecture
 - src/engine/ = pure TypeScript game logic, no React. Every system (sim, schedule, cap, trades, free agency, draft, progression, CPU AI) lives here with unit tests.
 - src/ui/ = React screens only, reading and writing state through one store.
-- src/data/ = teams, roster seed data, name lists, draft templates.
+- src/data/ = teams, roster data (one CSV per team in src/data/rosters/), real draft classes (src/data/draft/YEAR.csv), name lists, colleges.
 - src/config.ts = every tuning number (cap growth, injury rate, trade difficulty, progression rates). Never hard-code these.
 - All randomness goes through one seeded RNG saved in the game file.
 - Keep save files small: store season stat lines per player, not every play.
@@ -101,7 +101,9 @@ Trade difficulty, salary cap on/off, injuries on/off and rate, trade deadline on
 - Simming a full season must take only a few seconds on a phone.
 
 ## Roster data
-Seed real players from your knowledge of the 2026 season for roughly the top 25 per team, with estimated ratings. Fill the remaining spots with generated players. Mark the seed data as approximate. Add a CSV roster import in Settings so rosters can be replaced later.
+- Full real 2026 rosters: every known player on each 53-man roster and practice squad, with positions, ages, years pro, approximate ratings, dev traits and contracts (salary, years, signing bonus). Generate players only for slots that aren't known, and list each team's generated slots in docs/ROSTER_NOTES.md (regenerate it with `CALIBRATE=1 npx vitest run src/dev/rosterNotes.test.ts`). Mark the data as approximate.
+- One editable CSV per team in src/data/rosters/. Settings has roster CSV export and import (matches players by name and keeps their stats) and a player editor (name, position, age, ratings, dev trait, contract).
+- The first draft class (2027) uses real college prospects with schools and estimated ratings and potential, filled out to about 250 with generated prospects. Later classes are generated. Settings has a draft class CSV import and export.
 
 ## How to work
 - Build in phases. The app must stay playable and deployed after every phase.

@@ -9,10 +9,11 @@ export function MoreScreen() {
   const saveNow = useGame((s) => s.saveNow);
   const items: { label: string; sub: string; route: Route }[] = [
     { label: 'Cap Sheet', sub: 'This year and the next four', route: { name: 'cap' } },
+    { label: 'Draft Class', sub: 'Upcoming prospects and the big board', route: { name: 'draftClass' } },
     { label: 'News', sub: 'League and team headlines', route: { name: 'news' } },
     { label: 'League History', sub: 'Champions and your seasons', route: { name: 'history' } },
     { label: 'Save / Load', sub: 'Slots, export and import', route: { name: 'saves' } },
-    { label: 'Settings', sub: 'Injuries, cap, sim randomness', route: { name: 'settings' } },
+    { label: 'Settings', sub: 'Rules, roster and draft CSV, player editor', route: { name: 'settings' } },
   ];
   return (
     <>

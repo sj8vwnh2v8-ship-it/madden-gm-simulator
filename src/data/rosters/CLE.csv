@@ -1,0 +1,49 @@
+# Cleveland Browns 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Shedeur Sanders,24,1,70,,2025-5-144,,,,
+53,QB,Dillon Gabriel,25,1,65,,2025-3-94,,,,
+53,QB,Deshaun Watson,31,9,63,,2017-1-12,46.0,5,2022,44.97
+53,HB,Quinshon Judkins,23,1,78,,2025-2-36,,,,
+53,HB,Dylan Sampson,22,1,69,,2025-4-126,,,,
+53,HB,Jerome Ford,27,4,71,,2022-5-156,,,,
+53,WR,Jerry Jeudy,27,6,79,,2020-1-15,17.5,3,2025,15.0
+53,WR,Cedric Tillman,26,3,72,,2023-3-74,,,,
+53,WR,Isaiah Bond,23,1,67,,2025-UDFA,,,,
+53,WR,Jamari Thrash,25,2,63,,2024-5-156,,,,
+53,WR,DeAndre Carter,33,10,63,,2015-UDFA,,,,
+53,TE,David Njoku,30,9,78,,2017-1-29,,,,
+53,TE,Harold Fannin Jr.,22,1,75,,2025-3-67,,,,
+53,TE,Blake Whiteheart,26,3,61,,2023-UDFA,,,,
+53,LT,Dawand Jones,24,3,71,,2023-4-111,,,,
+53,LG,Joel Bitonio,35,12,82,,2014-2-35,,,,
+53,C,Ethan Pocic,31,9,77,,2017-2-58,,,,
+53,RG,Wyatt Teller,31,9,79,,2017-5-166,,,,
+53,RT,Jack Conklin,32,10,76,,2016-1-8,,,,
+53,LT,Cam Robinson,31,9,73,,2016-2-34,,,,
+53,RG,Teven Jenkins,28,5,69,,2021-2-39,,,,
+53,C,Luke Wypler,25,3,61,,2023-6-190,,,,
+53,DT,Mason Graham,22,1,81,S,2025-1-5,,,,
+53,DT,Maliek Collins,31,10,75,,2015-3-67,,,,
+53,DT,Shelby Harris,35,12,69,,2014-7-235,,,,
+53,DT,Mike Hall Jr.,23,2,67,,2024-2-54,,,,
+53,RE,Myles Garrett,30,9,97,X,2017-1-1,40.0,4,2025,40.0
+53,LE,Alex Wright,27,4,73,,2022-3-78,,,,
+53,LE,Isaiah McGuire,25,3,71,,2023-4-126,,,,
+53,RE,Ogbo Okoronkwo,31,8,67,,2018-5-160,,,,
+53,MLB,Carson Schwesinger,23,1,77,,2025-2-33,,,,
+53,ROLB,Jordan Hicks,34,12,71,,2015-3-84,,,,
+53,LOLB,Devin Bush,28,7,69,,2019-1-10,,,,
+53,MLB,Mohamoud Diabate,25,3,67,,2023-UDFA,,,,
+53,CB,Denzel Ward,29,8,87,,2018-1-4,20.1,5,2022,22.6
+53,CB,Martin Emerson Jr.,26,4,76,,2022-3-68,,,,
+53,CB,Tyson Campbell,26,5,79,,2021-2-33,19.0,4,2024,15.0
+53,CB,Cameron Mitchell,25,2,67,,2024-5-149,,,,
+53,CB,Myles Harden,24,2,63,,2024-7-227,,,,
+53,SS,Grant Delpit,28,6,79,,2020-2-44,,,,
+53,FS,Ronnie Hickman,25,3,71,,2023-UDFA,,,,
+53,SS,Rayshawn Jenkins,32,9,67,,2017-4-113,,,,
+53,K,Andre Szmyt,26,1,74,,2023-UDFA,,,,
+53,P,Corey Bojorquez,30,7,73,,2018-UDFA,,,,
+53,LS,Charley Hughlett,36,12,67,,2014-UDFA,,,,

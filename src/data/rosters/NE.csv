@@ -1,0 +1,49 @@
+# New England Patriots 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Drake Maye,24,2,88,SS,2024-1-3,,,,
+53,QB,Joshua Dobbs,31,9,66,,2017-4-135,,,,
+53,HB,TreVeyon Henderson,24,1,80,S,2025-2-38,,,,
+53,HB,Rhamondre Stevenson,28,5,77,,2021-4-120,9.0,4,2024,6.0
+53,HB,Antonio Gibson,28,6,70,,2020-3-66,,,,
+53,FB,Jack Westover,27,3,62,,2022-UDFA,,,,
+53,WR,Stefon Diggs,32,11,82,,2015-5-146,23.0,3,2025,16.0
+53,WR,Kayshon Boutte,24,3,76,,2023-6-187,,,,
+53,WR,DeMario Douglas,25,3,74,,2023-6-210,,,,
+53,WR,Mack Hollins,32,9,70,,2017-4-118,,,,
+53,WR,Kyle Williams,24,1,72,,2025-3-69,,,,
+53,WR,Efton Chism III,24,1,64,,2025-UDFA,,,,
+53,TE,Hunter Henry,31,10,80,,2016-2-35,,,,
+53,TE,Austin Hooper,31,10,68,,2016-3-86,,,,
+53,LT,Will Campbell,22,1,78,S,2025-1-4,,,,
+53,LG,Jared Wilson,23,1,72,,2025-3-95,,,,
+53,C,Garrett Bradbury,31,7,75,,2019-1-18,,,,
+53,RG,Mike Onwenu,28,6,82,,2020-6-182,19.0,3,2024,15.0
+53,RT,Morgan Moses,35,12,77,,2014-3-66,8.0,3,2025,6.0
+53,LT,Vederian Lowe,27,4,66,,2022-6-184,,,,
+53,LG,Ben Brown,28,3,64,,2022-UDFA,,,,
+53,C,Cole Strange,27,4,68,,2022-1-29,,,,
+53,DT,Milton Williams,27,5,85,,2021-3-73,26.0,4,2025,30.0
+53,DT,Christian Barmore,27,5,82,,2021-2-38,21.0,4,2024,17.0
+53,DT,Khyiris Tonga,27,5,70,,2021-7-249,,,,
+53,DT,Joshua Farmer,23,1,66,,2025-4-137,,,,
+53,RE,Harold Landry,30,8,80,,2018-2-41,14.5,3,2025,10.0
+53,LE,Keion White,27,3,77,,2023-2-46,,,,
+53,LE,K'Lavon Chaisson,27,6,72,,2020-1-20,,,,
+53,MLB,Robert Spillane,30,8,81,,2018-UDFA,11.0,3,2025,7.0
+53,MLB,Christian Elliss,27,5,72,,2021-UDFA,,,,
+53,ROLB,Jahlani Tavai,30,7,73,,2019-2-43,,,,
+53,LOLB,Anfernee Jennings,29,6,72,,2020-3-87,,,,
+53,CB,Christian Gonzalez,24,3,90,SS,2023-1-17,,,,
+53,CB,Carlton Davis,30,8,80,,2018-2-63,18.0,3,2025,13.0
+53,CB,Marcus Jones,28,4,76,,2022-3-85,,,,
+53,CB,Alex Austin,25,3,66,,2023-7-225,,,,
+53,CB,Charles Woods,27,3,63,,2022-UDFA,,,,
+53,SS,Kyle Dugger,30,6,77,,2020-2-37,,,,
+53,FS,Craig Woodson,24,1,70,,2025-4-106,,,,
+53,SS,Jabrill Peppers,31,9,72,,2017-1-25,,,,
+53,FS,Marte Mapu,26,3,68,,2023-3-76,,,,
+53,K,Andres Borregales,23,1,76,,2025-6-182,,,,
+53,P,Bryce Baringer,27,3,72,,2023-6-192,,,,
+53,LS,Julian Ashby,26,2,64,,2024-UDFA,,,,

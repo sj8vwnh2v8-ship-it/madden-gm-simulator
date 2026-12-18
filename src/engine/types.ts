@@ -39,6 +39,7 @@ export interface Contract {
   signedSeason: number;
   years: ContractYear[]; // every season of the deal, including past ones
   signingBonus: number;
+  restructured?: number; // last season this deal was restructured
 }
 
 export interface Injury {
@@ -82,6 +83,16 @@ export interface Player {
   preStats?: Record<number, StatLine>; // preseason games, current season only
   real: boolean; // from seed data (approximate)
   retired?: boolean;
+  ps?: boolean; // on the practice squad (not the 53-man roster)
+  college?: string;
+  draft?: DraftInfo | null; // null = undrafted
+}
+
+export interface DraftInfo {
+  year: number;
+  round: number;
+  pick: number; // overall pick number
+  teamId?: number;
 }
 
 export type DepthChart = Partial<Record<Pos, number[]>>;
@@ -185,4 +196,6 @@ export interface League {
   news: { season: number; week: number; text: string }[];
   settings: Settings;
   prevDivRank: Record<number, number>; // teamId -> 0-3 finish in division last season
+  draftClass: Player[]; // prospects for the next draft (held outside players until drafted)
+  draftYear: number; // year of the next draft
 }

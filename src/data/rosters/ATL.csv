@@ -1,0 +1,47 @@
+# Atlanta Falcons 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Michael Penix Jr.,26,2,78,,2024-1-8,,,,
+53,QB,Kirk Cousins,38,14,74,,2012-4-102,45.0,4,2024,50.0
+53,HB,Bijan Robinson,24,3,95,X,2023-1-8,,,,
+53,HB,Tyler Allgeier,26,4,76,,2022-5-151,,,,
+53,HB,Nathan Carter,24,1,62,,2024-UDFA,,,,
+53,WR,Drake London,25,4,89,S,2022-1-8,,,,
+53,WR,Darnell Mooney,28,5,77,,2021-5-142,13.0,3,2024,10.0
+53,WR,Ray-Ray McCloud III,29,7,70,,2018-6-187,,,,
+53,WR,KhaDarel Hodge,31,8,64,,2018-UDFA,,,,
+53,WR,Casey Washington,25,2,62,,2024-6-187,,,,
+53,TE,Kyle Pitts,26,5,79,,2021-1-4,,,,
+53,TE,Charlie Woerner,29,6,64,,2020-6-190,,,,
+53,TE,Feleipe Franks,29,5,62,,2021-UDFA,,,,
+53,LT,Jake Matthews,34,12,83,,2014-1-6,22.0,3,2024,20.0
+53,LG,Matthew Bergeron,26,3,78,,2023-2-38,,,,
+53,C,Ryan Neuzil,28,4,72,,2021-UDFA,,,,
+53,RG,Chris Lindstrom,29,7,90,S,2019-1-14,20.5,5,2023,25.0
+53,RT,Kaleb McGary,31,7,80,,2019-1-31,11.5,3,2024,9.0
+53,RT,Storm Norton,32,6,64,,2017-UDFA,,,,
+53,LG,Kyle Hinton,28,4,62,,2020-7-227,,,,
+53,C,Jovaughn Gwyn,26,2,62,,2023-7-225,,,,
+53,DT,Ruke Orhorhoro,24,2,73,,2024-2-35,,,,
+53,DT,David Onyemata,33,10,72,,2016-4-120,,,,
+53,DT,Zach Harrison,25,3,72,,2023-3-75,,,,
+53,DT,Brandon Dorlus,25,2,64,,2024-4-109,,,,
+53,RE,Jalon Walker,22,1,77,S,2025-1-15,,,,
+53,LE,James Pearce Jr.,22,1,76,,2025-1-26,,,,
+53,RE,Leonard Floyd,34,11,72,,2016-1-9,,,,
+53,LE,Arnold Ebiketie,27,4,70,,2022-2-38,,,,
+53,MLB,Kaden Elliss,31,7,78,,2019-7-245,7.2,3,2024,6.0
+53,MLB,Divine Deablo,28,5,74,,2021-3-80,,,,
+53,ROLB,Troy Andersen,27,4,68,,2022-2-58,,,,
+53,CB,A.J. Terrell,28,6,85,,2020-1-16,20.25,4,2024,20.0
+53,CB,Mike Hughes,30,8,75,,2018-1-30,,,,
+53,CB,Dee Alford,28,4,70,,2021-UDFA,,,,
+53,CB,Billy Bowman Jr.,23,1,68,,2025-4-118,,,,
+53,CB,Clark Phillips III,25,3,66,,2023-4-113,,,,
+53,SS,Jessie Bates III,29,8,88,,2018-2-54,16.0,4,2023,13.0
+53,FS,Xavier Watts,24,1,74,,2025-3-96,,,,
+53,SS,DeMarcco Hellams,26,3,66,,2023-7-224,,,,
+53,K,Younghoe Koo,32,9,74,,2017-UDFA,,,,
+53,P,Bradley Pinion,32,11,70,,2015-5-165,,,,
+53,LS,Liam McCullough,30,5,64,,2020-UDFA,,,,

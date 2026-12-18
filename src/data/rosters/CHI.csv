@@ -1,0 +1,50 @@
+# Chicago Bears 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Caleb Williams,24,2,84,S,2024-1-1,9.8,4,2024,25.6
+53,QB,Tyson Bagent,26,3,66,,2023-UDFA,,,,
+53,QB,Case Keenum,38,13,58,,2012-UDFA,,,,
+53,HB,D'Andre Swift,27,6,79,,2020-2-35,8.0,3,2024,6.0
+53,HB,Kyle Monangai,23,1,72,,2025-7-233,,,,
+53,HB,Roschon Johnson,25,3,66,,2023-4-115,,,,
+53,WR,Rome Odunze,24,2,83,S,2024-1-9,,,,
+53,WR,DJ Moore,29,8,82,,2018-1-24,27.5,4,2025,21.0
+53,WR,Luther Burden III,22,1,76,,2025-2-39,,,,
+53,WR,Olamide Zaccheaus,29,7,68,,2019-UDFA,,,,
+53,WR,Devin Duvernay,29,6,64,,2020-3-92,,,,
+53,TE,Colston Loveland,22,1,79,S,2025-1-10,,,,
+53,TE,Cole Kmet,27,6,75,,2020-2-43,12.5,4,2023,10.0
+53,TE,Durham Smythe,31,9,62,,2017-4-138,,,,
+53,LT,Ozzy Trapilo,23,1,73,,2025-2-56,,,,
+53,LG,Joe Thuney,34,10,88,,2016-3-78,16.0,2,2025,10.0
+53,C,Drew Dalman,28,5,82,,2020-4-114,14.0,3,2025,12.0
+53,RG,Jonah Jackson,30,7,77,,2018-3-73,,,,
+53,RT,Darnell Wright,25,3,82,,2023-1-10,,,,
+53,LT,Braxton Jones,27,4,72,,2022-5-168,,,,
+53,LG,Theo Benedet,25,1,62,,2024-UDFA,,,,
+53,C,Ryan Bates,29,6,66,,2019-UDFA,,,,
+53,DT,Grady Jarrett,33,11,80,,2015-5-137,14.5,3,2025,10.0
+53,DT,Gervon Dexter Sr.,25,3,78,,2023-2-53,,,,
+53,DT,Andrew Billings,31,10,70,,2016-4-122,,,,
+53,DT,Chris Williams,28,5,64,,2021-UDFA,,,,
+53,RE,Montez Sweat,30,7,84,,2019-1-26,24.5,4,2024,25.0
+53,LE,Dayo Odeyingbo,27,5,76,,2021-2-54,16.0,3,2025,12.0
+53,LE,Austin Booker,23,2,68,,2024-5-144,,,,
+53,RE,Shemar Turner,23,1,66,,2025-2-62,,,,
+53,MLB,T.J. Edwards,30,7,82,,2019-UDFA,,,,
+53,ROLB,Tremaine Edmunds,28,8,78,,2018-1-16,18.0,4,2023,15.0
+53,LOLB,Noah Sewell,24,3,68,,2023-5-148,,,,
+53,MLB,Ruben Hyppolite II,23,1,62,,2025-4-132,,,,
+53,CB,Jaylon Johnson,27,6,86,,2020-2-50,19.0,4,2024,20.0
+53,CB,Tyrique Stevenson,26,3,77,,2023-2-56,,,,
+53,CB,Kyler Gordon,26,4,78,,2022-2-39,,,,
+53,CB,Nahshon Wright,28,5,72,,2021-3-99,,,,
+53,CB,Terell Smith,26,3,64,,2023-5-165,,,,
+53,FS,Kevin Byard,33,10,82,,2016-3-64,,,,
+53,SS,Jaquan Brisker,27,4,78,,2022-2-48,,,,
+53,SS,Jonathan Owens,31,7,66,,2018-UDFA,,,,
+53,FS,Elijah Hicks,26,4,64,,2022-7-254,,,,
+53,K,Cairo Santos,34,11,80,,2015-UDFA,,,,
+53,P,Tory Taylor,25,2,76,,2024-4-122,,,,
+53,LS,Scott Daly,31,3,64,,2022-UDFA,,,,

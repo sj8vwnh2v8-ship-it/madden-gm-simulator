@@ -1,0 +1,50 @@
+# Green Bay Packers 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Jordan Love,28,6,85,,2020-1-26,55.0,5,2024,72.5
+53,QB,Malik Willis,27,4,71,,2022-3-86,,,,
+53,QB,Sean Clifford,28,3,57,,2023-5-149,,,,
+53,HB,Josh Jacobs,28,7,89,,2019-1-24,12.5,4,2024,12.5
+53,HB,Emanuel Wilson,27,3,71,,2022-UDFA,,,,
+53,HB,MarShawn Lloyd,25,2,67,,2024-3-88,,,,
+53,WR,Jayden Reed,26,3,80,,2023-2-50,,,,
+53,WR,Matthew Golden,22,1,78,,2025-1-23,,,,
+53,WR,Romeo Doubs,26,4,77,,2022-4-132,,,,
+53,WR,Christian Watson,27,4,77,,2022-2-34,,,,
+53,WR,Dontayvion Wicks,25,3,73,,2023-5-159,,,,
+53,WR,Savion Williams,24,1,69,,2025-3-87,,,,
+53,TE,Tucker Kraft,26,3,86,S,2023-3-78,,,,
+53,TE,Luke Musgrave,26,3,69,,2023-2-42,,,,
+53,TE,John FitzPatrick,25,1,63,,2024-6-202,,,,
+53,LT,Rasheed Walker,26,4,78,,2022-7-249,,,,
+53,LG,Aaron Banks,29,5,79,,2021-2-48,19.25,4,2025,20.0
+53,C,Elgton Jenkins,31,9,83,,2017-2-44,17.0,4,2022,15.0
+53,RG,Sean Rhyan,26,4,75,,2022-3-92,,,,
+53,RT,Zach Tom,27,4,88,,2022-4-140,22.0,4,2025,25.0
+53,LT,Jordan Morgan,24,2,75,,2024-1-25,,,,
+53,RG,Anthony Belton,23,1,67,,2025-2-54,,,,
+53,C,Jacob Monk,24,2,65,,2024-5-163,,,,
+53,DT,Kenny Clark,31,10,83,,2016-1-27,,,,
+53,DT,Devonte Wyatt,27,4,77,,2022-1-28,,,,
+53,DT,Karl Brooks,26,3,75,,2023-6-179,,,,
+53,DT,Colby Wooden,25,3,69,,2023-4-116,,,,
+53,RE,Micah Parsons,27,5,98,X,2021-1-12,46.5,4,2025,47.5
+53,LE,Rashan Gary,28,7,85,,2019-1-12,24.0,4,2023,30.0
+53,LE,Lukas Van Ness,25,3,75,,2023-1-13,,,,
+53,RE,Kingsley Enagbare,26,4,71,,2022-5-179,,,,
+53,MLB,Quay Walker,26,4,81,,2022-1-22,,,,
+53,LOLB,Edgerrin Cooper,24,2,85,S,2024-2-45,,,,
+53,ROLB,Isaiah McDuffie,27,5,73,,2021-6-220,,,,
+53,MLB,Ty'Ron Hopper,25,2,65,,2024-3-91,,,,
+53,CB,Keisean Nixon,29,7,79,,2019-UDFA,,,,
+53,CB,Carrington Valentine,25,3,75,,2023-7-232,,,,
+53,CB,Nate Hobbs,27,5,75,,2021-5-167,12.0,4,2025,9.0
+53,CB,Javon Bullard,24,2,73,,2024-2-58,,,,
+53,CB,Kamal Hadden,26,2,63,,2024-6-214,,,,
+53,FS,Xavier McKinney,27,6,91,S,2020-4-117,16.75,4,2024,15.0
+53,SS,Evan Williams,25,2,75,,2024-4-111,,,,
+53,SS,Zayne Anderson,28,4,65,,2021-UDFA,,,,
+53,K,Brandon McManus,35,13,79,,2013-UDFA,,,,
+53,P,Daniel Whelan,27,3,75,,2023-UDFA,,,,
+53,LS,Matt Orzech,30,6,67,,2019-UDFA,,,,

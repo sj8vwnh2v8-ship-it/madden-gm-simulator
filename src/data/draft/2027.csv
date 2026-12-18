@@ -1,0 +1,42 @@
+# 2027 NFL Draft class: real college players, APPROXIMATE.
+# Players from the 2024 high school class, first eligible for the 2027 draft, from general knowledge through 2025.
+# Schools are the last ones known and may have changed through transfers; some players may return to school.
+# ovr = estimated rating as a rookie, pot = estimated ceiling, dev = X, SS, S or blank (random).
+# The game fills the class out to about 250 with generated prospects. Edit freely, or import a new class in Settings.
+name,pos,college,age,ovr,pot,dev
+Jeremiah Smith,WR,Ohio State,21,80,96,X
+Ryan Williams,WR,Alabama,20,74,91,SS
+Colin Simmons,LE,Texas,21,74,90,SS
+Dylan Stewart,RE,South Carolina,21,73,89,S
+Julian Sayin,QB,Ohio State,21,72,88,S
+Ellis Robinson IV,CB,Georgia,21,72,88,S
+Jordan Seaton,LT,Colorado,21,72,87,S
+Cam Coleman,WR,Auburn,21,71,87,S
+Dylan Raiola,QB,Nebraska,21,70,86,S
+DJ Lagway,QB,Florida,21,69,88,S
+KJ Bolden,FS,Georgia,21,71,86,S
+Zabien Brown,CB,Alabama,21,70,86,
+Justin Scott,DT,Miami,21,70,86,
+David Sanders Jr.,LT,Tennessee,21,69,85,
+Williams Nwaneri,RE,Oklahoma,21,68,86,
+Matayo Uiagalelei,LE,Oregon,21,69,85,
+Sammy Brown,MLB,Clemson,21,70,84,
+Ahmad Hardy,HB,Missouri,21,71,84,
+A'Mauri Washington,DT,Oregon,21,68,85,
+Eddrick Houston,DT,Ohio State,21,67,84,
+Elijah Rushing,RE,Oregon,21,66,85,
+Isaac Brown,HB,Louisville,21,70,83,
+Jordan Marshall,HB,Michigan,21,69,82,
+Hollywood Smothers,HB,NC State,21,68,82,
+Bryant Wesco Jr.,WR,Clemson,21,68,84,
+T.J. Moore,WR,Clemson,21,67,83,
+Mylan Graham,WR,Ohio State,21,66,84,
+Ryan Wingo,WR,Texas,21,68,84,
+Jaime Ffrench,WR,Texas,21,64,82,
+Micah Hudson,WR,Texas Tech,21,64,82,
+Nick Marsh,WR,Michigan State,21,67,83,
+Nyckoles Harbor,WR,South Carolina,21,63,84,
+Terry Bussey,WR,Texas A&M,21,64,82,
+Jaylen Mbakwe,CB,Alabama,21,67,83,
+Desmond Ricks,CB,Alabama,21,65,83,
+Joenel Aguero,SS,Georgia,21,66,82,

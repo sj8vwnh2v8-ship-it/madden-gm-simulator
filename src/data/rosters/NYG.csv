@@ -1,0 +1,48 @@
+# New York Giants 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Jaxson Dart,23,1,76,S,2025-1-25,,,,
+53,QB,Russell Wilson,37,14,72,,2012-3-75,,,,
+53,QB,Jameis Winston,32,11,66,,2015-1-1,,,,
+53,HB,Cam Skattebo,24,1,79,,2025-4-105,,,,
+53,HB,Tyrone Tracy Jr.,26,2,74,,2024-5-166,,,,
+53,HB,Devin Singletary,29,7,68,,2019-3-74,,,,
+53,WR,Malik Nabers,23,2,90,SS,2024-1-6,,,,
+53,WR,Wan'Dale Robinson,25,4,77,,2022-2-43,,,,
+53,WR,Darius Slayton,29,7,72,,2019-5-171,,,,
+53,WR,Jalin Hyatt,25,3,66,,2023-3-73,,,,
+53,WR,Lil'Jordan Humphrey,28,5,62,,2019-UDFA,,,,
+53,TE,Theo Johnson,25,2,74,,2024-4-107,,,,
+53,TE,Daniel Bellinger,25,4,68,,2022-4-112,,,,
+53,TE,Chris Manhertz,34,10,60,,2015-UDFA,,,,
+53,LT,Andrew Thomas,31,7,86,,2019-1-4,23.5,5,2023,30.0
+53,LG,Jon Runyan,29,5,74,,2020-6-192,,,,
+53,C,John Michael Schmitz,27,3,76,,2023-2-57,,,,
+53,RG,Greg Van Roten,36,10,70,,2015-UDFA,,,,
+53,RT,Jermaine Eluemunor,32,9,76,,2016-5-138,,,,
+53,LT,James Hudson III,27,5,66,,2021-4-110,,,,
+53,RT,Evan Neal,26,4,66,,2022-1-7,,,,
+53,RG,Aaron Stinnie,32,7,62,,2018-UDFA,,,,
+53,DT,Dexter Lawrence,29,7,93,S,2019-1-17,22.5,4,2024,30.0
+53,DT,Roy Robertson-Harris,33,9,68,,2016-UDFA,,,,
+53,DT,Rakeem Nunez-Roches,33,11,66,,2015-6-217,,,,
+53,DT,Darius Alexander,23,1,70,,2025-3-65,,,,
+53,LE,Brian Burns,28,7,88,,2019-1-16,28.2,5,2024,30.0
+53,RE,Abdul Carter,22,1,84,SS,2025-1-3,,,,
+53,ROLB,Kayvon Thibodeaux,25,4,79,,2022-1-5,,,,
+53,LE,Chauncey Golston,28,5,68,,2021-3-84,,,,
+53,MLB,Bobby Okereke,30,7,79,,2019-3-89,10.0,4,2023,7.0
+53,LOLB,Micah McFadden,26,4,72,,2022-5-146,,,,
+53,MLB,Darius Muasau,25,2,64,,2024-6-183,,,,
+53,CB,Paulson Adebo,27,5,79,,2021-3-76,18.0,3,2025,12.0
+53,CB,Deonte Banks,25,3,74,,2023-1-24,,,,
+53,CB,Cor'Dale Flott,25,4,72,,2022-3-81,,,,
+53,CB,Dru Phillips,25,2,72,,2024-3-70,,,,
+53,CB,Korie Black,24,1,62,,2025-7-219,,,,
+53,SS,Jevon Holland,26,5,81,,2021-2-36,15.1,3,2025,12.0
+53,FS,Tyler Nubin,24,2,74,,2024-2-47,,,,
+53,SS,Dane Belton,26,4,66,,2022-4-114,,,,
+53,K,Graham Gano,39,14,74,,2009-UDFA,,,,
+53,P,Jamie Gillan,29,5,74,,2019-UDFA,,,,
+53,LS,Casey Kreiter,36,12,64,,2014-UDFA,,,,

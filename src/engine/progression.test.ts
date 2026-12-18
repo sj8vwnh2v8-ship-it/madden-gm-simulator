@@ -87,12 +87,15 @@ describe('save migration', () => {
     const old = JSON.parse(JSON.stringify(league));
     old.version = 1;
     delete old.preGames;
+    delete old.draftClass;
+    delete old.draftYear;
     for (const p of Object.values(old.players) as Record<string, unknown>[]) {
       delete p.pot;
       delete p.potNoise;
     }
     const m = migrateLeague(old);
-    expect(m.version).toBe(2);
+    expect(m.version).toBe(3);
+    expect(m.draftClass.length).toBeGreaterThan(200);
     expect(m.preGames).toEqual([]);
     for (const p of Object.values(m.players)) {
       expect(p.pot).toBeGreaterThanOrEqual(p.ovr);

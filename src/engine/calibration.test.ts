@@ -39,6 +39,7 @@ describe('team strength calibration (50 simulated seasons)', () => {
   const avg = (ids: number[]) => ids.reduce((s, i) => s + wins[i], 0) / ids.length;
   const top = avg(order.slice(0, 4));
   const bottom = avg(order.slice(-4));
+  if (process.env.DBG) console.log(order.map((i) => `${base.teams[i].abbr} ${rating[i].toFixed(1)} ${wins[i].toFixed(1)}`).join("\n"));
   console.log(`top-4 rated teams ${top.toFixed(2)} wins, bottom-4 ${bottom.toFixed(2)}, clearly better wins ${((favWins / favGames) * 100).toFixed(1)}% of ${favGames}`);
 
   it('the best-rated teams average 11-13 wins', () => {

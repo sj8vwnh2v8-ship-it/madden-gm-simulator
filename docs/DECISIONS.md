@@ -2,6 +2,28 @@
 
 Where a rule was unclear, the more NFL-realistic option was chosen. Newest first within each phase.
 
+## Phase 1.2 (real rosters and data editing)
+
+**Roster data source.** Rosters come from my knowledge of NFL rosters through the end of the 2025 season, including the 2025 trades I know of. 2026 free agency and the April 2026 draft are not in the files because I don't know them reliably. Ratings, contracts and draft slots are estimates. No practice squad players are named; those spots are generated. Gaps are listed per team in docs/ROSTER_NOTES.md. Aaron Rodgers is left off Pittsburgh (assumed retired).
+
+**One CSV per team.** `src/data/rosters/XXX.csv`, columns `status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus`. `exp` is accrued seasons before 2026, `draft` is `year-round-pick` or `year-UDFA`, money in $M, `len` is the total contract length and `signed` its first season. A blank contract uses the rookie scale (drafted 2023 or later) or an estimated market deal. The in-game export uses the same format plus `team`, archetype, potential, jersey, college, `gen` (generated player), `detail` (exact year-by-year contract) and every attribute.
+
+**Import matches by name.** Importing a roster file sets the listed teams' rosters exactly. Players already in the league are matched by name (same team first, then same position) and updated in place, so stats and history survive a correction. A changed `ovr` column wins over attribute columns: the position's key ratings move to match it. The exact `detail` contract is used only while apy/len/signed/bonus still match it, so editing those columns replaces the contract. Players left out become free agents with no dead money, since this is a data correction, not a release.
+
+**Opening cap.** Real contracts put some teams over the 2026 cap. As in the NFL, teams carry unused room from 2025, so each team gets a 2025 carryover equal to whatever puts it a few million under the cap. From then on, normal rollover applies.
+
+**Rating spread.** My per-player estimates were compressed toward the middle (team rating SD 2.1, range 8). I widened them by about 0.4 points per point a team's rating is above or below average (−1 to +2 OVR per player), then raised the sim's rating impact from 0.43 to 0.50. The 50-season calibration test passes: top-4 rated teams 12.1 wins, bottom-4 5.8, clearly better roster wins 72%.
+
+**Practice squad.** 16 players, each with at most 3 accrued seasons (the NFL's veteran exceptions are skipped). They are off the 53, don't play and cost a flat $280K (simplified from the NFL's weekly pay). At cutdown, young cuts go to the practice squad when there is room. Moving a player there replaces his contract, and any remaining bonus becomes dead money. Promoting a player gives him a 1-year minimum deal. Practice squad deals run one season; CPU teams keep about 60% of still-eligible players.
+
+**Rookie scale.** Pick 1 averages $12.2M a year and pick 32 $3.6M, sliding down from there; all deals are 4 years. First-rounders get a 65% signing bonus and fully guaranteed deals; later picks get 25%. The 5th-year option comes later.
+
+**Draft classes.** The 2027 class starts with 36 real college players I know of (the 2024 high school recruiting class, eligible for the 2027 draft). Schools are their last known schools. Their ratings and potential are my estimates. The rest of the class is generated, and the real prospects replace the best generated ones, so a class has the same strength whether or not it has real names. Later classes are fully generated. A CSV draft class import (name, pos, college, age, ovr, pot, dev) replaces the upcoming class and is filled out the same way.
+
+**The draft (placeholder).** Until the interactive draft and scouting arrive in Phase 2, the draft runs automatically at season rollover. Order: non-playoff teams by record, then playoff teams by round of exit, Super Bowl champion last. Ties are broken by coin flip, without strength of schedule. Each team takes the best value plus a bonus at positions of need plus a little noise. The user's picks are made the same way and listed in the news. The best 120 undrafted prospects join free agency, and CPU teams fill practice squads from them.
+
+**CPU restructures.** A CPU team over the cap first restructures up to 3 of its biggest contracts for core players (OVR 78+, age 31 or younger). It converts base salary above the minimum into bonus prorated over the remaining years, up to 5. The same deal is never restructured two years running. Only then does it cut players. After cap cuts it refills the roster to 53 with minimum-salary players.
+
 ## Phase 1.1 (play-test fixes)
 
 **Team rating.** A team's rating is a weighted average of its starting lineup's OVR: QB x3, each DE x1.1, WR and CB x1, OL and DT x0.9, S x0.9, HB, TE and LB x0.8, K x0.3, P x0.2. The weights reflect how much each spot moves results in the sim, so the rating predicts wins. The quarterback matters most.

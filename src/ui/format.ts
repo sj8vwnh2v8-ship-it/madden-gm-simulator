@@ -1,3 +1,4 @@
+import type { Attr } from '../engine/types';
 import type { League, Player, StatLine, Team } from '../engine/types';
 
 /** $K -> "$12.5M" / "$885K" */
@@ -82,3 +83,14 @@ export function gradeClass(grade: string): string {
   if (grade.startsWith('C')) return 'grade grade-c';
   return 'grade grade-d';
 }
+
+export const ATTR_GROUPS: { label: string; attrs: Attr[] }[] = [
+  { label: 'Physical', attrs: ['SPD', 'ACC', 'AGI', 'COD', 'STR', 'JMP'] },
+  { label: 'General', attrs: ['AWR', 'STA', 'INJ', 'TGH'] },
+  { label: 'Passing', attrs: ['THP', 'SAC', 'MAC', 'DAC', 'RUN', 'TUP', 'PAC'] },
+  { label: 'Ball Carrier', attrs: ['CAR', 'BCV', 'TRK', 'ELU', 'SFA', 'SPM', 'JKM'] },
+  { label: 'Receiving', attrs: ['CTH', 'CIT', 'SPC', 'SRR', 'MRR', 'DRR', 'RLS'] },
+  { label: 'Blocking', attrs: ['PBK', 'RBK', 'IBL'] },
+  { label: 'Defense', attrs: ['TAK', 'HTP', 'PUR', 'PRC', 'BSH', 'PMV', 'FMV', 'MCV', 'ZCV', 'PRS'] },
+  { label: 'Kicking', attrs: ['KPW', 'KAC', 'RET'] },
+];

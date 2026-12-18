@@ -16,7 +16,10 @@ export type Route =
   | { name: 'settings' }
   | { name: 'saves' }
   | { name: 'news' }
-  | { name: 'history' };
+  | { name: 'history' }
+  | { name: 'editPlayer'; id: number }
+  | { name: 'editPlayers' }
+  | { name: 'draftClass' };
 
 export type Tab = 'home' | 'roster' | 'trades' | 'league' | 'more';
 
@@ -27,6 +30,7 @@ export function tabOf(r: Route): Tab {
     case 'roster':
     case 'depth':
     case 'player':
+    case 'editPlayer':
       return 'roster';
     case 'trades':
       return 'trades';

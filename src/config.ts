@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 2,
+  saveVersion: 3,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -10,13 +10,39 @@ export const CONFIG = {
     // Minimum salary by accrued seasons (0, 1, 2, 3, 4-6, 7+), approximate 2026 CBA scale.
     minSalaryByYears: [885, 1_010, 1_085, 1_160, 1_250, 1_415],
     maxBonusProrationYears: 5,
-    seedPayrollTarget: 0.95, // seeded teams start at <= 95% of the cap
-    seedPayrollFloor: 0.86, // ...and at least 86%
   },
 
   roster: {
     maxActive: 53,
     minToPlay: 46,
+    practiceSquad: 16,
+    psMaxYearsPro: 3, // players with more accrued seasons can't be moved to the practice squad (veteran exceptions simplified)
+    psSalary: 280, // $K per season (about $16K a week)
+  },
+
+  // Rookie contracts by overall draft pick ($K APY, 4 years). First round slides from
+  // the #1 pick down to pick 32; later rounds slide from pick 33 toward the minimum.
+  rookieScale: {
+    firstPickApy: 12_200,
+    pick32Apy: 3_600,
+    pick33Apy: 2_600,
+    laterDecay: 0.0136, // per pick after 33
+    firstRoundBonusPct: 0.65,
+    laterBonusPct: 0.25,
+    years: 4,
+  },
+
+  draft: {
+    rounds: 7,
+    classSize: 256,
+    // Generated prospects: OVR ~ normal(mean, sd), clamped.
+    ovrMean: 60,
+    ovrSd: 8.5,
+    ovrMin: 42,
+    ovrMax: 80,
+    // CPU teams: weight of positional need vs. best available (in OVR points).
+    needBonus: 4,
+    noise: 2.5,
   },
 
   contracts: {
@@ -36,7 +62,7 @@ export const CONFIG = {
   sim: {
     randomness: 1.0, // multiplier on noise; settings can change it
     // Scales every rating-difference effect. Tuned so a ~6-point starter OVR edge wins ~70%.
-    ratingImpact: 0.43,
+    ratingImpact: 0.5,
     passRateBase: 0.56,
     sackBase: 0.054,
     sackPerRushDiff: 0.0035,
@@ -134,6 +160,12 @@ export const CONFIG = {
     fillerMaxShift: 12,
   },
 
+  // CPU cap management: restructures before cuts.
+  cpuCap: {
+    maxRestructures: 3,
+    restructureMinOvr: 78,
+    restructureMaxAge: 31,
+  },
   rookies: {
     ovrMean: 60,
     ovrSd: 8,

@@ -1,0 +1,49 @@
+# San Francisco 49ers 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Brock Purdy,26,4,88,,2022-7-262,53.0,5,2025,40.0
+53,QB,Mac Jones,28,5,73,,2021-1-15,,,,
+53,QB,Kurtis Rourke,26,1,59,,2025-7-252,,,,
+53,HB,Christian McCaffrey,30,9,91,S,2017-1-8,19.0,3,2024,20.0
+53,HB,Isaac Guerendo,26,2,71,,2024-4-129,,,,
+53,HB,Brian Robinson Jr.,27,4,73,,2022-3-98,,,,
+53,FB,Kyle Juszczyk,35,13,77,,2013-4-130,,,,
+53,WR,Brandon Aiyuk,28,6,81,,2020-1-25,30.0,4,2024,22.85
+53,WR,Jauan Jennings,29,5,81,,2020-7-217,,,,
+53,WR,Ricky Pearsall,26,2,80,,2024-1-31,,,,
+53,WR,Demarcus Robinson,32,10,69,,2016-4-126,,,,
+53,WR,Jordan Watkins,24,1,67,,2025-4-138,,,,
+53,TE,George Kittle,33,9,92,S,2017-5-146,19.1,4,2025,20.0
+53,TE,Jake Tonges,27,3,67,,2022-UDFA,,,,
+53,TE,Luke Farrell,28,5,65,,2021-5-158,,,,
+53,LT,Trent Williams,38,15,94,S,2010-1-4,27.5,3,2024,10.0
+53,LG,Ben Bartch,28,6,73,,2020-5-151,,,,
+53,C,Jake Brendel,32,8,77,,2016-UDFA,,,,
+53,RG,Dominick Puni,25,2,83,,2024-3-86,,,,
+53,RT,Colton McKivitz,30,6,76,,2020-5-153,,,,
+53,LT,Spencer Burford,26,4,67,,2022-4-134,,,,
+53,RG,Nick Zakelj,26,3,63,,2022-6-187,,,,
+53,C,Matt Hennessy,29,5,65,,2020-3-78,,,,
+53,DT,Mykel Williams,22,1,78,S,2025-1-11,,,,
+53,DT,Alfred Collins,23,1,73,,2025-2-43,,,,
+53,DT,Jordan Elliott,29,6,69,,2020-3-88,,,,
+53,DT,Kevin Givens,30,7,67,,2019-UDFA,,,,
+53,RE,Nick Bosa,29,7,92,S,2019-1-2,34.0,5,2023,50.0
+53,LE,Bryce Huff,28,6,76,,2020-UDFA,,,,
+53,LE,Yetur Gross-Matos,28,6,69,,2020-2-38,,,,
+53,RE,Sam Okuayinonu,27,3,65,,2022-UDFA,,,,
+53,MLB,Fred Warner,30,8,96,X,2018-3-70,21.0,5,2025,25.0
+53,LOLB,Dee Winters,25,3,73,,2023-6-216,,,,
+53,ROLB,Tatum Bethune,25,2,67,,2024-7-251,,,,
+53,CB,Deommodore Lenoir,27,5,85,,2021-5-172,18.0,5,2024,18.0
+53,CB,Renardo Green,25,2,78,,2024-2-64,,,,
+53,CB,Upton Stout,23,1,71,,2025-3-100,,,,
+53,CB,Darrell Luter Jr.,26,3,65,,2023-5-155,,,,
+53,CB,Tre Brown,29,5,65,,2021-4-137,,,,
+53,FS,Malik Mustapha,24,2,79,,2024-4-124,,,,
+53,SS,Ji'Ayir Brown,26,3,75,,2023-3-87,,,,
+53,FS,Jason Pinnock,28,5,69,,2021-5-161,,,,
+53,K,Eddy Pineiro,31,7,81,,2017-UDFA,,,,
+53,P,Mitch Wishnowsky,34,7,72,,2019-4-110,,,,
+53,LS,Taybor Pepper,32,8,68,,2017-UDFA,,,,

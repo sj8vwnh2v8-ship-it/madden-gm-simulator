@@ -1,0 +1,48 @@
+# Indianapolis Colts 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Daniel Jones,29,7,79,,2019-1-6,,,,
+53,QB,Anthony Richardson,24,3,70,,2023-1-4,,,,
+53,QB,Riley Leonard,24,1,62,,2025-6-189,,,,
+53,HB,Jonathan Taylor,27,6,93,SS,2020-2-41,14.0,3,2024,9.0
+53,HB,DJ Giddens,23,1,70,,2025-5-151,,,,
+53,HB,Tyler Goodson,26,4,66,,2022-UDFA,,,,
+53,WR,Michael Pittman Jr.,29,6,80,,2020-2-34,23.3,3,2024,24.0
+53,WR,Josh Downs,25,3,80,,2023-3-79,,,,
+53,WR,Alec Pierce,26,4,79,,2022-2-53,,,,
+53,WR,Ashton Dulin,29,7,64,,2019-UDFA,,,,
+53,WR,Anthony Gould,24,2,64,,2024-5-142,,,,
+53,TE,Tyler Warren,24,1,80,S,2025-1-14,,,,
+53,TE,Mo Alie-Cox,33,9,68,,2017-UDFA,,,,
+53,TE,Drew Ogletree,27,4,66,,2022-6-192,,,,
+53,LT,Bernhard Raimann,28,4,82,,2022-3-77,25.0,4,2025,20.0
+53,LG,Quenton Nelson,30,8,92,S,2018-1-6,20.0,4,2023,19.0
+53,C,Tanor Bortolini,24,2,72,,2024-4-117,,,,
+53,RG,Matt Goncalves,25,2,72,,2024-3-79,,,,
+53,RT,Braden Smith,30,8,78,,2018-2-37,,,,
+53,RG,Dalton Tucker,26,3,64,,2023-UDFA,,,,
+53,LT,Blake Freeland,26,3,66,,2023-4-106,,,,
+53,C,Danny Pinter,30,6,64,,2020-5-149,,,,
+53,DT,DeForest Buckner,32,10,87,,2016-1-7,23.0,2,2025,15.0
+53,DT,Grover Stewart,32,9,78,,2017-4-144,,,,
+53,DT,Adetomiwa Adebawore,25,3,68,,2023-4-110,,,,
+53,DT,Neville Gallimore,29,6,66,,2020-3-82,,,,
+53,LE,Laiatu Latu,25,2,78,,2024-1-15,,,,
+53,RE,Kwity Paye,27,5,78,,2021-1-21,,,,
+53,LE,JT Tuimoloau,23,1,72,,2025-2-45,,,,
+53,RE,Samson Ebukam,31,9,70,,2018-4-111,,,,
+53,MLB,Zaire Franklin,30,8,80,,2018-7-235,,,,
+53,LOLB,Jaylon Carlies,25,2,70,,2024-5-151,,,,
+53,MLB,Segun Olubi,28,4,64,,2021-UDFA,,,,
+53,CB,Sauce Gardner,26,4,90,SS,2022-1-4,30.1,4,2025,40.0
+53,CB,Charvarius Ward,30,8,79,,2018-UDFA,18.0,3,2025,15.0
+53,CB,Kenny Moore II,31,9,76,,2017-UDFA,,,,
+53,CB,Jaylon Jones,25,3,70,,2023-7-221,,,,
+53,CB,Justin Walley,23,1,66,,2025-3-80,,,,
+53,FS,Camryn Bynum,28,7,79,,2019-4-125,15.0,4,2025,12.0
+53,SS,Nick Cross,25,4,74,,2022-3-96,,,,
+53,FS,Daniel Scott,27,3,64,,2023-5-158,,,,
+53,K,Spencer Shrader,25,2,74,,2024-UDFA,,,,
+53,P,Rigoberto Sanchez,32,9,72,,2017-UDFA,,,,
+53,LS,Luke Rhodes,34,11,66,,2015-UDFA,,,,

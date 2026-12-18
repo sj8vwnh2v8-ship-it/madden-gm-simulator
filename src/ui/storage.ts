@@ -63,7 +63,11 @@ export function exportFileName(league: League): string {
 }
 
 export function downloadJson(filename: string, text: string) {
-  const blob = new Blob([text], { type: 'application/json' });
+  downloadText(filename, text, 'application/json');
+}
+
+export function downloadText(filename: string, text: string, type = 'text/csv') {
+  const blob = new Blob([text], { type });
   const url = URL.createObjectURL(blob);
   const a = document.createElement('a');
   a.href = url;

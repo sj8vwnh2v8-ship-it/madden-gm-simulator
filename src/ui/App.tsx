@@ -13,6 +13,9 @@ import { MoreScreen, NewsScreen, HistoryScreen } from './screens/More';
 import { CapScreen } from './screens/Cap';
 import { SettingsScreen } from './screens/Settings';
 import { SavesScreen } from './screens/Saves';
+import { EditPlayerScreen } from './screens/EditPlayer';
+import { DraftClassScreen } from './screens/DraftClass';
+import { FindPlayerScreen } from './screens/FindPlayer';
 
 const TABS: { id: Tab; label: string; ico: string }[] = [
   { id: 'home', label: 'Home', ico: '⌂' },
@@ -86,6 +89,15 @@ export default function App() {
       break;
     case 'history':
       screen = <HistoryScreen />;
+      break;
+    case 'editPlayer':
+      screen = <EditPlayerScreen key={route.id} id={route.id} />;
+      break;
+    case 'editPlayers':
+      screen = <FindPlayerScreen />;
+      break;
+    case 'draftClass':
+      screen = <DraftClassScreen />;
       break;
   }
 

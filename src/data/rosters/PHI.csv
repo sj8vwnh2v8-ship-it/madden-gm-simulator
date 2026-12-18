@@ -1,0 +1,49 @@
+# Philadelphia Eagles 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Jalen Hurts,28,6,89,S,2020-2-53,51.0,5,2023,23.3
+53,QB,Tanner McKee,26,3,70,,2023-6-188,,,,
+53,QB,Kyle McCord,24,1,62,,2025-6-181,,,,
+53,HB,Saquon Barkley,29,8,95,X,2018-1-2,20.6,4,2025,36.0
+53,HB,Will Shipley,24,2,72,,2024-4-127,,,,
+53,HB,AJ Dillon,28,6,68,,2020-2-62,,,,
+53,FB,Ben VanSumeren,27,3,66,,2023-UDFA,,,,
+53,WR,A.J. Brown,29,7,93,S,2019-2-51,32.0,4,2024,32.0
+53,WR,DeVonta Smith,28,5,89,,2021-1-10,25.0,4,2024,20.0
+53,WR,Jahan Dotson,26,4,72,,2022-1-16,,,,
+53,WR,Darius Cooper,24,1,64,,2025-UDFA,,,,
+53,WR,John Metchie III,26,3,66,,2022-2-44,,,,
+53,TE,Dallas Goedert,31,8,82,,2018-2-49,,,,
+53,TE,Grant Calcaterra,27,4,70,,2022-6-198,,,,
+53,TE,Kylen Granson,28,5,66,,2021-4-116,,,,
+53,LT,Jordan Mailata,29,8,94,S,2018-7-233,22.0,4,2024,25.0
+53,LG,Landon Dickerson,28,5,91,,2021-2-37,21.0,4,2024,20.0
+53,C,Cam Jurgens,27,4,86,,2022-2-51,18.0,4,2025,15.0
+53,RG,Tyler Steen,26,3,79,,2023-3-65,,,,
+53,RT,Lane Johnson,36,13,92,,2013-1-4,,,,
+53,RT,Fred Johnson,28,5,72,,2019-UDFA,,,,
+53,LG,Kenyon Green,25,4,66,,2022-1-15,,,,
+53,C,Drew Kendall,23,1,66,,2025-5-168,,,,
+53,DT,Jalen Carter,25,3,94,SS,2023-1-9,,,,
+53,DT,Jordan Davis,26,4,86,,2022-1-13,,,,
+53,DT,Moro Ojomo,25,3,76,,2023-7-249,,,,
+53,DT,Ty Robinson,24,1,68,,2025-4-111,,,,
+53,RE,Jaelan Phillips,27,5,84,,2021-1-18,,,,
+53,LE,Nolan Smith,25,3,82,,2023-1-30,,,,
+53,LE,Josh Uche,28,6,70,,2020-2-60,,,,
+53,RE,Azeez Ojulari,26,5,72,,2021-2-50,,,,
+53,LOLB,Zack Baun,29,7,90,,2020-3-74,17.0,3,2025,17.0
+53,MLB,Jihaad Campbell,22,1,78,,2025-1-31,,,,
+53,ROLB,Nakobe Dean,25,4,80,,2022-3-83,,,,
+53,MLB,Jeremiah Trotter Jr.,24,2,70,,2024-5-155,,,,
+53,CB,Quinyon Mitchell,24,2,90,S,2024-1-22,,,,
+53,CB,Cooper DeJean,23,2,88,S,2024-2-40,,,,
+53,CB,Adoree' Jackson,31,9,72,,2017-1-18,,,,
+53,CB,Kelee Ringo,24,3,68,,2023-4-105,,,,
+53,SS,Reed Blankenship,27,4,82,,2022-UDFA,,,,
+53,FS,Andrew Mukuba,23,1,74,,2025-2-64,,,,
+53,SS,Sydney Brown,26,3,72,,2023-3-66,,,,
+53,K,Jake Elliott,31,10,82,,2016-5-153,,,,
+53,P,Braden Mann,28,5,74,,2020-6-191,,,,
+53,LS,Charley Hughlett,36,12,70,,2014-UDFA,,,,

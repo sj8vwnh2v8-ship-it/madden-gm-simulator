@@ -1,6 +1,7 @@
 import { CONFIG } from '../config';
 import { Rng } from './rng';
 import { initialPotential } from './progression';
+import { buildDraftClass } from './draft';
 import type { League } from './types';
 
 /**
@@ -16,6 +17,12 @@ export function migrateLeague(league: League): League {
       if (typeof p.potNoise !== 'number') p.potNoise = Math.max(-2, Math.min(2, rng.normal(0, 1)));
     }
     league.preGames ??= [];
+  }
+  if ((league.version ?? 1) < 3) {
+    // v3: draft classes and the practice squad (older saves simply start with no practice squads).
+    const rng = Rng.fromSeed((league.seed ^ 0xd4af7) >>> 0);
+    league.draftYear ??= league.season + 1;
+    if (!Array.isArray(league.draftClass)) league.draftClass = buildDraftClass(league, rng, league.draftYear);
   }
   league.version = CONFIG.saveVersion;
   return league;

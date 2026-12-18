@@ -1,13 +1,15 @@
 import { CONFIG, capForSeason } from '../config';
 import { TEAMS } from '../data/teams';
-import { QB_PROFILES, SEED_ROSTERS } from '../data/seedRosters';
+import { TEAM_ROSTER_CSV } from '../data/rosters';
 import { Rng } from './rng';
 import { createPlayer, depthSlotOvr } from './playerGen';
 import { ROSTER_TEMPLATE, ROSTER_MINIMUMS, STARTERS } from './positions';
-import { buildContract, defaultTerms, minSalary, teamPayroll } from './contracts';
+import { buildContract, defaultTerms, practiceSquad, practiceSquadContract, teamPayroll, teamPlayers } from './contracts';
+import { estimatedContract, parseRosterCsv, playerFromRow } from './rosterCsv';
+import { buildDraftClass } from './draft';
 import { autoDepth } from './depth';
 import { buildPreseason, buildSchedule } from './schedule';
-import { POSITIONS, type Attr, type DevTrait, type League, type Player, type Pos, type Settings, type Team } from './types';
+import { POSITIONS, type League, type Player, type Pos, type Settings, type Team } from './types';
 
 export const DEFAULT_SETTINGS: Settings = {
   injuries: true,
@@ -18,54 +20,6 @@ export const DEFAULT_SETTINGS: Settings = {
   tradeDifficulty: 'Normal',
 };
 
-const DEV_CODES: Record<string, DevTrait> = { S: 'Star', SS: 'Superstar', X: 'X-Factor' };
-
-export interface SeedPlayer {
-  pos: Pos;
-  first: string;
-  last: string;
-  age: number;
-  ovr: number;
-  dev?: DevTrait;
-  archetype?: string;
-  physical?: Partial<Record<Attr, number>>;
-}
-
-export function parseSeedLine(line: string): SeedPlayer | null {
-  const parts = line.split(',').map((s) => s.trim());
-  if (parts.length < 4) return null;
-  const [pos, full, age, ovr, dev] = parts;
-  if (!(POSITIONS as readonly string[]).includes(pos)) return null;
-  const sp = full.indexOf(' ');
-  const prof = pos === 'QB' ? QB_PROFILES[full] : undefined;
-  let physical: Partial<Record<Attr, number>> | undefined;
-  if (prof) {
-    const { archetype: _a, ...rest } = prof;
-    void _a;
-    physical = rest;
-  }
-  return {
-    archetype: prof?.archetype,
-    physical,
-    pos: pos as Pos,
-    first: sp > 0 ? full.slice(0, sp) : full,
-    last: sp > 0 ? full.slice(sp + 1) : '',
-    age: Number(age),
-    ovr: Math.max(40, Math.min(99, Number(ovr))),
-    dev: dev ? DEV_CODES[dev] : undefined,
-  };
-}
-
-/** A contract already some way through its term, used for seeded and generated veterans. */
-export function veteranContract(rng: Rng, p: Player, season: number) {
-  const terms = defaultTerms(p, season);
-  const total = p.yearsPro <= 3 ? 4 : Math.max(terms.years, rng.int(1, p.age <= 29 ? 5 : 2));
-  const elapsed = rng.int(0, Math.min(total - 1, p.yearsPro));
-  // Rookie-deal players are paid on the rookie scale, not market value.
-  const apy = p.yearsPro <= 3 ? Math.min(terms.apy, p.ovr >= 80 ? 6_000 : 2_500) : terms.apy;
-  return buildContract({ ...terms, apy: Math.max(apy, minSalary(p.yearsPro)), years: total, startSeason: season - elapsed });
-}
-
 export function newPlayerId(league: League): number {
   return league.nextPlayerId++;
 }
@@ -75,38 +29,42 @@ function addGenerated(league: League, rng: Rng, team: Team, pos: Pos, slot: numb
   const age = Math.round(Math.max(21, Math.min(34, rng.normal(slot < STARTERS[pos] ? 27 : 25, 2.8))));
   const p = createPlayer(rng, newPlayerId(league), { pos, ovr, age });
   p.teamId = team.id;
-  p.contract = veteranContract(rng, p, league.season);
+  p.contract = estimatedContract(rng, p, league.season);
+  league.players[p.id] = p;
+  return p;
+}
+
+/** Generated practice squad player: young, a step below the 53. */
+export function addPracticeSquadPlayer(league: League, rng: Rng, team: Team, pos?: Pos): Player {
+  const position = pos ?? rng.weighted([...POSITIONS], POSITIONS.map((p) => (p === 'LS' || p === 'K' || p === 'P' || p === 'FB' ? 0.2 : ROSTER_TEMPLATE[p])));
+  const ovr = Math.round(Math.max(45, Math.min(68, rng.normal(57, 4))));
+  const age = rng.int(22, 25);
+  const p = createPlayer(rng, newPlayerId(league), { pos: position, ovr, age, yearsPro: Math.min(age - 22, rng.int(0, 2)) });
+  p.teamId = team.id;
+  p.ps = true;
+  p.contract = practiceSquadContract(league.season);
   league.players[p.id] = p;
   return p;
 }
 
 /**
- * Scales veteran contracts so each team starts near a realistic payroll:
- * between seedPayrollFloor and seedPayrollTarget of the cap.
+ * Real teams carry cap space over from the year before. When a seeded roster's
+ * payroll is over (or right at) the cap, the team gets the carryover it needs plus a
+ * small cushion, as if it had been declared from 2025.
  */
-function fitPayroll(league: League, team: Team) {
+function fitCap(league: League, rng: Rng, team: Team) {
   const cap = capForSeason(league.season);
-  const limit = cap * CONFIG.cap.seedPayrollTarget;
-  const floor = cap * CONFIG.cap.seedPayrollFloor;
-  for (let i = 0; i < 10; i++) {
-    const pay = teamPayroll(league, team.id, league.season);
-    if (pay <= limit && pay >= floor) return;
-    const factor = pay > limit ? Math.max(0.6, limit / pay - 0.01) : Math.min(1.6, ((floor + limit) / 2 / pay) * 1.04);
-    for (const p of Object.values(league.players)) {
-      if (p.teamId !== team.id || !p.contract) continue;
-      const minSal = minSalary(p.yearsPro);
-      for (const y of p.contract.years) {
-        if (y.base > minSal * 1.5) y.base = Math.max(minSal, Math.round(y.base * factor));
-        y.proration = Math.round(y.proration * factor);
-        y.gtd = Math.min(y.gtd, y.base);
-      }
-      p.contract.signingBonus = Math.round(p.contract.signingBonus * factor);
-    }
-  }
+  const pay = teamPayroll(league, team.id, league.season);
+  const cushion = rng.int(2, 9) * 1000;
+  if (pay + cushion > cap) team.rollover[league.season] = Math.round(pay + cushion - cap);
+}
+
+export function fillPracticeSquad(league: League, rng: Rng, team: Team): void {
+  for (let n = practiceSquad(league, team.id).length; n < CONFIG.roster.practiceSquad; n++) addPracticeSquadPlayer(league, rng, team);
 }
 
 export function fillRoster(league: League, rng: Rng, team: Team, teamShift = 0): void {
-  const roster = Object.values(league.players).filter((p) => p.teamId === team.id);
+  const roster = teamPlayers(league, team.id);
   for (const pos of POSITIONS) {
     const have = roster.filter((p) => p.pos === pos).length;
     for (let slot = have; slot < ROSTER_TEMPLATE[pos]; slot++) roster.push(addGenerated(league, rng, team, pos, slot, teamShift));
@@ -160,31 +118,31 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
     news: [],
     settings: { ...settings },
     prevDivRank: {},
+    draftClass: [],
+    draftYear: season + 1,
   };
 
   for (const team of league.teams) {
-    const lines = (SEED_ROSTERS[team.abbr] ?? '').split('\n');
-    for (const line of lines) {
-      const s = parseSeedLine(line);
-      if (!s) continue;
-      const p = createPlayer(rng, newPlayerId(league), { pos: s.pos, ovr: s.ovr, age: s.age, dev: s.dev, first: s.first, last: s.last, yearsPro: Math.max(0, s.age - 22), archetype: s.archetype, physical: s.physical });
-      if (!s.dev) p.dev = p.ovr >= 90 ? 'Star' : p.dev === 'X-Factor' || p.dev === 'Superstar' ? 'Star' : p.dev;
-      p.real = true;
+    const { rows } = parseRosterCsv(TEAM_ROSTER_CSV[team.abbr] ?? '', team.abbr);
+    for (const row of rows) {
+      const p = playerFromRow(rng, newPlayerId(league), row, season);
       p.teamId = team.id;
-      p.contract = veteranContract(rng, p, season);
       league.players[p.id] = p;
     }
   }
-  // Teams with a stronger real core get better generated filler, and weaker ones worse.
+  // Positions the data files leave short are filled with generated players. Teams with a
+  // stronger real core get better generated filler, and weaker ones worse.
   const cores = league.teams.map((t) => coreRating(league, t.id));
   const leagueCore = cores.reduce((a, b) => a + b, 0) / cores.length;
   for (const team of league.teams) {
     const c = CONFIG.seed;
     const shift = Math.max(-c.fillerMaxShift, Math.min(c.fillerMaxShift, (cores[team.id] - leagueCore) * c.fillerCoreFactor));
     fillRoster(league, rng, team, shift);
-    fitPayroll(league, team);
+    fillPracticeSquad(league, rng, team);
+    fitCap(league, rng, team);
     autoDepth(league, team);
   }
+  league.draftClass = buildDraftClass(league, rng, league.draftYear);
 
   league.games = buildSchedule(season, {}, rng, league.nextGameId);
   league.nextGameId += league.games.length;
@@ -197,7 +155,7 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
 
 /** Average OVR of a team's best seeded players (its real core): top 15, missing slots count as 70. */
 function coreRating(league: League, teamId: number): number {
-  const ovrs = Object.values(league.players).filter((p) => p.teamId === teamId).map((p) => p.ovr).sort((a, b) => b - a).slice(0, 15);
+  const ovrs = teamPlayers(league, teamId).map((p) => p.ovr).sort((a, b) => b - a).slice(0, 15);
   while (ovrs.length < 15) ovrs.push(70);
   return ovrs.reduce((a, b) => a + b, 0) / ovrs.length;
 }

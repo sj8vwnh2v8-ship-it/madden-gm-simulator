@@ -1,0 +1,48 @@
+# Cincinnati Bengals 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Joe Burrow,29,6,93,X,2020-1-1,55.0,5,2023,40.0
+53,QB,Jake Browning,30,3,68,,2019-UDFA,,,,
+53,HB,Chase Brown,26,3,83,,2023-5-163,,,,
+53,HB,Samaje Perine,31,9,70,,2017-4-114,,,,
+53,HB,Tahj Brooks,23,1,66,,2025-6-193,,,,
+53,WR,Ja'Marr Chase,26,5,97,X,2021-1-5,40.25,4,2025,47.5
+53,WR,Tee Higgins,27,6,88,,2020-2-33,28.75,4,2025,26.0
+53,WR,Andrei Iosivas,27,3,74,,2023-6-206,,,,
+53,WR,Charlie Jones,28,3,66,,2023-4-131,,,,
+53,WR,Mitchell Tinsley,26,2,62,,2023-UDFA,,,,
+53,TE,Mike Gesicki,31,8,74,,2018-2-42,,,,
+53,TE,Noah Fant,29,7,72,,2019-1-20,,,,
+53,TE,Drew Sample,30,7,68,,2019-2-52,,,,
+53,TE,Erick All Jr.,25,2,68,,2024-4-115,,,,
+53,LT,Orlando Brown Jr.,30,8,79,,2018-3-83,16.0,4,2023,31.0
+53,LG,Dylan Fairchild,23,1,70,,2025-3-81,,,,
+53,C,Ted Karras,33,11,77,,2015-6-221,,,,
+53,RG,Lucas Patrick,33,10,68,,2016-UDFA,,,,
+53,RT,Amarius Mims,24,2,78,,2024-1-18,,,,
+53,LG,Cordell Volson,28,4,68,,2022-4-136,,,,
+53,RT,Cody Ford,30,7,64,,2019-2-38,,,,
+53,LG,Jalen Rivers,24,1,62,,2025-5-153,,,,
+53,DT,B.J. Hill,31,9,78,,2018-3-69,11.0,3,2024,8.0
+53,DT,T.J. Slaton,28,6,72,,2020-5-147,,,,
+53,DT,McKinnley Jackson,24,2,66,,2024-3-97,,,,
+53,DT,Kris Jenkins Jr.,24,2,70,,2024-2-49,,,,
+53,RE,Trey Hendrickson,31,9,88,,2017-3-77,,,,
+53,LE,Shemar Stewart,23,1,73,,2025-1-17,,,,
+53,LE,Myles Murphy,24,3,74,,2023-1-28,,,,
+53,RE,Joseph Ossai,26,4,70,,2021-3-69,,,,
+53,MLB,Logan Wilson,30,7,79,,2020-3-65,,,,
+53,ROLB,Demetrius Knight Jr.,26,1,72,,2025-2-49,,,,
+53,MLB,Barrett Carter,23,1,66,,2025-4-119,,,,
+53,CB,DJ Turner,25,3,79,,2023-2-60,,,,
+53,CB,Cam Taylor-Britt,27,4,76,,2022-2-60,,,,
+53,CB,Dax Hill,26,4,76,,2022-1-31,,,,
+53,CB,Josh Newton,24,2,66,,2024-5-149,,,,
+53,CB,Jalen Davis,31,7,62,,2017-UDFA,,,,
+53,SS,Jordan Battle,26,3,74,,2023-3-95,,,,
+53,FS,Geno Stone,27,6,72,,2020-7-219,,,,
+53,SS,Daijahn Anthony,24,2,64,,2024-7-224,,,,
+53,K,Evan McPherson,27,5,82,,2021-5-149,,,,
+53,P,Ryan Rehkow,27,2,72,,2024-UDFA,,,,
+53,LS,Cal Adomitis,28,4,66,,2022-UDFA,,,,

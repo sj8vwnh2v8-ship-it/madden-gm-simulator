@@ -1,5 +1,5 @@
 import { describe, expect, it } from 'vitest';
-import { buildContract, capHit, capSavingsIfCut, deadMoneyIfCut, releasePlayer, teamCapSpace, teamCapUsed, marketApy, minSalary } from './contracts';
+import { buildContract, capHit, capSavingsIfCut, deadMoneyIfCut, releasePlayer, teamCapSpace, teamCapUsed, teamCapLimit, marketApy, minSalary } from './contracts';
 import { createLeague } from './league';
 import { capForSeason } from '../config';
 import type { Player } from './types';
@@ -63,7 +63,7 @@ describe('team cap accounting', () => {
     const league = createLeague(1, 0);
     for (const t of league.teams) {
       expect(teamCapSpace(league, t)).toBeGreaterThan(0);
-      expect(teamCapUsed(league, t, 2026)).toBeLessThanOrEqual(capForSeason(2026));
+      expect(teamCapUsed(league, t, 2026)).toBeLessThanOrEqual(teamCapLimit(league, t, 2026));
     }
   });
 

@@ -30,20 +30,32 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Preseason: 3 games vs non-division opponents, starters play ~1 quarter, separate preseason stats, Sim whole preseason
 - [x] Save format v2 with migration of older saves
 
+## Phase 1.2: Real rosters and data editing
+- [x] Full 2026 roster data: one editable CSV per team in `src/data/rosters/` (42-48 real players each, ages, experience, dev traits, draft slots, contracts); gaps generated and listed in docs/ROSTER_NOTES.md
+- [x] Practice squad (16 per team): cutdown moves young cuts there, promote / move to PS on the player card, PS filter on the roster
+- [x] Rookie scale contracts by draft slot
+- [x] Real 2027 draft class (`src/data/draft/2027.csv`) filled to 256 with generated prospects; later classes generated
+- [x] Automatic 7-round draft at rollover (CPU need + best available; the user's picks are auto-picked for now); undrafted prospects join free agency
+- [x] Draft Class screen (big board, projected round, potential grade)
+- [x] Settings: roster CSV export (all teams or mine) and import (matches existing players by name, keeps stats; exact contracts round-trip)
+- [x] Settings: draft class CSV import and export
+- [x] Player editor (name, position, archetype, age, years pro, jersey, dev, every rating, potential, team, PS, contract)
+- [x] CPU cap management: restructures (never the same deal two years running) before cuts, and refill after cap cuts
+- [x] Save format v3 with migration
+- [ ] Known issue: over many seasons team ratings converge (rating spread shrinks after ~5 seasons). The placeholder re-sign logic is the main cause; the Phase 2 re-sign, free agency and trade AI should fix it.
+
 ## Phase 2: Rebuild loop
 - [ ] Trades: one value function, value meter, trade block, Get Offers, counters, deadline
 - [ ] CPU-to-CPU trades
 - [ ] Re-sign phase, franchise/transition tags, RFA tenders
 - [ ] Free agency: 12-hour Frenzy, weekly open market, motivations, interest meter
-- [ ] Draft classes (~250 prospects) with hidden ratings and dev traits
+- [x] Draft classes (~250 prospects) with hidden ratings and dev traits
 - [ ] Scouting: 5 scouts, regions, grade ranges that narrow, combine
-- [ ] 7-round draft with CPU need + BPA logic and draft-day trades; UDFA signing
-- [ ] Rookie scale contracts and 5th-year option
-- [ ] Restructures, void years, full 5-year cap sheet including future dead money
-- [ ] Practice squad (16)
+- [ ] Interactive 7-round draft for the user, draft-day trades, UDFA signing (CPU need + BPA auto-draft is done)
+- [ ] 5th-year option (rookie scale contracts are done)
+- [ ] User restructures, void years, full 5-year cap sheet including future dead money (CPU restructures are done)
 - [ ] In-season XP and weekly training, dev trait changes (offseason growth toward potential is done)
 - [ ] CPU AI cap discipline: always under the cap, sensible contracts, position minimums
-- [ ] Expand seed rosters to ~25 real players per team; CSV roster import
 
 ## Phase 3: Depth and drama
 - [ ] Coaches: HC/OC/DC archetypes, levels, abilities; firings and hires; my approval rating

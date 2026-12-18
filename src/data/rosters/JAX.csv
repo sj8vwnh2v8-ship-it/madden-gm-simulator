@@ -1,0 +1,48 @@
+# Jacksonville Jaguars 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Trevor Lawrence,27,5,81,,2021-1-1,55.0,5,2024,37.5
+53,QB,Nick Mullens,31,8,63,,2017-UDFA,,,,
+53,HB,Travis Etienne,27,5,78,,2021-1-25,,,,
+53,HB,Bhayshul Tuten,24,1,73,,2025-4-104,,,,
+53,HB,LeQuint Allen,22,1,65,,2025-7-236,,,,
+53,WR,Brian Thomas Jr.,24,2,85,S,2024-1-23,,,,
+53,WR,Travis Hunter,23,1,78,S,2025-1-2,,,,
+53,WR,Jakobi Meyers,30,9,78,,2019-UDFA,,,,
+53,WR,Dyami Brown,27,5,71,,2021-3-82,,,,
+53,WR,Parker Washington,25,3,67,,2023-6-185,,,,
+53,WR,Tim Patrick,33,9,63,,2017-UDFA,,,,
+53,TE,Brenton Strange,25,3,74,,2023-2-61,,,,
+53,TE,Hunter Long,28,5,63,,2021-3-81,,,,
+53,TE,Johnny Mundt,32,9,61,,2017-UDFA,,,,
+53,LT,Walker Little,27,5,73,,2021-2-45,,,,
+53,LG,Patrick Mekari,29,7,75,,2019-UDFA,12.5,3,2025,10.0
+53,C,Robert Hainsey,27,5,73,,2021-3-95,,,,
+53,RG,Wyatt Milum,23,1,69,,2025-3-88,,,,
+53,RT,Anton Harrison,24,3,77,,2023-1-27,,,,
+53,LT,Cole Van Lanen,28,5,67,,2021-6-214,,,,
+53,LG,Ezra Cleveland,28,6,73,,2020-2-58,,,,
+53,C,Luke Fortner,28,4,65,,2022-3-65,,,,
+53,DT,DaVon Hamilton,29,6,76,,2020-3-73,,,,
+53,DT,Arik Armstead,33,11,77,,2015-1-17,,,,
+53,DT,Maason Smith,24,2,69,,2024-2-48,,,,
+53,DT,Jordan Jefferson,25,2,63,,2024-4-116,,,,
+53,LE,Travon Walker,26,4,80,,2022-1-1,27.5,4,2025,25.0
+53,RE,Josh Hines-Allen,28,7,88,S,2019-1-7,28.25,5,2024,32.0
+53,RE,Dawuane Smoot,31,9,65,,2017-3-68,,,,
+53,MLB,Foyesade Oluokun,31,8,79,,2018-6-200,,,,
+53,ROLB,Devin Lloyd,27,4,79,,2022-1-27,,,,
+53,LOLB,Ventrell Miller,27,3,69,,2022-4-121,,,,
+53,MLB,Yasir Abdullah,26,3,63,,2023-5-136,,,,
+53,CB,Greg Newsome II,26,5,75,,2021-1-26,,,,
+53,CB,Jourdan Lewis,30,9,77,,2017-3-92,10.0,3,2025,8.0
+53,CB,Jarrian Jones,25,2,69,,2024-3-96,,,,
+53,CB,Montaric Brown,27,4,71,,2022-7-222,,,,
+53,FS,Eric Murray,32,10,73,,2016-4-106,,,,
+53,SS,Andrew Wingard,30,7,67,,2019-UDFA,,,,
+53,FS,Darnell Savage,29,7,69,,2019-1-21,,,,
+53,SS,Caleb Ransaw,23,1,67,,2025-3-88,,,,
+53,K,Cam Little,23,2,79,,2024-6-212,,,,
+53,P,Logan Cooke,31,9,73,,2017-7-229,,,,
+53,LS,Ross Matiscik,30,5,65,,2019-UDFA,,,,

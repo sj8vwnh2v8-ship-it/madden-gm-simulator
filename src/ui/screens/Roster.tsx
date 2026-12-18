@@ -1,14 +1,14 @@
 import { useMemo, useState } from 'react';
 import { useGame, useLeague } from '../store';
 import { Chips, DataTable, Header, type Column } from '../components';
-import { capHit, teamPlayers, yearsLeft } from '../../engine/contracts';
+import { capHit, practiceSquad, teamPlayers, yearsLeft } from '../../engine/contracts';
 import { CONF_SHORT, DEV_SHORT, gradeClass, money, ovrClass } from '../format';
 import { estimatedPotential, potentialConfidence, potentialGrade, projectedOvr } from '../../engine/progression';
 import { POSITION_GROUPS } from '../../engine/positions';
 import { POSITIONS, type Player } from '../../engine/types';
 import { CONFIG } from '../../config';
 
-const FILTERS = ['All', 'OFF', 'DEF', 'ST', ...POSITIONS, 'Injured'] as const;
+const FILTERS = ['All', 'OFF', 'DEF', 'ST', 'PS', ...POSITIONS, 'Injured'] as const;
 type Filter = (typeof FILTERS)[number];
 
 export function RosterScreen({ teamId }: { teamId?: number }) {
@@ -21,6 +21,7 @@ export function RosterScreen({ teamId }: { teamId?: number }) {
   const isUser = viewTeam === league.userTeamId;
 
   const rows = useMemo(() => {
+    if (filter === 'PS') return practiceSquad(league, viewTeam);
     const all = teamPlayers(league, viewTeam);
     const groups: Record<string, string[]> = { OFF: POSITION_GROUPS[0].positions, DEF: POSITION_GROUPS[1].positions, ST: POSITION_GROUPS[2].positions };
     return all.filter((p) => {
@@ -40,7 +41,7 @@ export function RosterScreen({ teamId }: { teamId?: number }) {
       sticky: true,
       render: (p) => (
         <span>
-          {p.first[0]}. {p.last} {p.injury && <span className="tag inj">INJ</span>}
+          {p.first[0]}. {p.last} {p.ps && <span className="tag">PS</span>} {p.injury && <span className="tag inj">INJ</span>}
         </span>
       ),
       sort: (p) => p.last,
@@ -87,11 +88,12 @@ export function RosterScreen({ teamId }: { teamId?: number }) {
   ];
 
   const size = teamPlayers(league, viewTeam).length;
+  const psSize = practiceSquad(league, viewTeam).length;
   return (
     <>
       <Header
         title={`${team.city} ${team.name}`}
-        subtitle={`${size} players${isUser && size > CONFIG.roster.maxActive ? ` · cut ${size - CONFIG.roster.maxActive}` : ''}`}
+        subtitle={`${size} players + ${psSize} PS${isUser && size > CONFIG.roster.maxActive ? ` · cut ${size - CONFIG.roster.maxActive}` : ''}`}
         back={!!teamId}
         right={isUser ? <button className="btn small" onClick={() => navigate({ name: 'depth' })}>Depth</button> : undefined}
       />
@@ -106,7 +108,7 @@ export function RosterScreen({ teamId }: { teamId?: number }) {
         </select>
         <Chips value={filter} options={[...FILTERS]} onChange={setFilter} />
         <div className="small muted" style={{ marginBottom: 6 }}>
-          Pot = scouted ceiling (L/M/H = low/medium/high confidence; no letter = exact). Proj = expected OVR next season.
+          PS = practice squad (not on the 53). Pot = scouted ceiling (L/M/H = low/medium/high confidence; no letter = exact). Proj = expected OVR next season.
         </div>
         <DataTable rows={rows} columns={columns} rowKey={(p) => p.id} initialSort="ovr" onRowClick={(p) => navigate({ name: 'player', id: p.id })} />
       </div>

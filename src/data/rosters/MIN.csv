@@ -1,0 +1,48 @@
+# Minnesota Vikings 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
+# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
+status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,J.J. McCarthy,23,2,74,S,2024-1-10,,,,
+53,QB,Carson Wentz,33,10,68,,2016-1-2,,,,
+53,QB,Max Brosmer,25,1,58,,2025-UDFA,,,,
+53,HB,Aaron Jones,31,9,79,,2017-5-182,10.0,2,2025,7.0
+53,HB,Jordan Mason,27,4,76,,2022-UDFA,,,,
+53,HB,Zavier Scott,26,2,62,,2023-UDFA,,,,
+53,FB,C.J. Ham,33,10,68,,2016-UDFA,,,,
+53,WR,Justin Jefferson,27,6,97,X,2020-1-22,35.0,4,2024,40.0
+53,WR,Jordan Addison,24,3,83,,2023-1-23,,,,
+53,WR,Jalen Nailor,27,4,72,,2022-6-191,,,,
+53,WR,Tai Felton,23,1,66,,2025-3-102,,,,
+53,WR,Adam Thielen,36,13,70,,2013-UDFA,,,,
+53,TE,T.J. Hockenson,29,7,82,,2019-1-8,16.5,4,2023,20.0
+53,TE,Josh Oliver,29,7,72,,2019-3-93,,,,
+53,TE,Ben Yurosek,25,2,62,,2024-6-203,,,,
+53,LT,Christian Darrisaw,27,5,88,,2021-1-23,26.0,4,2024,20.0
+53,LG,Donovan Jackson,23,1,75,,2025-1-24,,,,
+53,C,Ryan Kelly,33,10,80,,2016-1-18,9.0,2,2025,6.0
+53,RG,Will Fries,28,5,80,,2020-7-248,17.6,5,2025,15.0
+53,RT,Brian O'Neill,31,9,86,,2017-2-62,18.5,5,2021,18.0
+53,LT,Justin Skule,30,7,62,,2019-6-183,,,,
+53,LG,Blake Brandel,29,5,66,,2020-6-203,,,,
+53,C,Michael Jurgens,25,1,62,,2025-UDFA,,,,
+53,DT,Javon Hargrave,33,10,80,,2016-3-89,15.0,2,2025,10.0
+53,DT,Jalen Redmond,27,3,76,,2023-UDFA,,,,
+53,DT,Jonathan Allen,31,9,80,,2017-1-17,17.0,3,2025,15.0
+53,RE,Jonathan Greenard,29,7,86,,2019-3-90,19.0,4,2024,20.0
+53,LE,Andrew Van Ginkel,31,7,84,,2019-5-151,,,,
+53,RE,Dallas Turner,23,2,76,,2024-1-17,,,,
+53,LE,Gabriel Murphy,26,2,64,,2024-UDFA,,,,
+53,MLB,Blake Cashman,30,7,80,,2019-5-157,8.5,3,2024,7.0
+53,LOLB,Ivan Pace Jr.,25,3,74,,2023-UDFA,,,,
+53,ROLB,Eric Wilson,31,9,68,,2017-UDFA,,,,
+53,CB,Byron Murphy Jr.,28,7,82,,2019-2-33,18.0,3,2025,15.0
+53,CB,Isaiah Rodgers,28,6,76,,2021-6-211,,,,
+53,CB,Jeff Okudah,27,6,68,,2020-1-3,,,,
+53,CB,Mekhi Blackmon,26,3,70,,2023-3-102,,,,
+53,CB,Dwight McGlothern,25,2,64,,2024-UDFA,,,,
+53,SS,Harrison Smith,37,14,80,,2012-1-29,,,,
+53,FS,Josh Metellus,28,7,80,,2019-6-190,,,,
+53,FS,Theo Jackson,27,4,68,,2022-6-204,,,,
+53,K,Will Reichard,25,2,82,,2024-6-203,,,,
+53,P,Ryan Wright,27,4,74,,2022-UDFA,,,,
+53,LS,Andrew DePaola,38,11,68,,2012-UDFA,,,,

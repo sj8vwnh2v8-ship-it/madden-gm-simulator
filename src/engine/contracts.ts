@@ -84,7 +84,49 @@ export function capSavingsIfCut(p: Player, season: number): number {
   return capHit(p, season) - deadMoneyIfCut(p, season);
 }
 
+/**
+ * Restructure: converts this season's base salary above the minimum into signing bonus,
+ * prorated over the remaining years (at most 5). Returns this season's cap savings.
+ */
+export function restructureContract(p: Player, season: number): number {
+  const c = p.contract;
+  if (!c) return 0;
+  const rest = c.years.filter((y) => y.season >= season);
+  const now = rest[0];
+  if (!now || now.season !== season || rest.length < 2) return 0;
+  const convert = Math.max(0, now.base - minSalary(p.yearsPro));
+  if (convert < 1000) return 0;
+  const spread = rest.slice(0, Math.min(rest.length, CONFIG.cap.maxBonusProrationYears));
+  const per = Math.floor(convert / spread.length);
+  now.base -= convert;
+  now.gtd = Math.min(now.gtd, now.base);
+  spread.forEach((y, i) => (y.proration += per + (i === 0 ? convert - per * spread.length : 0)));
+  c.signingBonus += convert;
+  c.restructured = season;
+  return convert - (per + convert - per * spread.length);
+}
+
+/** The 53-man (active) roster. Practice squad players are not included. */
 export function teamPlayers(league: League, teamId: number): Player[] {
+  const out: Player[] = [];
+  for (const id in league.players) {
+    const p = league.players[id];
+    if (p.teamId === teamId && !p.retired && !p.ps) out.push(p);
+  }
+  return out;
+}
+
+export function practiceSquad(league: League, teamId: number): Player[] {
+  const out: Player[] = [];
+  for (const id in league.players) {
+    const p = league.players[id];
+    if (p.teamId === teamId && !p.retired && p.ps) out.push(p);
+  }
+  return out;
+}
+
+/** Everyone under contract with the team: active roster plus practice squad. */
+export function allTeamPlayers(league: League, teamId: number): Player[] {
   const out: Player[] = [];
   for (const id in league.players) {
     const p = league.players[id];
@@ -93,12 +135,39 @@ export function teamPlayers(league: League, teamId: number): Player[] {
   return out;
 }
 
+/** Rookie-scale APY ($K) for an overall draft pick. */
+export function rookieScaleApy(pick: number): number {
+  const r = CONFIG.rookieScale;
+  if (pick <= 32) {
+    const k = Math.log(r.firstPickApy / r.pick32Apy) / 31;
+    return Math.round((r.firstPickApy * Math.exp(-k * (pick - 1))) / 5) * 5;
+  }
+  return Math.max(minSalary(0), Math.round((r.pick33Apy * Math.exp(-r.laterDecay * (pick - 33))) / 5) * 5);
+}
+
+/** A 4-year rookie deal signed in the draft year for the given overall pick. */
+export function rookieContract(draftYear: number, pick: number): Contract {
+  const r = CONFIG.rookieScale;
+  return buildContract({
+    startSeason: draftYear,
+    years: r.years,
+    apy: rookieScaleApy(pick),
+    bonusPct: pick <= 32 ? r.firstRoundBonusPct : r.laterBonusPct,
+    gtdYears: pick <= 32 ? r.years : pick <= 64 ? 1 : 0,
+  });
+}
+
+/** One-season practice squad deal. */
+export function practiceSquadContract(season: number): Contract {
+  return buildContract({ startSeason: season, years: 1, apy: CONFIG.roster.psSalary, bonusPct: 0, gtdYears: 0 });
+}
+
 export function teamCapLimit(_league: League, team: Team, season: number): number {
   return capForSeason(season) + (team.rollover[season] ?? 0);
 }
 
 export function teamPayroll(league: League, teamId: number, season: number): number {
-  return teamPlayers(league, teamId).reduce((s, p) => s + capHit(p, season), 0);
+  return allTeamPlayers(league, teamId).reduce((s, p) => s + capHit(p, season), 0);
 }
 
 export function teamCapUsed(league: League, team: Team, season: number): number {
@@ -120,6 +189,7 @@ export function releasePlayer(league: League, p: Player): number {
   }
   p.teamId = null;
   p.contract = null;
+  p.ps = false;
   return dead;
 }
 

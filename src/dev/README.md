@@ -8,3 +8,4 @@ Calibration harnesses, excluded from `npm test`. Run one with:
 - `repeat.test.ts`: the opening league replayed N times; average wins per team vs team rating, win rate by rating gap
 - `spread.test.ts`: N consecutive seasons; team rating spread, starter/QB OVR drift, wins of top-4/bottom-4 rated teams
 - `norms.test.ts`: stat leaders (#1/#5/#10), per-game averages and named QBs' rushing lines over N seasons
+- `rosterNotes.test.ts`: writes docs/ROSTER_NOTES.md (real players and generated slots per team)
