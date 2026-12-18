@@ -52,9 +52,17 @@ export interface Contract {
 }
 
 export interface Injury {
-  weeks: number; // games/weeks still to miss
+  weeks: number; // games/weeks still to miss (hidden: the team sees the lo-hi range)
   desc: string;
   fresh?: boolean; // happened this week: do not count this week toward recovery
+  lo?: number; // expected recovery range shown to the team, in weeks
+  hi?: number;
+}
+
+/** Injured reserve: off the 53-man roster (still paid, still on the cap). */
+export interface InjuredReserve {
+  season: number;
+  week: number; // week placed (regular season week, 0 = before Week 1)
 }
 
 /** Sparse stat line: only the keys a player recorded are stored. */
@@ -99,6 +107,91 @@ export interface Player {
   scout?: number; // draft prospects: the user's scouting progress, 0-100
   combine?: boolean; // draft prospects: combine measurables are known
   devHistory?: number; // last season the dev trait changed
+  // Phase 3
+  ir?: InjuredReserve | null; // on injured reserve
+  wear?: number; // 0-100 wear and tear this season: raises injury risk, dulls speed
+  holdout?: number; // season he is holding out (unhappy with his contract)
+  demand?: number; // season he asked to be traded
+  awards?: string[]; // e.g. "2027 MVP", "2027 All-Pro"
+}
+
+export type CoachRole = 'HC' | 'OC' | 'DC';
+export const COACH_ARCHETYPES = ['Offensive Guru', 'Defensive Genius', 'Development Wizard'] as const;
+export type CoachArchetype = (typeof COACH_ARCHETYPES)[number];
+
+export interface Coach {
+  id: number;
+  first: string;
+  last: string;
+  role: CoachRole;
+  archetype: CoachArchetype;
+  level: number; // 1-10
+  age: number;
+  teamId: number | null; // null = available
+  abilities: string[];
+  w: number; // career record as a head coach (or with his units, for coordinators)
+  l: number;
+  t: number;
+  playoffW: number;
+  titles: number;
+  since: number; // season hired by the current team
+}
+
+export type NewsKind = 'trade' | 'signing' | 'release' | 'injury' | 'coach' | 'award' | 'record' | 'draft' | 'contract' | 'morale' | 'game' | 'general';
+
+export interface NewsItem {
+  season: number;
+  week: number;
+  text: string;
+  kind?: NewsKind;
+  team?: number; // the team it is mostly about
+}
+
+export interface AwardWinner {
+  award: string; // MVP, OPOY, DPOY, OROY, DROY, COY
+  playerId?: number;
+  coachId?: number;
+  name: string;
+  pos?: string;
+  teamId: number;
+  line: string; // stat line or record
+}
+
+export interface AllProPick {
+  slot: string; // QB, RB, WR, TE, T, G, C, EDGE, DT, LB, CB, S, K, P
+  playerId: number;
+  name: string;
+  teamId: number;
+}
+
+export interface RecordEntry {
+  value: number;
+  playerId?: number;
+  teamId?: number;
+  name: string;
+  season: number; // season set (for career records: the season it was last updated)
+}
+
+export interface LeagueRecords {
+  single: Partial<Record<string, RecordEntry>>; // stat key -> single-season record
+  career: Partial<Record<string, RecordEntry>>;
+  team: Partial<Record<string, RecordEntry>>; // 'wins', 'points', 'fewestAllowed'
+}
+
+/** Contract talks for one player in one league year. */
+export interface Negotiation {
+  season: number;
+  patience: number; // 0-100: each offer below his ask uses some up; at 0 he stops talking
+  offers: number;
+  walked: boolean;
+  last?: string; // his last response
+}
+
+export interface FantasyDraft {
+  order: number[]; // team ids, round 1 order (snake)
+  pick: number; // overall pick index, 0-based
+  rounds: number;
+  log: string[];
 }
 
 export interface DraftInfo {
@@ -122,6 +215,9 @@ export interface Team {
   depthAuto: boolean; // rebuilt automatically each week
   deadMoney: Record<number, number>; // season -> $K
   rollover: Record<number, number>; // season -> $K carried into that season
+  hc?: number | null; // coach ids
+  oc?: number | null;
+  dc?: number | null;
 }
 
 export interface Game {
@@ -178,6 +274,9 @@ export interface Settings {
   tradeDifficulty: 'Easy' | 'Normal' | 'Hard';
   tradeDeadline: boolean;
   draftClassStrength: number; // shifts generated prospect ratings (+/- OVR points)
+  gmCanBeFired: boolean;
+  holdouts: boolean; // holdouts and trade demands
+  wearAndTear: boolean;
 }
 
 /**
@@ -286,6 +385,9 @@ export interface SeasonSummary {
   runnerUp: number | null;
   records: Record<number, [number, number, number]>; // teamId -> W L T
   userTeamId: number;
+  awards?: AwardWinner[];
+  allPro?: AllProPick[];
+  points?: Record<number, [number, number]>; // teamId -> points for, against
 }
 
 export interface League {
@@ -306,7 +408,7 @@ export interface League {
   boxScores: Record<number, BoxScore>; // current season only
   playoffSeeds: Record<Conference, number[]> | null;
   history: SeasonSummary[];
-  news: { season: number; week: number; text: string }[];
+  news: NewsItem[];
   settings: Settings;
   prevDivRank: Record<number, number>; // teamId -> 0-3 finish in division last season
   draftClass: Player[]; // prospects for the next draft (held outside players until drafted)
@@ -324,4 +426,13 @@ export interface League {
   tradeBlock: number[]; // the user's players on the block
   training: TrainingFocus;
   tagged: Record<number, number>; // teamId -> season a franchise/transition tag was used
+  // Phase 3
+  coaches: Record<number, Coach>;
+  nextCoachId: number;
+  approval: number; // the user's (GM) approval rating, 0-100
+  hiredSeason: number; // season the user took over the current team
+  fired: { season: number; offers: number[] } | null; // the user was fired; team ids offering a job
+  records: LeagueRecords;
+  negotiations: Record<number, Negotiation>;
+  fantasy: FantasyDraft | null;
 }

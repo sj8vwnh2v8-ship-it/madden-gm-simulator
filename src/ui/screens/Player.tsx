@@ -1,4 +1,5 @@
 import { useState } from "react";
+import { injuryText, wearLabel } from '../../engine/injury';
 import { useGame, useLeague } from "../store";
 import { Card, Header, TeamChip } from "../components";
 import {
@@ -203,10 +204,13 @@ export function PlayerScreen({ id }: { id: number }) {
               className="attn block"
               style={{ marginTop: 10, marginBottom: 0 }}
             >
-              Injured: {p.injury.desc}, out{" "}
-              {p.injury.weeks >= 18
-                ? "for the season"
-                : `${p.injury.weeks} more week(s)`}
+              {p.ir ? "On IR · " : ""}
+              {p.injury.desc}: {injuryText(p.injury)}
+            </div>
+          )}
+          {!p.injury && (p.wear ?? 0) >= 15 && (
+            <div className="small muted" style={{ marginTop: 8 }}>
+              Wear and tear: {wearLabel(p.wear)} (slower and more injury-prone until he rests)
             </div>
           )}
         </Card>

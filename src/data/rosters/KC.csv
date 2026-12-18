@@ -1,49 +1,63 @@
-# Kansas City Chiefs 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
-# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# Kansas City Chiefs 2026 roster. APPROXIMATE: team, position, age and reserve status from the nflverse 2026 Week 1 roster file; ratings and contracts are estimates. Edit freely.
+# status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Patrick Mahomes,31,9,94,X,2017-1-10,45.0,10,2020,10.0
-53,QB,Gardner Minshew,30,7,67,,2019-6-178,,,,
-53,HB,Isiah Pacheco,27,4,78,,2022-7-251,,,,
-53,HB,Kareem Hunt,31,9,73,,2017-3-86,,,,
+53,QB,Patrick Mahomes,30,9,94,X,2017-1-10,45,10,2020,10
+53,QB,Justin Fields,27,5,73,,2021-1-11,20,2,2025,10
+53,QB,Garrett Nussmeier,24,0,57,,2026-7-249,,,,
+53,HB,Kenneth Walker III,25,4,84,,2022-2-41,,,,
 53,HB,Brashard Smith,23,1,69,,2025-7-228,,,,
+53,HB,Emmett Johnson,22,0,57,,2026-6-161,,,,
 53,WR,Rashee Rice,26,3,86,,2023-2-55,,,,
 53,WR,Xavier Worthy,23,2,81,,2024-1-28,,,,
-53,WR,Hollywood Brown,29,7,77,,2019-1-25,,,,
-53,WR,JuJu Smith-Schuster,30,9,71,,2017-2-62,,,,
-53,WR,Jalen Royals,24,1,69,,2025-4-133,,,,
 53,WR,Tyquan Thornton,26,4,69,,2022-2-50,,,,
-53,TE,Travis Kelce,37,13,83,,2013-3-63,17.25,2,2024,5.0
+53,WR,Jalen Royals,23,1,69,,2025-4-133,,,,
+53,WR,Nikko Remigio,26,3,64,,2023-UDFA,,,,
+53,WR,Cyrus Allen,23,0,57,,2026-6-176,,,,
+53,TE,Travis Kelce,36,13,83,,2013-3-63,17.25,2,2024,5
 53,TE,Noah Gray,27,5,73,,2021-5-162,,,,
 53,TE,Jared Wiley,25,2,65,,2024-4-131,,,,
-53,LT,Josh Simmons,22,1,77,,2025-1-32,,,,
+53,TE,Jake Briningstool,23,1,58,,2025-UDFA,,,,
+53,LT,Josh Simmons,23,1,77,,2025-1-32,,,,
+53,LT,Jaylon Moore,28,5,70,,2021-5-155,,,,
+53,LT,Kahlil Benson,24,0,56,,2026-UDFA,,,,
 53,LG,Kingsley Suamataia,23,2,73,,2024-2-63,,,,
-53,C,Creed Humphrey,27,5,96,SS,2021-2-63,18.0,4,2024,25.0
-53,RG,Trey Smith,27,5,91,S,2021-6-226,23.0,4,2025,27.0
-53,RT,Jawaan Taylor,29,7,77,,2019-2-35,20.0,4,2023,20.0
-53,LT,Wanya Morris,25,3,69,,2023-3-92,,,,
-53,RG,Mike Caliendo,27,3,65,,2022-UDFA,,,,
+53,LG,Joshua Ezeudu,26,4,71,,2022-3-67,,,,
+53,C,Creed Humphrey,27,5,96,SS,2021-2-63,18,4,2024,25
 53,C,Hunter Nourzad,25,2,65,,2024-5-159,,,,
-53,DT,Chris Jones,32,10,94,SS,2016-2-37,31.75,5,2024,30.0
-53,DT,Omarr Norman-Lott,23,1,69,,2025-2-63,,,,
-53,DT,Derrick Nnadi,30,8,69,,2018-3-75,,,,
-53,DT,Jerry Tillery,29,7,67,,2019-1-28,,,,
-53,RE,George Karlaftis,25,4,85,,2022-1-30,23.0,4,2025,25.0
-53,LE,Mike Danna,29,6,76,,2020-5-177,,,,
-53,LE,Charles Omenihu,29,7,71,,2019-5-161,,,,
-53,RE,Felix Anudike-Uzomah,25,3,69,,2023-1-31,,,,
-53,MLB,Nick Bolton,26,5,83,,2021-2-58,15.0,3,2025,10.0
-53,ROLB,Drue Tranquill,31,9,79,,2018-4-130,,,,
-53,LOLB,Leo Chenal,25,4,77,,2022-3-103,,,,
-53,MLB,Jack Cochrane,27,3,63,,2022-UDFA,,,,
-53,CB,Trent McDuffie,26,4,91,S,2022-1-21,,,,
-53,CB,Jaylen Watson,28,4,77,,2022-7-243,,,,
-53,CB,Kristian Fulton,28,6,73,,2020-2-61,,,,
+53,RG,Trey Smith,27,5,91,S,2021-6-226,23,4,2025,27
+53,RG,Mike Caliendo,28,4,65,,2022-UDFA,,,,
+53,RT,Diego Pounds,23,0,56,,2026-UDFA,,,,
+53,LE,Ashton Gillotte,23,1,64,,2025-3-66,,,,
+53,RE,George Karlaftis,25,4,85,,2022-1-30,23,4,2025,25
+53,RE,Felix Anudike-Uzomah,24,3,69,,2023-1-31,,,,
+53,RE,R Mason Thomas,22,0,65,,2026-2-40,,,,
+53,DT,Chris Jones,32,10,94,SS,2016-2-37,31.75,5,2024,30
+53,DT,Khyiris Tonga,30,5,70,,2021-7-249,,,,
+53,DT,Peter Woods,21,0,69,,2026-1-29,,,,
+53,DT,Marcus Harris,25,2,61,,2025-6-183,,,,
+53,MLB,Nick Bolton,26,5,83,,2021-2-58,15,3,2025,10
+53,MLB,Jack Cochrane,27,4,63,,2022-UDFA,,,,
+53,MLB,Cooper McDonald,25,1,58,,2025-UDFA,,,,
+53,ROLB,Drue Tranquill,31,7,79,,2018-4-130,,,,
+53,ROLB,Jeffrey Bassa,23,1,61,,2025-5-156,,,,
+53,CB,L'Jarius Sneed,29,6,79,,2020-4-138,19,4,2024,15
+53,CB,Kristian Fulton,27,6,73,,2020-2-61,,,,
+53,CB,Mansoor Delane,22,0,72,,2026-1-6,,,,
 53,CB,Nohl Williams,23,1,69,,2025-3-85,,,,
-53,CB,Chamarri Conner,26,3,73,,2023-4-119,,,,
-53,SS,Bryan Cook,27,4,79,,2022-2-62,,,,
+53,CB,Jadon Canady,23,0,59,,2026-4-109,,,,
+53,FS,Alohi Gilman,28,6,74,,2020-6-186,,,,
 53,FS,Jaden Hicks,24,2,73,,2024-4-133,,,,
-53,SS,Mike Edwards,30,7,69,,2018-3-99,,,,
-53,K,Harrison Butker,31,9,86,,2017-7-233,6.4,4,2024,4.0
-53,P,Matt Araiza,28,2,73,,2022-6-180,,,,
-53,LS,James Winchester,37,11,67,,2015-UDFA,,,,
+53,FS,Xavier Nwankpa,22,0,56,,2026-UDFA,,,,
+53,SS,Chamarri Conner,26,3,73,,2023-4-119,,,,
+53,SS,Christian Roland-Wallace,24,2,60,,2024-UDFA,,,,
+53,SS,Kevin Knowles,23,1,58,,2025-UDFA,,,,
+53,K,Harrison Butker,31,9,86,,2017-7-233,6.4,4,2024,4
+53,P,Matt Araiza,26,4,73,,2022-6-180,,,,
+53,LS,James Winchester,37,13,67,,2013-UDFA,,,,
+IR,WR,Jimmy Holiday,24,1,58,,2025-UDFA,,,,
+IR,WR,Jeff Caldwell,23,0,56,,2026-UDFA,,,,
+IR,TE,John Michael Gyllenborg,24,0,56,,2026-UDFA,,,,
+IR,RT,Matt Waletzko,26,4,68,,2022-5-155,,,,
+IR,DT,Omarr Norman-Lott,24,1,69,,2025-2-63,,,,
+IR,LOLB,Ethan Downs,23,1,58,,2025-UDFA,,,,

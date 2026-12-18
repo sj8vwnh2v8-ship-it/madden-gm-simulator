@@ -37,6 +37,16 @@ describe('roster data files', () => {
     expect(rows.length).toBeGreaterThan(25);
   });
 
+  it('bundled rosters follow the 2026 data: moved players and reserve lists', () => {
+    const l = createLeague(3, 0);
+    const find = (first: string, last: string) => Object.values(l.players).find((p) => p.first === first && p.last === last)!;
+    expect(l.teams[find('DJ', 'Moore').teamId!].abbr).toBe('BUF');
+    // Every team carries its reserve list: on the team (and its cap), off the 53.
+    const onIr = Object.values(l.players).filter((p) => p.ir && p.teamId !== null);
+    expect(onIr.length).toBeGreaterThan(150);
+    for (const p of onIr) expect(teamPlayers(l, p.teamId!).includes(p)).toBe(false);
+  });
+
   it('a new league has 53 + 16 per team, real players, and every team under its cap', () => {
     const l = createLeague(3, 0);
     for (const t of l.teams) {
@@ -227,7 +237,7 @@ describe('nflverse roster files', () => {
     expect(['LT', 'RT']).toContain(t.pos);
     expect(t.college).toBe('Iowa');
     expect(rows.find((r) => r.last.endsWith('Guard'))!.draft).toBeNull();
-    expect(rows.find((r) => r.last === 'Corner')!.reserve).toBe(true);
+    expect(rows.find((r) => r.last === 'Corner')!.reserve).toBe('IR');
   });
 
   it('moves existing players by name (suffixes ignored), keeps their ratings and stats', () => {
@@ -241,7 +251,11 @@ describe('nflverse roster files', () => {
     expect(walker.teamId).toBe(kc.id);
     expect(walker.ovr).toBe(ovr);
     expect(walker.stats[2025].ry).toBe(1200);
-    // KC has room on the 53 in this file, so the reserve-list player is kept.
-    expect(Object.values(l.players).some((p) => p.last === 'Corner' && p.teamId === kc.id)).toBe(true);
+    // Reserve-list players stay on the team, on IR: off the 53 but not dropped.
+    const corner = Object.values(l.players).find((p) => p.last === 'Corner' && p.teamId === kc.id)!;
+    expect(corner.ir).toBeTruthy();
+    expect(corner.injury!.weeks).toBeGreaterThanOrEqual(4);
+    expect(teamPlayers(l, kc.id).includes(corner)).toBe(false);
+    expect(r.reserve).toBe(1);
   });
 });

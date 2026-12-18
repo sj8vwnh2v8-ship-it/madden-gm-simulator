@@ -1,50 +1,62 @@
-# Dallas Cowboys 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
-# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# Dallas Cowboys 2026 roster. APPROXIMATE: team, position, age and reserve status from the nflverse 2026 Week 1 roster file; ratings and contracts are estimates. Edit freely.
+# status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Dak Prescott,33,10,86,,2016-4-135,60.0,4,2024,80.0
-53,QB,Joe Milton III,26,1,64,,2024-6-193,,,,
+53,QB,Dak Prescott,33,10,86,,2016-4-135,60,4,2024,80
+53,QB,Sam Howell,25,4,68,,2022-5-144,,,,
+53,QB,Joe Milton III,26,2,64,,2024-6-193,,,,
 53,HB,Javonte Williams,26,5,80,,2021-2-35,,,,
-53,HB,Jaydon Blue,23,1,70,,2025-5-149,,,,
-53,HB,Miles Sanders,29,7,66,,2019-2-53,,,,
+53,HB,Malik Davis,27,4,65,,2022-UDFA,,,,
 53,FB,Hunter Luepke,26,3,64,,2023-UDFA,,,,
-53,WR,CeeDee Lamb,27,6,93,S,2020-1-17,34.0,4,2024,38.0
+53,WR,CeeDee Lamb,27,6,93,S,2020-1-17,34,4,2024,38
 53,WR,George Pickens,25,4,86,,2022-2-52,,,,
-53,WR,Jalen Tolbert,27,4,70,,2022-3-88,,,,
-53,WR,KaVontae Turpin,30,4,72,,2022-UDFA,,,,
+53,WR,KaVontae Turpin,30,7,72,,2019-UDFA,,,,
+53,WR,Jonathan Mingo,25,3,72,,2023-2-39,,,,
 53,WR,Ryan Flournoy,26,2,64,,2024-6-216,,,,
+53,WR,Camden Brown,22,0,56,,2026-UDFA,,,,
 53,TE,Jake Ferguson,27,4,80,,2022-4-129,,,,
 53,TE,Luke Schoonmaker,27,3,66,,2023-2-58,,,,
 53,TE,Brevyn Spann-Ford,26,2,60,,2024-UDFA,,,,
-53,LT,Tyler Guyton,25,2,76,,2024-1-29,,,,
-53,LG,Tyler Smith,25,4,90,S,2022-1-24,24.0,4,2025,30.0
+53,LT,Tyler Guyton,24,2,76,,2024-1-29,,,,
+53,LT,Broderick Jones,25,3,75,,2023-1-14,,,,
+53,LT,Drew Shelton,22,0,59,,2026-4-112,,,,
+53,LG,Tyler Smith,25,4,90,S,2022-1-24,24,4,2025,30
 53,C,Cooper Beebe,25,2,79,,2024-3-73,,,,
 53,RG,Tyler Booker,22,1,76,,2025-1-12,,,,
-53,RT,Terence Steele,29,6,79,,2020-UDFA,17.4,5,2023,17.0
-53,LT,Nate Thomas,25,1,62,,2024-UDFA,,,,
-53,RT,Asim Richards,25,3,64,,2023-5-169,,,,
-53,C,Brock Hoffman,27,3,62,,2022-UDFA,,,,
-53,DT,Quinnen Williams,28,7,92,S,2019-1-3,24.0,4,2023,30.0
-53,DT,Osa Odighizuwa,28,5,82,,2021-3-75,20.0,4,2025,20.0
-53,DT,Solomon Thomas,31,9,70,,2017-1-3,,,,
-53,DT,Jay Toia,23,1,64,,2025-7-217,,,,
+53,RG,TJ Bass,27,3,64,,2023-UDFA,,,,
+53,RT,Terence Steele,29,6,79,,2020-UDFA,17.4,5,2023,17
+53,RT,Ajani Cornelius,24,1,59,,2025-7-204,,,,
+53,LE,Rashan Gary,28,7,85,,2019-1-12,24,4,2023,30
+53,LE,Jonathan Bullard,32,10,72,,2016-3-72,,,,
+53,RE,Von Miller,37,15,74,,2011-1-2,,,,
 53,RE,Donovan Ezeiruaku,23,1,73,,2025-2-44,,,,
-53,LE,Dante Fowler Jr.,32,11,72,,2015-1-3,,,,
-53,LE,Sam Williams,27,4,70,,2022-2-56,,,,
-53,RE,Marshawn Kneeland,25,2,68,,2024-2-56,,,,
+53,RE,Otito Ogbonnia,26,4,68,,2022-5-160,,,,
+53,DT,Quinnen Williams,28,7,92,S,2019-1-3,24,4,2023,30
+53,DT,Kenny Clark,30,10,83,,2016-1-27,,,,
+53,DT,LT Overton,21,0,59,,2026-5-137,,,,
+53,LOLB,Dee Winters,25,3,73,,2023-6-216,,,,
+53,LOLB,Malachi Lawrence,23,0,69,,2026-1-23,,,,
+53,LOLB,James Houston,27,4,66,,2022-7-217,,,,
 53,MLB,DeMarvion Overshown,26,3,80,,2023-3-90,,,,
-53,ROLB,Kenneth Murray Jr.,28,7,72,,2019-1-23,,,,
-53,LOLB,Jack Sanborn,26,4,68,,2022-UDFA,,,,
-53,MLB,Marist Liufau,25,2,64,,2024-3-87,,,,
+53,MLB,Jaishawn Barham,22,0,62,,2026-3-92,,,,
+53,MLB,Shemar James,22,1,61,,2025-5-152,,,,
+53,ROLB,Tyrus Wheat,26,3,64,,2023-UDFA,,,,
 53,CB,DaRon Bland,27,4,81,,2022-5-167,,,,
-53,CB,Trevon Diggs,28,6,80,,2020-2-51,19.4,5,2023,21.0
+53,CB,Cobie Durant,28,4,77,,2022-4-142,,,,
 53,CB,Shavon Revel Jr.,24,1,72,,2025-3-76,,,,
-53,CB,Kaiir Elam,25,4,68,,2022-1-23,,,,
 53,CB,Caelen Carson,24,2,66,,2024-5-174,,,,
+53,CB,Ameer Speed,26,3,64,,2023-7-214,,,,
+53,FS,Jalen Thompson,28,7,75,,2020-5-1,,,,
+53,FS,Caleb Downs,21,0,69,,2026-1-11,,,,
+53,FS,Alijah Clark,23,1,58,,2025-UDFA,,,,
 53,SS,Malik Hooker,30,9,78,,2017-1-15,,,,
-53,FS,Donovan Wilson,31,8,76,,2019-6-213,,,,
 53,SS,Markquese Bell,27,4,68,,2022-UDFA,,,,
-53,FS,Juanyeh Thomas,26,3,64,,2022-UDFA,,,,
-53,K,Brandon Aubrey,31,3,94,S,2023-UDFA,,,,
-53,P,Bryan Anger,38,13,72,,2012-3-70,,,,
+53,SS,P.J. Locke,29,7,67,,2019-UDFA,,,,
+53,K,Brandon Aubrey,31,4,94,S,2022-UDFA,,,,
+53,P,Bryan Anger,37,14,72,,2012-3-70,,,,
 53,LS,Trent Sieg,31,8,66,,2018-UDFA,,,,
+IR,TE,Princeton Fant,27,3,64,,2023-UDFA,,,,
+IR,C,Matt Hennessy,28,6,65,,2020-3-78,,,,
+IR,DT,Kelvin Gilliam,23,0,56,,2026-UDFA,,,,
+IR,MLB,Marist Liufau,25,2,64,,2024-3-87,,,,
+IR,CB,Devin Moore,22,0,59,,2026-4-114,,,,

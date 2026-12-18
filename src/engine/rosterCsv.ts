@@ -13,7 +13,7 @@ import { ATTRS, ATTR_INDEX, DEV_TRAITS, POSITIONS, type Attr, type Contract, typ
  * Roster CSV format, shared by the team data files, the in-game import and the export.
  * Required: pos, name, age, ovr. Everything else is optional:
  *   team      team abbreviation (the data files take it from the file name)
- *   status    53 (active) or PS (practice squad)
+ *   status    53 (active), PS (practice squad) or IR (injured reserve; also PUP, NFI, SUS)
  *   exp       accrued seasons before this one (years pro)
  *   dev       X, SS, S, N (or full names)
  *   draft     year-round-pick, e.g. 2018-1-7, or year-UDFA
@@ -51,7 +51,7 @@ export interface RosterRow {
   attrs?: Partial<Record<Attr, number>>;
   gen?: boolean;
   detail?: Contract;
-  reserve?: boolean; // nflverse RES (injured reserve etc.): kept only while the team has room on the 53
+  reserve?: string; // IR, PUP, NFI or SUS: on the team's reserve list (off the 53, still paid)
   line: number;
 }
 
@@ -117,7 +117,7 @@ function fromNflverse(objs: Record<string, string>[]): { recs: (Record<string, s
     const drafted = !!r.draft_club && pick !== undefined;
     return {
       team,
-      status: ps ? 'PS' : reserve ? 'RES' : '53',
+      status: ps ? 'PS' : reserve ? (status === 'RES' ? 'IR' : status) : '53',
       pos,
       name: r.full_name || `${r.first_name ?? ''} ${r.last_name ?? ''}`,
       age: String(age),
@@ -209,7 +209,7 @@ export function parseRosterCsv(text: string, defaultTeam?: string): { rows: Rost
     rows.push({
       team: (r.team || defaultTeam || '').toUpperCase() || undefined,
       ps: /^ps$/i.test(r.status ?? ''),
-      reserve: /^res$/i.test(r.status ?? '') || undefined,
+      reserve: /^(res|ir|pup|nfi|sus)$/i.test(r.status ?? '') ? ((r.status ?? '').toUpperCase() === 'RES' ? 'IR' : (r.status ?? '').toUpperCase()) : undefined,
       pos,
       first,
       last,
@@ -331,7 +331,7 @@ export function playerToRow(league: League, p: Player, withAttrs = true): (strin
   const team = p.teamId !== null ? league.teams[p.teamId].abbr : 'FA';
   return [
     team,
-    p.ps ? 'PS' : '53',
+    p.ps ? 'PS' : p.ir ? (p.injury?.desc === 'PUP list' ? 'PUP' : p.injury?.desc === 'Non-football injury' ? 'NFI' : p.injury?.desc === 'Suspended' ? 'SUS' : 'IR') : '53',
     p.pos,
     `${p.first} ${p.last}`.trim(),
     p.age,
@@ -373,7 +373,7 @@ export interface ImportSummary {
   updated: number; // players already in the league, updated in place (stats kept)
   removed: number; // left out of the file: now free agents
   skipped: number; // rows for released, retired or inactive players (nflverse files)
-  reserve: number; // reserve-list players left off because the team's 53 was full
+  reserve: number; // players placed on a reserve list (IR, PUP, NFI, suspended)
   errors: string[];
 }
 
@@ -395,23 +395,14 @@ export function importRosterCsv(league: League, text: string, rng: Rng): ImportS
   const active = new Map<number, number>();
   const withPs = new Set<number>();
   let reserve = 0;
-  // Active rows first, then reserve-list rows while the team has room on the 53.
-  const ordered = [...rows.filter((r) => !r.reserve), ...rows.filter((r) => r.reserve)];
-  for (const r of ordered) {
+  for (const r of rows) {
     const t = r.team ? byAbbr.get(r.team) : undefined;
     if (!t) {
       errors.push(`Row ${r.line}: unknown team "${r.team ?? ''}" for ${r.first} ${r.last}`);
       continue;
     }
-    if (r.reserve) {
-      if ((active.get(t.id) ?? 0) >= CONFIG.roster.maxActive) {
-        reserve++;
-        continue;
-      }
-      r.reserve = undefined;
-    }
     if (r.ps) withPs.add(t.id);
-    else active.set(t.id, (active.get(t.id) ?? 0) + 1);
+    else if (!r.reserve) active.set(t.id, (active.get(t.id) ?? 0) + 1);
     teamsInFile.add(t.id);
     valid.push(r);
   }
@@ -434,6 +425,7 @@ export function importRosterCsv(league: League, text: string, rng: Rng): ImportS
       league.players[p.id] = p;
       used.add(p.id);
       added++;
+      if (r.reserve) reserve += applyReserve(rng, p, r.reserve, league.season) ? 1 : 0;
       continue;
     }
     used.add(old.id);
@@ -441,6 +433,8 @@ export function importRosterCsv(league: League, text: string, rng: Rng): ImportS
     // Same spot on the other side (LT/RT, LE/RE...): keep the side he already plays.
     if (!r.ovrSet && SIDE_PAIR[old.pos] === r.pos) r.pos = old.pos;
     updatePlayerFromRow(rng, league, old, r, t.id);
+    if (r.reserve) reserve += applyReserve(rng, old, r.reserve, league.season) ? 1 : 0;
+    else old.ir = null;
   }
   let removed = 0;
   for (const p of Object.values(league.players)) {
@@ -458,6 +452,28 @@ export function importRosterCsv(league: League, text: string, rng: Rng): ImportS
     if (team.depthAuto) autoDepth(league, team);
   }
   return { teams: [...teamsInFile].map((id) => league.teams[id].abbr), added, updated, removed, skipped, reserve, errors };
+}
+
+const RESERVE: Record<string, [string, number, number]> = {
+  IR: ['Injured reserve', 4, 17],
+  PUP: ['PUP list', 4, 8],
+  NFI: ['Non-football injury', 4, 10],
+  SUS: ['Suspended', 2, 6],
+};
+
+/**
+ * Puts a player on a reserve list from roster data: he stays on the team and its cap, off the
+ * 53, with an injury (or suspension) of a plausible length (the data doesn't say how long).
+ */
+export function applyReserve(rng: Rng, p: Player, kind: string, season: number): boolean {
+  const [desc, lo, hi] = RESERVE[kind.toUpperCase()] ?? RESERVE.IR;
+  p.ps = false;
+  p.ir = { season, week: 0 };
+  if (!p.injury || p.injury.weeks < lo) {
+    const weeks = rng.int(lo, hi);
+    p.injury = { weeks, desc, lo, hi: Math.max(hi, weeks) };
+  }
+  return true;
 }
 
 /** Applies a row to a player already in the league, keeping his id, stats and history. */

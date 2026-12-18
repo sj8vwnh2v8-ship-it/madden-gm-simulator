@@ -267,6 +267,7 @@ export function withdrawOffer(league: League, playerId: number, teamId: number) 
 function signWith(league: League, p: Player, teamId: number, terms: ContractTerms) {
   p.teamId = teamId;
   p.ps = false;
+  p.ir = null;
   p.contract = buildContract(terms);
   if (league.fa) league.fa.offers = league.fa.offers.filter((x) => x.playerId !== p.id);
   const t = league.teams[teamId];

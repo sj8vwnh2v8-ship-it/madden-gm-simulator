@@ -3,8 +3,9 @@ import { FALLBACKS, STARTERS } from './positions';
 import { POSITIONS, type League, type Player, type Pos, type Team } from './types';
 import { teamPlayers } from './contracts';
 
+/** Available to play: not injured, not on IR and not holding out. */
 export function isHealthy(p: Player): boolean {
-  return !p.injury || p.injury.weeks <= 0;
+  return (!p.injury || p.injury.weeks <= 0) && !p.ir && !p.holdout;
 }
 
 /** Rebuilds the depth chart from the roster: healthy players first, then by overall. */

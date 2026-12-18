@@ -1,47 +1,66 @@
-# Atlanta Falcons 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
-# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# Atlanta Falcons 2026 roster. APPROXIMATE: team, position, age and reserve status from the nflverse 2026 Week 1 roster file; ratings and contracts are estimates. Edit freely.
+# status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
+53,QB,Tua Tagovailoa,28,6,78,,2020-1-5,53.1,4,2024,42
 53,QB,Michael Penix Jr.,26,2,78,,2024-1-8,,,,
-53,QB,Kirk Cousins,38,14,74,,2012-4-102,45.0,4,2024,50.0
+53,QB,Cooper Rush,32,9,65,,2017-UDFA,,,,
+53,QB,Jack Strand,22,0,56,,2026-UDFA,,,,
 53,HB,Bijan Robinson,24,3,95,X,2023-1-8,,,,
-53,HB,Tyler Allgeier,26,4,76,,2022-5-151,,,,
-53,HB,Nathan Carter,24,1,62,,2024-UDFA,,,,
+53,HB,Brian Robinson Jr.,27,4,73,,2022-3-98,,,,
 53,WR,Drake London,25,4,89,S,2022-1-8,,,,
-53,WR,Darnell Mooney,28,5,77,,2021-5-142,13.0,3,2024,10.0
-53,WR,Ray-Ray McCloud III,29,7,70,,2018-6-187,,,,
-53,WR,KhaDarel Hodge,31,8,64,,2018-UDFA,,,,
-53,WR,Casey Washington,25,2,62,,2024-6-187,,,,
-53,TE,Kyle Pitts,26,5,79,,2021-1-4,,,,
-53,TE,Charlie Woerner,29,6,64,,2020-6-190,,,,
-53,TE,Feleipe Franks,29,5,62,,2021-UDFA,,,,
-53,LT,Jake Matthews,34,12,83,,2014-1-6,22.0,3,2024,20.0
+53,WR,Jahan Dotson,26,4,72,,2022-1-16,,,,
+53,WR,Olamide Zaccheaus,29,7,68,,2019-UDFA,,,,
+53,WR,Chris Blair,28,6,67,,2020-UDFA,,,,
+53,WR,Zachariah Branch,22,0,62,,2026-3-79,,,,
+53,TE,Kyle Pitts,25,5,79,,2021-1-4,,,,
+53,TE,Austin Hooper,31,10,68,,2016-3-86,,,,
+53,TE,Charlie Woerner,28,6,64,,2020-6-190,,,,
+53,LT,Jake Matthews,34,12,83,,2014-1-6,22,3,2024,20
+53,LT,Ethan Onianwa,23,0,57,,2026-7-231,,,,
 53,LG,Matthew Bergeron,26,3,78,,2023-2-38,,,,
-53,C,Ryan Neuzil,28,4,72,,2021-UDFA,,,,
-53,RG,Chris Lindstrom,29,7,90,S,2019-1-14,20.5,5,2023,25.0
-53,RT,Kaleb McGary,31,7,80,,2019-1-31,11.5,3,2024,9.0
-53,RT,Storm Norton,32,6,64,,2017-UDFA,,,,
-53,LG,Kyle Hinton,28,4,62,,2020-7-227,,,,
-53,C,Jovaughn Gwyn,26,2,62,,2023-7-225,,,,
-53,DT,Ruke Orhorhoro,24,2,73,,2024-2-35,,,,
-53,DT,David Onyemata,33,10,72,,2016-4-120,,,,
-53,DT,Zach Harrison,25,3,72,,2023-3-75,,,,
+53,LG,Kyle Hinton,28,6,62,,2020-7-227,,,,
+53,C,Ryan Neuzil,29,5,72,,2021-UDFA,,,,
+53,C,Corey Levin,32,9,59,,2017-6-217,,,,
+53,RG,Chris Lindstrom,29,7,90,S,2019-1-14,20.5,5,2023,25
+53,RT,Jawaan Taylor,28,7,77,,2019-2-35,20,4,2023,20
+53,RT,Michael Jerrell,27,2,61,,2024-7-207,,,,
+53,LE,Za'Darius Smith,33,11,75,,2015-4-122,,,,
+53,LE,Zach Harrison,25,3,72,,2023-3-75,,,,
+53,RE,Cameron Thomas,26,4,71,,2022-3-87,,,,
+53,RE,Samson Ebukam,31,9,70,,2018-4-111,,,,
+53,DT,Gervon Dexter Sr.,25,3,78,,2023-2-53,,,,
+53,DT,Da'Shawn Hand,30,8,70,,2018-4-114,,,,
+53,DT,Maason Smith,23,2,69,,2024-2-48,,,,
+53,DT,LaCale London,29,6,67,,2020-UDFA,,,,
 53,DT,Brandon Dorlus,25,2,64,,2024-4-109,,,,
-53,RE,Jalon Walker,22,1,77,S,2025-1-15,,,,
-53,LE,James Pearce Jr.,22,1,76,,2025-1-26,,,,
-53,RE,Leonard Floyd,34,11,72,,2016-1-9,,,,
-53,LE,Arnold Ebiketie,27,4,70,,2022-2-38,,,,
-53,MLB,Kaden Elliss,31,7,78,,2019-7-245,7.2,3,2024,6.0
 53,MLB,Divine Deablo,28,5,74,,2021-3-80,,,,
-53,ROLB,Troy Andersen,27,4,68,,2022-2-58,,,,
-53,CB,A.J. Terrell,28,6,85,,2020-1-16,20.25,4,2024,20.0
-53,CB,Mike Hughes,30,8,75,,2018-1-30,,,,
-53,CB,Dee Alford,28,4,70,,2021-UDFA,,,,
+53,MLB,Christian Harris,25,4,70,,2022-3-75,,,,
+53,MLB,JD Bertrand,26,2,63,,2024-5-143,,,,
+53,MLB,Kendal Daniels,23,0,59,,2026-5-134,,,,
+53,MLB,Harold Perkins Jr.,21,0,57,,2026-7-215,,,,
+53,CB,A.J. Terrell,27,6,85,,2020-1-16,20.25,4,2024,20
+53,CB,C.J. Henderson,27,6,83,,2020-1-9,,,,
+53,CB,Mike Hughes,29,8,75,,2018-1-30,,,,
 53,CB,Billy Bowman Jr.,23,1,68,,2025-4-118,,,,
-53,CB,Clark Phillips III,25,3,66,,2023-4-113,,,,
-53,SS,Jessie Bates III,29,8,88,,2018-2-54,16.0,4,2023,13.0
+53,CB,Mike Ford,31,8,67,,2018-UDFA,,,,
+53,CB,Avieon Terrell,21,0,65,,2026-2-48,,,,
+53,CB,Natrone Brooks,26,3,64,,2023-UDFA,,,,
+53,CB,Malcolm DeWalt IV,24,0,56,,2026-UDFA,,,,
 53,FS,Xavier Watts,24,1,74,,2025-3-96,,,,
+53,SS,Jessie Bates III,29,8,88,,2018-2-54,16,4,2023,13
+53,SS,Sydney Brown,26,3,72,,2023-3-66,,,,
+53,SS,Jammie Robinson,25,3,66,,2023-5-145,,,,
 53,SS,DeMarcco Hellams,26,3,66,,2023-7-224,,,,
-53,K,Younghoe Koo,32,9,74,,2017-UDFA,,,,
-53,P,Bradley Pinion,32,11,70,,2015-5-165,,,,
-53,LS,Liam McCullough,30,5,64,,2020-UDFA,,,,
+53,K,Nick Folk,41,19,75,,2010-6-178,,,,
+53,P,Jake Bailey,29,7,73,,2019-5-163,,,,
+53,LS,Liam McCullough,29,6,64,,2020-UDFA,,,,
+IR,HB,Trey Sermon,27,5,73,,2021-3-88,,,,
+IR,WR,Beaux Collins,23,1,58,,2025-UDFA,,,,
+IR,RT,Storm Norton,32,9,64,,2017-UDFA,,,,
+IR,LE,James Pearce Jr.,22,1,76,,2025-1-26,,,,
+IR,RE,Jalon Walker,22,1,77,S,2025-1-15,,,,
+IR,DT,Anterio Thompson,23,0,57,,2026-7-208,,,,
+IR,MLB,Malik Verdon,23,1,58,,2025-UDFA,,,,
+IR,ROLB,DeAngelo Malone,27,4,71,,2022-3-82,,,,
+IR,FS,Darren Hall,26,5,70,,2021-4-108,,,,

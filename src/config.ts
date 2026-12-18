@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 4,
+  saveVersion: 5,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -282,6 +282,72 @@ export const CONFIG = {
     upAge: 28, // only players this young can move up a tier
     upChance: 0.3,
     downChance: 0.35,
+  },
+
+  // ---------------------------------------------------------------- Phase 3
+  coaches: {
+    poolSize: 36, // unemployed coaches available to hire
+    specialtyPerLevel: 0.13, // sim unit bonus per level on the coordinator's side (Guru/Genius)
+    hcShare: 0.5, // a head coach's archetype counts this much
+    generalPerLevel: 0.04, // every coach adds a little on his side regardless of archetype
+    abilityBonus: 0.9, // unit bonus from a matching ability
+    devPerLevel: 0.03, // Development Wizard: progression and XP multiplier per level
+    ironManInjury: 0.85, // injury multiplier with the Iron Man ability
+    playersCoachMorale: 6, // morale target bonus with Players' Coach
+    talentScout: 0.1, // scouting bonus with Talent Evaluator
+    hcFireWinPct: 0.38, // CPU head coaches below this (last season) may be fired
+    hcFireChance: 0.7,
+    hcMinTenure: 2,
+    coordFireChance: 0.35, // coordinators of bad units
+    retireAge: 70,
+    levelUpWinPct: 0.6,
+    approval: {
+      start: 55,
+      fireBelow: 22, // at season's end, after the grace period
+      graceSeasons: 2,
+      perWinVsExpected: 3.5, // per win above or below what the roster should win
+      playoffBonus: 6,
+      roundBonus: 3, // per playoff win
+      titleBonus: 15,
+      capPenalty: 4, // over the cap at season end
+      regress: 0.15, // drifts toward 50 each season
+    },
+  },
+
+  morale: {
+    drift: 0.18, // share of the gap to the target closed each week
+    base: 60,
+    winWeight: 30, // morale points from team win share (centered at .500)
+    benchPenalty: 18, // a starter-quality player buried on the depth chart
+    starterBonus: 6,
+    underpaidPenalty: 14, // well below market value
+    demandBelow: 22, // trade demand under this morale
+    demandChance: { 'Team Player': 0.02, Leader: 0.03, Competitor: 0.12, Steady: 0.03, Mercenary: 0.18, Diva: 0.25 } as Record<string, number>,
+    demandMinOvr: 72,
+    holdoutMinOvr: 80,
+    holdoutPayShare: 0.65, // cap hit below this share of market value
+    holdoutChance: { 'Team Player': 0.02, Leader: 0.04, Competitor: 0.1, Steady: 0.05, Mercenary: 0.4, Diva: 0.45 } as Record<string, number>,
+    reportChance: 0.4, // a holdout reports each week with this chance (more once the season starts)
+  },
+
+  negotiation: {
+    patience: { 'Team Player': 100, Leader: 90, Steady: 85, Competitor: 75, Mercenary: 60, Diva: 50 } as Record<string, number>,
+    costBase: 14, // patience lost on a rejected offer
+    costPerGap: 90, // plus this times the shortfall share (0.1 short = 9 more)
+    lowball: 0.75, // offers under this share of his ask are insulting (double cost)
+    moraleSwing: 0.3, // patience +/- per morale point away from 50
+  },
+
+  injury: {
+    irMinWeeks: 4, // injury must keep him out at least this long to go on IR
+    irMinGames: 4, // weeks he must stay on IR before returning
+    rangeSpread: 0.35, // shown recovery range around the true length
+    wearPerGame: { QB: 4, HB: 9, FB: 6, WR: 5, TE: 6, OL: 6, DL: 7, LB: 7, DB: 5, ST: 1 } as Record<string, number>,
+    wearRecovery: 3, // per week
+    byeRecovery: 10,
+    restRecovery: 4, // extra per week with the Rest training focus
+    wearInjury: 0.9, // injury chance multiplier at 100 wear: 1 + this
+    wearSpeed: 6, // SPD/ACC/AGI lost at 100 wear
   },
 };
 

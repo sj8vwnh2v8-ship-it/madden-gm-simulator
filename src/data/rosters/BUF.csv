@@ -1,50 +1,62 @@
-# Buffalo Bills 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
-# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# Buffalo Bills 2026 roster. APPROXIMATE: team, position, age and reserve status from the nflverse 2026 Week 1 roster file; ratings and contracts are estimates. Edit freely.
+# status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Josh Allen,30,8,97,X,2018-1-7,55.0,6,2025,55.0
-53,QB,Mitchell Trubisky,32,9,67,,2017-1-2,2.8,2,2025,1.0
-53,HB,James Cook,27,4,89,S,2022-2-63,11.5,4,2025,10.0
-53,HB,Ty Johnson,29,7,69,,2019-6-186,,,,
+53,QB,Josh Allen,30,8,97,X,2018-1-7,55,6,2025,55
+53,QB,Kyle Allen,30,8,63,,2018-UDFA,,,,
+53,HB,James Cook,26,4,89,S,2022-2-63,11.5,4,2025,10
 53,HB,Ray Davis,26,2,72,,2024-4-128,,,,
-53,FB,Reggie Gilliam,29,6,67,,2020-UDFA,,,,
-53,WR,Khalil Shakir,26,4,83,,2022-5-148,13.2,4,2025,8.0
+53,HB,Ty Johnson,28,7,69,,2019-6-186,,,,
+53,WR,Khalil Shakir,26,4,83,,2022-5-148,13.2,4,2025,8
+53,WR,DJ Moore,29,8,82,,2018-1-24,27.5,4,2025,21
 53,WR,Keon Coleman,23,2,77,,2024-2-33,,,,
-53,WR,Joshua Palmer,27,5,76,,2021-3-77,12.0,3,2025,8.0
-53,WR,Curtis Samuel,30,8,73,,2017-2-40,8.0,3,2024,6.0
-53,WR,Elijah Moore,26,5,73,,2021-2-34,,,,
-53,WR,Tyrell Shavers,27,3,64,,2022-UDFA,,,,
-53,TE,Dalton Kincaid,27,3,82,,2023-1-25,,,,
-53,TE,Dawson Knox,30,7,76,,2019-3-96,13.0,4,2022,15.0
+53,WR,Josh Palmer,26,5,73,,2021-3-77,,,,
+53,WR,Skyler Bell,24,0,59,,2026-4-125,,,,
+53,TE,Dalton Kincaid,26,3,82,,2023-1-25,,,,
+53,TE,Dawson Knox,29,7,76,,2019-3-96,13,4,2022,15
 53,TE,Jackson Hawes,25,1,65,,2024-5-160,,,,
-53,LT,Dion Dawkins,32,9,87,,2017-2-63,20.0,3,2024,24.0
-53,LG,David Edwards,29,6,79,,2019-5-169,15.3,4,2025,13.0
-53,C,Connor McGovern,29,7,81,,2019-3-92,11.5,3,2025,8.0
+53,TE,Keleki Latu,24,1,58,,2025-UDFA,,,,
+53,LT,Dion Dawkins,32,9,87,,2017-2-63,20,3,2024,24
+53,LT,Tylan Grable,26,2,61,,2024-7-204,,,,
+53,LG,Ar'maj Reed-Adams,24,0,57,,2026-7-241,,,,
+53,C,Connor McGovern,28,7,81,,2019-3-92,11.5,3,2025,8
+53,C,Lloyd Cushenberry,28,6,77,,2020-3-83,12.5,4,2024,10
+53,C,Austin Corbett,30,8,73,,2018-1-33,,,,
 53,RG,O'Cyrus Torrence,26,3,83,,2023-2-59,,,,
-53,RT,Spencer Brown,28,5,81,,2021-3-93,15.5,4,2025,12.0
-53,LT,Ryan Van Demark,27,3,65,,2022-UDFA,,,,
-53,C,Sedrick Van Pran-Granger,24,2,67,,2024-5-160,,,,
-53,RG,Alec Anderson,27,4,65,,2022-UDFA,,,,
-53,DT,Ed Oliver,28,7,86,S,2019-1-9,17.0,4,2023,23.0
-53,DT,T.J. Sanders,23,1,73,,2025-2-41,,,,
-53,DT,DaQuan Jones,35,12,73,,2014-4-112,,,,
-53,DT,Deone Walker,23,1,69,,2025-4-109,,,,
-53,RE,Joey Bosa,31,10,82,,2016-1-3,12.6,1,2025,8.0
-53,LE,Greg Rousseau,26,5,84,,2021-1-30,20.0,4,2025,30.0
+53,RG,Alec Anderson,26,4,65,,2022-UDFA,,,,
+53,RT,Spencer Brown,28,5,81,,2021-3-93,15.5,4,2025,12
+53,RT,Jude Bowry,23,0,59,,2026-4-102,,,,
+53,LE,Greg Rousseau,26,5,84,,2021-1-30,20,4,2025,30
 53,LE,Landon Jackson,23,1,71,,2025-3-72,,,,
-53,RE,A.J. Epenesa,28,6,75,,2020-2-54,,,,
-53,MLB,Terrel Bernard,27,4,83,,2022-3-89,,,,
-53,ROLB,Matt Milano,32,9,78,,2017-5-163,,,,
+53,RE,Bradley Chubb,30,8,78,,2018-1-5,22,4,2023,20
+53,RE,Michael Hoecht,28,6,68,,2020-UDFA,,,,
+53,DT,Ed Oliver,28,7,86,S,2019-1-9,17,4,2023,23
+53,DT,T.J. Sanders,23,1,73,,2025-2-41,,,,
+53,DT,Deone Walker,22,1,69,,2025-4-109,,,,
+53,DT,Greg Gaines,30,7,66,,2019-4-134,,,,
+53,DT,DeWayne Carter,25,2,66,,2024-3-95,,,,
 53,LOLB,Dorian Williams,25,3,75,,2023-3-91,,,,
-53,MLB,Shaq Thompson,32,11,73,,2015-1-25,,,,
-53,CB,Christian Benford,25,4,85,,2022-6-185,17.9,4,2025,20.0
+53,LOLB,Michael Danna,28,6,68,,2020-6-177,,,,
+53,LOLB,Javon Solomon,25,2,61,,2024-6-168,,,,
+53,MLB,Terrel Bernard,27,4,83,,2022-3-89,,,,
+53,MLB,Joe Andreessen,26,2,60,,2024-UDFA,,,,
+53,MLB,Kaleb Elarms-Orr,23,0,59,,2026-4-126,,,,
+53,ROLB,TJ Parker,21,0,65,,2026-2-35,,,,
+53,CB,Christian Benford,25,4,85,,2022-6-185,17.9,4,2025,20
 53,CB,Maxwell Hairston,23,1,76,,2025-1-30,,,,
-53,CB,Tre'Davious White,31,9,73,,2017-1-27,,,,
-53,CB,Taron Johnson,30,8,79,,2018-4-121,,,,
-53,CB,Dane Jackson,29,6,69,,2020-7-239,,,,
+53,CB,C.J. Gardner-Johnson,28,7,70,,2019-4-105,,,,
+53,CB,Dee Alford,28,6,70,,2020-UDFA,,,,
+53,CB,Davison Igbinosun,22,0,65,,2026-2-62,,,,
 53,FS,Cole Bishop,23,2,75,,2024-2-60,,,,
-53,SS,Taylor Rapp,28,7,77,,2019-2-61,,,,
-53,FS,Damar Hamlin,28,4,69,,2021-6-212,,,,
+53,FS,Damar Hamlin,28,5,69,,2021-6-212,,,,
+53,FS,Sam Franklin Jr.,30,6,67,,2020-UDFA,,,,
+53,FS,Jordan Hancock,23,1,59,,2025-6-170,,,,
+53,SS,Jalon Kilgore,21,0,57,,2026-6-167,,,,
 53,K,Tyler Bass,29,6,81,,2020-6-188,,,,
-53,P,Jake Camarda,26,4,71,,2022-4-133,,,,
-53,LS,Reid Ferguson,32,9,71,,2016-UDFA,,,,
+53,P,Tommy Doman Jr.,24,0,57,,2026-7-239,,,,
+53,LS,Reid Ferguson,32,10,71,,2016-UDFA,,,,
+IR,WR,Tyrell Shavers,27,3,64,,2023-UDFA,,,,
+IR,DT,Phidarian Mathis,28,4,74,,2022-2-47,,,,
+IR,DT,Zane Durant,22,0,57,,2026-6-181,,,,
+IR,MLB,Demetrius Flannigan-Fowles,29,7,67,,2019-UDFA,,,,
+IR,CB,Dorian Strong,24,1,59,,2025-6-177,,,,

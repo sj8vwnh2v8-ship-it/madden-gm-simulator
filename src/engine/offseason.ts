@@ -404,6 +404,8 @@ export function beginLeagueYear(league: League, rng: Rng) {
     if (p.retired) continue;
     p.yearsPro++;
     p.injury = null;
+    p.ir = null;
+    p.wear = 0;
     p.xp = 0;
     if (p.preStats) for (const k of Object.keys(p.preStats)) if (Number(k) < season) delete p.preStats[Number(k)];
     // Retirement (judged at next season's age).

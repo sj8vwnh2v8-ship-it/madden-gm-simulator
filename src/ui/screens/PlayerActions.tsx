@@ -10,6 +10,7 @@ import { prospectRegion, scoutedAttr, scoutedOvr, scoutedPotential, toggleFocus 
 import { OVR_WEIGHTS } from '../../engine/ratings';
 import { ATTR_GROUPS, gradeClass, money } from '../format';
 import type { Attr } from '../../engine/types';
+import { activateBlocker, activateFromIr, canPlaceOnIr, injuryText, placeOnIr } from '../../engine/injury';
 
 /** Trade block, restructure, extension and signing shortcuts on the player card. */
 export function PlayerActions({ id }: { id: number }) {
@@ -71,6 +72,22 @@ export function PlayerActions({ id }: { id: number }) {
           <button className="btn" onClick={() => navigate({ name: 'resign', id })}>
             {optionEligible(league, p) ? '5th-year option / extend' : 'Extend contract'}
           </button>
+        )}
+        {canPlaceOnIr(league, p) && (
+          <button className="btn" onClick={() => mutate((l) => placeOnIr(l, l.players[id]))}>
+            Place on IR (frees a 53-man spot; out at least {CONFIG.injury.irMinGames} games)
+          </button>
+        )}
+        {p.ir && (
+          <>
+            <div className="small muted">
+              On {p.injury?.desc === 'Suspended' ? 'the suspended list' : p.injury?.desc === 'PUP list' ? 'the PUP list' : 'injured reserve'}
+              {p.injury ? ` · ${injuryText(p.injury)}` : ' · healthy'}. Still on your team and your cap, off the 53.
+            </div>
+            <button className="btn" disabled={!!activateBlocker(league, p)} onClick={() => mutate((l) => activateFromIr(l, l.players[id]))}>
+              Activate from IR{activateBlocker(league, p) ? ` (${activateBlocker(league, p)})` : ''}
+            </button>
+          </>
         )}
         {isTradable(league, p) && (
           <div className="grid2">

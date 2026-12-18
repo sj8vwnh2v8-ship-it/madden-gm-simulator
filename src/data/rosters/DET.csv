@@ -1,47 +1,64 @@
-# Detroit Lions 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
-# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# Detroit Lions 2026 roster. APPROXIMATE: team, position, age and reserve status from the nflverse 2026 Week 1 roster file; ratings and contracts are estimates. Edit freely.
+# status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Jared Goff,32,10,88,,2016-1-1,53.0,4,2024,73.0
-53,QB,Kyle Allen,30,8,63,,2018-UDFA,,,,
+53,QB,Jared Goff,31,10,88,,2016-1-1,53,4,2024,73
+53,QB,Joshua Dobbs,31,9,66,,2017-4-135,,,,
 53,HB,Jahmyr Gibbs,24,3,95,X,2023-1-12,,,,
-53,HB,David Montgomery,29,7,82,,2019-3-73,18.25,4,2024,9.0
-53,HB,Sione Vaki,24,2,65,,2024-4-132,,,,
-53,WR,Amon-Ra St. Brown,27,5,96,SS,2021-4-112,30.0,4,2024,32.0
-53,WR,Jameson Williams,25,4,85,,2022-1-12,27.5,3,2025,20.0
+53,HB,Isiah Pacheco,27,4,78,,2022-7-251,,,,
+53,HB,Sione Vaki,25,2,65,,2024-4-132,,,,
+53,HB,Jacob Saylors,26,3,64,,2023-UDFA,,,,
+53,HB,Jabari Small,24,2,60,,2024-UDFA,,,,
+53,WR,Amon-Ra St. Brown,26,5,96,SS,2021-4-112,30,4,2024,32
+53,WR,Jameson Williams,25,4,85,,2022-1-12,27.5,3,2025,20
 53,WR,Isaac TeSlaa,24,1,71,,2025-3-70,,,,
-53,WR,Kalif Raymond,32,9,67,,2016-UDFA,,,,
-53,WR,Dominic Lovett,24,1,63,,2025-7-230,,,,
+53,WR,Tay Martin,28,4,65,,2022-UDFA,,,,
 53,TE,Sam LaPorta,25,3,83,,2023-2-34,,,,
-53,TE,Brock Wright,28,5,69,,2021-UDFA,,,,
-53,TE,Shane Zylstra,30,4,63,,2019-UDFA,,,,
-53,LT,Taylor Decker,33,10,82,,2016-1-16,20.0,3,2024,18.0
+53,TE,Brock Wright,27,5,69,,2021-UDFA,,,,
+53,TE,Jackson Meeks,23,1,58,,2025-UDFA,,,,
 53,LG,Christian Mahogany,25,2,77,,2024-6-210,,,,
-53,C,Graham Glasgow,33,10,77,,2016-3-95,,,,
-53,RG,Tate Ratledge,23,1,75,,2025-2-57,,,,
-53,RT,Penei Sewell,26,5,98,X,2021-1-7,28.0,4,2024,25.0
-53,LT,Dan Skipper,32,7,65,,2017-UDFA,,,,
-53,RG,Kayode Awosika,28,4,65,,2021-UDFA,,,,
-53,LT,Giovanni Manu,25,2,65,,2024-4-126,,,,
-53,DT,Alim McNeill,26,4,81,,2022-3-97,24.25,4,2024,20.0
+53,LG,Ben Bartch,28,6,73,,2020-5-151,,,,
+53,LG,Juice Scruggs,26,3,68,,2023-2-62,,,,
+53,C,Seth McLaughlin,25,1,58,,2025-UDFA,,,,
+53,RG,Tate Ratledge,25,1,75,,2025-2-57,,,,
+53,RG,Miles Frazier,24,1,59,,2025-6-171,,,,
+53,RT,Penei Sewell,25,5,98,X,2021-1-7,28,4,2024,25
+53,RT,Larry Borom,27,5,70,,2021-5-151,,,,
+53,RT,Blake Miller,22,0,69,,2026-1-17,,,,
+53,LE,Ahmed Hassanein,24,1,59,,2025-7-196,,,,
+53,RE,Aidan Hutchinson,26,4,95,X,2022-1-2,45,4,2025,45
+53,RE,Levi Onwuzurike,28,5,76,,2021-2-41,,,,
+53,RE,D.J. Wonnum,28,6,67,,2019-4-114,,,,
+53,RE,Tyler Lacy,26,3,66,,2023-5-130,,,,
+53,RE,Eric O'Neill,23,0,56,,2026-UDFA,,,,
+53,DT,Alim McNeill,26,5,81,,2022-3-97,24.25,4,2024,20
 53,DT,Tyleik Williams,23,1,75,,2025-1-28,,,,
-53,DT,Roy Lopez,29,5,69,,2020-6-201,,,,
-53,RE,Aidan Hutchinson,26,4,95,X,2022-1-2,45.0,4,2025,45.0
-53,LE,Marcus Davenport,30,8,73,,2018-1-14,,,,
-53,LE,Za'Darius Smith,34,11,75,,2015-4-122,,,,
-53,RE,Josh Paschal,26,4,71,,2022-2-46,,,,
+53,DT,Mekhi Wingo,23,2,61,,2024-6-189,,,,
+53,DT,Skyler Gill-Howard,23,0,57,,2026-7-205,,,,
+53,LOLB,Devin White,28,7,71,,2019-1-5,,,,
+53,LOLB,Derrick Moore,23,0,65,,2026-2-44,,,,
 53,MLB,Jack Campbell,26,3,89,S,2023-1-18,,,,
-53,ROLB,Derrick Barnes,27,5,79,,2021-4-113,10.0,3,2025,10.0
-53,LOLB,Alex Anzalone,32,9,77,,2017-3-75,,,,
 53,MLB,Malcolm Rodriguez,27,4,69,,2022-6-188,,,,
-53,CB,Terrion Arnold,24,2,81,,2024-1-24,,,,
-53,CB,D.J. Reed,30,8,83,,2017-5-142,16.0,3,2025,14.0
-53,CB,Amik Robertson,28,5,75,,2020-4-139,,,,
+53,MLB,Jimmy Rolder,22,0,59,,2026-4-118,,,,
+53,ROLB,Derrick Barnes,27,5,79,,2021-4-113,10,3,2025,10
+53,ROLB,Trevor Nowaske,27,3,64,,2023-UDFA,,,,
+53,CB,D.J. Reed,29,8,83,,2017-5-142,16,3,2025,14
+53,CB,Roger McCreary,26,4,71,,2022-2-35,,,,
+53,CB,Khalil Dorsey,28,6,67,,2020-UDFA,,,,
 53,CB,Ennis Rakestraw Jr.,24,2,67,,2024-2-61,,,,
 53,CB,Rock Ya-Sin,30,7,65,,2019-2-34,,,,
-53,SS,Brian Branch,25,3,88,,2023-2-45,,,,
-53,FS,Kerby Joseph,26,4,90,,2022-3-97,21.5,4,2025,23.0
+53,CB,Keith Abney II,21,0,59,,2026-5-157,,,,
+53,FS,Thomas Harper,25,2,60,,2024-UDFA,,,,
+53,SS,Chuck Clark,31,9,71,,2017-6-186,,,,
+53,SS,Christian Izien,26,3,70,,2023-UDFA,,,,
 53,SS,Avonte Maddox,30,8,69,,2018-4-125,,,,
-53,K,Jake Bates,27,2,83,,2024-UDFA,,,,
-53,P,Jack Fox,30,6,83,,2019-UDFA,,,,
+53,K,Jake Bates,27,3,83,,2023-UDFA,,,,
+53,P,Jack Fox,30,7,83,,2019-UDFA,,,,
 53,LS,Hogan Hatten,26,2,65,,2024-UDFA,,,,
+IR,WR,Kendrick Law,22,0,57,,2026-6-168,,,,
+IR,LT,Giovanni Manu,25,2,65,,2024-4-126,,,,
+IR,C,Cade Mays,27,4,69,,2022-6-199,,,,
+IR,LE,Payton Turner,27,5,80,,2021-1-28,,,,
+IR,ROLB,Damone Clark,26,4,66,,2022-6-176,,,,
+IR,FS,Kerby Joseph,25,4,90,,2022-3-97,21.5,4,2025,23
+IR,SS,Brian Branch,24,3,88,,2023-2-45,,,,

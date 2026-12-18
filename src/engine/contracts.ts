@@ -135,12 +135,12 @@ export function restructureContract(p: Player, season: number, voidYears = 0): n
   return convert - first;
 }
 
-/** The 53-man (active) roster. Practice squad players are not included. */
+/** The 53-man (active) roster. Practice squad and injured reserve players are not included. */
 export function teamPlayers(league: League, teamId: number): Player[] {
   const out: Player[] = [];
   for (const id in league.players) {
     const p = league.players[id];
-    if (p.teamId === teamId && !p.retired && !p.ps) out.push(p);
+    if (p.teamId === teamId && !p.retired && !p.ps && !p.ir) out.push(p);
   }
   return out;
 }
@@ -219,6 +219,9 @@ export function releasePlayer(league: League, p: Player): number {
   p.teamId = null;
   p.contract = null;
   p.ps = false;
+  p.ir = null;
+  p.holdout = undefined;
+  p.demand = undefined;
   return dead;
 }
 
@@ -253,6 +256,10 @@ export function transferContract(league: League, p: Player, toTeam: number) {
   for (const pos of Object.keys(from.depth) as Pos[]) from.depth[pos] = from.depth[pos]!.filter((id) => id !== p.id);
   p.teamId = toTeam;
   p.ps = false;
+  // A fresh start: a trade ends a holdout or trade demand.
+  if (p.demand || p.holdout) p.morale = Math.max(p.morale, 60);
+  p.demand = undefined;
+  p.holdout = undefined;
 }
 
 /** Signing is blocked when the cap is on and the first-year hit does not fit. */

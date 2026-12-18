@@ -3,9 +3,10 @@ import { TEAMS } from '../data/teams';
 import { TEAM_ROSTER_CSV } from '../data/rosters';
 import { Rng } from './rng';
 import { createPlayer, depthSlotOvr } from './playerGen';
+import { computeOvr } from './ratings';
 import { ROSTER_TEMPLATE, ROSTER_MINIMUMS, STARTERS } from './positions';
 import { buildContract, defaultTerms, practiceSquad, practiceSquadContract, teamPayroll, teamPlayers } from './contracts';
-import { estimatedContract, parseRosterCsv, playerFromRow } from './rosterCsv';
+import { applyReserve, estimatedContract, parseRosterCsv, playerFromRow } from './rosterCsv';
 import { buildDraftClass } from './draft';
 import { ensurePicks } from './picks';
 import { defaultScouting } from './scouting';
@@ -22,6 +23,9 @@ export const DEFAULT_SETTINGS: Settings = {
   tradeDifficulty: 'Normal',
   tradeDeadline: true,
   draftClassStrength: 0,
+  gmCanBeFired: true,
+  holdouts: true,
+  wearAndTear: true,
 };
 
 export function newPlayerId(league: League): number {
@@ -67,20 +71,63 @@ export function fillPracticeSquad(league: League, rng: Rng, team: Team): void {
   for (let n = practiceSquad(league, team.id).length; n < CONFIG.roster.practiceSquad; n++) addPracticeSquadPlayer(league, rng, team);
 }
 
+const SIDES: [Pos, Pos][] = [['LT', 'RT'], ['LG', 'RG'], ['LE', 'RE'], ['LOLB', 'ROLB'], ['FS', 'SS']];
+
+/**
+ * Roster data often lists a generic spot (DE, OLB, S) that lands every player on one side.
+ * Moves players across a pair (LE/RE, LT/RT...) until both sides have their template count,
+ * so the other side isn't filled with generated players. The best player stays put.
+ */
+function balanceSides(roster: Player[]) {
+  // 3-4 teams list edge rushers as OLB: move the OLBs built most like ends to DE.
+  const on = (...pos: Pos[]) => roster.filter((p) => pos.includes(p.pos));
+  while (on('LE', 'RE').length < ROSTER_TEMPLATE.LE + ROSTER_TEMPLATE.RE && on('LOLB', 'ROLB').length > ROSTER_TEMPLATE.LOLB) {
+    const p = on('LOLB', 'ROLB').sort((x, y) => computeOvr('LE', y.attrs) - y.ovr - (computeOvr('LE', x.attrs) - x.ovr))[0];
+    p.pos = on('LE').length <= on('RE').length ? 'LE' : 'RE';
+    p.ovr = computeOvr(p.pos, p.attrs);
+  }
+  for (const [a, b] of SIDES) {
+    for (;;) {
+      const on = (pos: Pos) => roster.filter((p) => p.pos === pos).sort((x, y) => y.ovr - x.ovr);
+      const [as, bs] = [on(a), on(b)];
+      const [short, long, to] = as.length < bs.length ? [as, bs, a] : [bs, as, b];
+      if (short.length >= ROSTER_TEMPLATE[to] || long.length <= short.length + 1) break;
+      const p = short.length === 0 ? long[1] : long[long.length - 1];
+      p.pos = to;
+      p.ovr = computeOvr(to, p.attrs);
+    }
+  }
+}
+
 export function fillRoster(league: League, rng: Rng, team: Team, teamShift = 0): void {
   const roster = teamPlayers(league, team.id);
+  balanceSides(roster);
+  const count = (pos: Pos) => roster.filter((p) => p.pos === pos).length;
+  // Every position gets its minimum; the rest of the template only while the 53 has room
+  // (a real roster that is already full keeps all its real players).
+  for (const pos of POSITIONS) for (let slot = count(pos); slot < ROSTER_MINIMUMS[pos]; slot++) roster.push(addGenerated(league, rng, team, pos, slot, teamShift));
   for (const pos of POSITIONS) {
-    const have = roster.filter((p) => p.pos === pos).length;
-    for (let slot = have; slot < ROSTER_TEMPLATE[pos]; slot++) roster.push(addGenerated(league, rng, team, pos, slot, teamShift));
+    for (let slot = count(pos); slot < ROSTER_TEMPLATE[pos] && roster.length < CONFIG.roster.maxActive; slot++) roster.push(addGenerated(league, rng, team, pos, slot, teamShift));
   }
-  // Trim generated depth where seeds pushed a position over its template.
+  // Trim generated depth where seeds pushed the roster over 53.
   while (roster.length > CONFIG.roster.maxActive) {
     const counts: Record<string, number> = {};
     for (const p of roster) counts[p.pos] = (counts[p.pos] ?? 0) + 1;
     const cut = roster
-      .filter((p) => !p.real && counts[p.pos] > ROSTER_MINIMUMS[p.pos] && counts[p.pos] > ROSTER_TEMPLATE[p.pos] - 1)
+      .filter((p) => !p.real && counts[p.pos] > ROSTER_MINIMUMS[p.pos])
       .sort((a, b) => a.ovr - b.ovr)[0];
-    if (!cut) break;
+    if (!cut) {
+      // A full real roster that still needed a body (no punter in the data, say): the weakest
+      // real player at the deepest position becomes a free agent, as a real team would cut him.
+      const extra = roster
+        .filter((p) => counts[p.pos] > ROSTER_TEMPLATE[p.pos])
+        .sort((a, b) => counts[b.pos] - ROSTER_TEMPLATE[b.pos] - (counts[a.pos] - ROSTER_TEMPLATE[a.pos]) || a.ovr - b.ovr)[0];
+      if (!extra) break;
+      extra.teamId = null;
+      extra.contract = null;
+      roster.splice(roster.indexOf(extra), 1);
+      continue;
+    }
     delete league.players[cut.id];
     roster.splice(roster.indexOf(cut), 1);
   }
@@ -136,6 +183,14 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
     tradeBlock: [],
     training: 'Balanced',
     tagged: {},
+    coaches: {},
+    nextCoachId: 1,
+    approval: CONFIG.coaches.approval.start,
+    hiredSeason: season,
+    fired: null,
+    records: { single: {}, career: {}, team: {} },
+    negotiations: {},
+    fantasy: null,
   };
 
   for (const team of league.teams) {
@@ -144,6 +199,7 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
       const p = playerFromRow(rng, newPlayerId(league), row, season);
       p.teamId = team.id;
       league.players[p.id] = p;
+      if (row.reserve) applyReserve(rng, p, row.reserve, season);
     }
   }
   // Positions the data files leave short are filled with generated players. Teams with a

@@ -2,6 +2,7 @@ import { CONFIG } from '../config';
 import { buildLineup, type Lineup } from './depth';
 import type { Rng } from './rng';
 import { attr } from './ratings';
+import { injuryText, makeInjury } from './injury';
 import type { BoxScore, Game, League, Player, StatKey, StatLine, Team, TeamGameStats } from './types';
 
 // ---------------------------------------------------------------------------
@@ -9,7 +10,12 @@ import type { BoxScore, Game, League, Player, StatKey, StatLine, Team, TeamGameS
 // ---------------------------------------------------------------------------
 
 const avg = (xs: number[]) => (xs.length ? xs.reduce((a, b) => a + b, 0) / xs.length : 50);
-const A = (p: Player | null | undefined, a: Parameters<typeof attr>[1]) => (p ? attr(p.attrs, a) : 40);
+/** A rating as it plays today: wear and tear dulls speed, acceleration and agility. */
+const A = (p: Player | null | undefined, a: Parameters<typeof attr>[1]) => {
+  if (!p) return 40;
+  const v = attr(p.attrs, a);
+  return p.wear && (a === 'SPD' || a === 'ACC' || a === 'AGI') ? v - (p.wear * CONFIG.injury.wearSpeed) / 100 : v;
+};
 
 interface Units {
   qbAcc: number;
@@ -289,13 +295,13 @@ class GameSim {
     if (!this.rng.chance(this.injuryRate)) return;
     const ps = candidates.filter((p): p is Player => !!p && !p.injury);
     if (!ps.length) return;
-    const p = this.rng.weighted(ps, ps.map((x) => 1.6 - A(x, 'INJ') / 100));
+    const p = this.rng.weighted(ps, ps.map((x) => (1.6 - A(x, 'INJ') / 100) * (1 + (CONFIG.injury.wearInjury * (x.wear ?? 0)) / 100)));
     const [desc, lo, hi] = this.rng.weighted(INJURIES, INJURIES.map((i) => i[3]));
     const toughness = A(p, 'TGH') > 85 && lo <= 2 && this.rng.chance(0.3) ? -1 : 0;
     const weeks = Math.max(1, this.rng.int(lo, hi) + toughness);
-    p.injury = { weeks, desc, fresh: true };
+    p.injury = makeInjury(this.rng, desc, weeks);
     this.injured.push(p);
-    this.injuries.push(`${this.sides[sideIdx].team.abbr} ${p.pos} ${p.first} ${p.last}: ${desc} (${weeks >= 18 ? 'season' : `${weeks} wk`})`);
+    this.injuries.push(`${this.sides[sideIdx].team.abbr} ${p.pos} ${p.first} ${p.last}: ${desc} (${injuryText(p.injury).replace('Out ', '')})`);
     if (this.pbp) this.pbp.push(`    Injury: ${p.pos} ${name(p)} (${desc})`);
     this.rebuildLineup(sideIdx);
   }

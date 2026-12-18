@@ -44,6 +44,24 @@ export function migrateLeague(league: League): League {
     league.tagged ??= {};
     ensurePicks(league);
   }
+  if ((league.version ?? 1) < 5) {
+    // v5: Phase 3 (IR, wear, coaches, morale, negotiations, awards, records, news kinds).
+    league.settings.gmCanBeFired ??= true;
+    league.settings.holdouts ??= true;
+    league.settings.wearAndTear ??= true;
+    league.coaches ??= {};
+    league.nextCoachId ??= 1;
+    league.approval ??= CONFIG.coaches.approval.start;
+    league.hiredSeason ??= league.season;
+    league.fired ??= null;
+    league.records ??= { single: {}, career: {}, team: {} };
+    league.negotiations ??= {};
+    league.fantasy ??= null;
+    for (const p of Object.values(league.players)) {
+      p.ir ??= null;
+      p.wear ??= 0;
+    }
+  }
   league.version = CONFIG.saveVersion;
   return league;
 }

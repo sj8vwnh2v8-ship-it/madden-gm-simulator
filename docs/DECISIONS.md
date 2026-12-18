@@ -146,3 +146,11 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 **Training focus.** Rest gives no practice XP but every other week speeds recovery for short (8 weeks or less) injuries on your team.
 
 **App updates.** The PWA no longer reloads itself. When a new version is deployed, a banner says "Update available — tap to reload". Tapping waits for any sim to finish, saves the game (and stops if the save fails), then reloads. Saves live in IndexedDB, which updates never touch, and older save formats are migrated on load. The app checks for updates every 30 minutes and when it returns to the foreground, and asks the browser for persistent storage.
+
+## Injured reserve and roster data (Phase 3)
+- Players on a reserve list (IR, PUP, NFI, suspended) stay on their team and its cap but off the 53, as in the NFL. Roster files mark them with status IR / PUP / NFI / SUS; nflverse `RES` rows become IR. The data doesn't say how long they are out, so each gets an estimated return (IR 4-17 weeks, PUP 4-8, NFI 4-10, suspension 2-6).
+- IR minimum stay: 4 games (the current NFL rule), counted from Week 1 for players placed before the season. Any player out 4+ weeks can go on IR; there is no limit on returns.
+- CPU teams move long-term injured to IR (before the cutdown, and weekly) and sign a minimum-salary replacement; healthy players come back when they've served their time, releasing the lowest-value player if the 53 is full.
+- The bundled rosters were rebuilt from the nflverse 2026 Week 1 roster file. 3-4 edge rushers listed as OLB move to DE, and generic sides (T, G, DE, S) are split across both sides, since the game uses 4-3 sided positions. If a position is empty in the data (no long snapper), a generated player fills it and the weakest real player at the deepest position is released.
+- Injuries show a recovery range ("Out 2-4 wks") that narrows as the player heals; the true length is hidden inside it.
+- Wear and tear: every game played adds wear by position (backs most, specialists least), recovered weekly and faster on the bye or with Rest training. Wear lowers speed/acceleration/agility slightly and raises injury risk. Cleared every offseason. Toggle in Settings.

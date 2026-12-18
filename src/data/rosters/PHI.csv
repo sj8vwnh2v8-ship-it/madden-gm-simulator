@@ -1,49 +1,62 @@
-# Philadelphia Eagles 2026 roster. APPROXIMATE: from general knowledge through the 2025 season, not an official source. Edit freely.
-# status: 53 = active roster, PS = practice squad. dev: X, SS, S or blank (Normal).
+# Philadelphia Eagles 2026 roster. APPROXIMATE: team, position, age and reserve status from the nflverse 2026 Week 1 roster file; ratings and contracts are estimates. Edit freely.
+# status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Jalen Hurts,28,6,89,S,2020-2-53,51.0,5,2023,23.3
+53,QB,Jalen Hurts,28,6,89,S,2020-2-53,51,5,2023,23.3
 53,QB,Tanner McKee,26,3,70,,2023-6-188,,,,
-53,QB,Kyle McCord,24,1,62,,2025-6-181,,,,
-53,HB,Saquon Barkley,29,8,95,X,2018-1-2,20.6,4,2025,36.0
+53,QB,Andy Dalton,38,15,65,,2011-2-35,,,,
+53,QB,Cole Payton,23,0,57,,2026-6-178,,,,
+53,HB,Saquon Barkley,29,8,95,X,2018-1-2,20.6,4,2025,36
 53,HB,Will Shipley,24,2,72,,2024-4-127,,,,
-53,HB,AJ Dillon,28,6,68,,2020-2-62,,,,
-53,FB,Ben VanSumeren,27,3,66,,2023-UDFA,,,,
-53,WR,A.J. Brown,29,7,93,S,2019-2-51,32.0,4,2024,32.0
-53,WR,DeVonta Smith,28,5,89,,2021-1-10,25.0,4,2024,20.0
-53,WR,Jahan Dotson,26,4,72,,2022-1-16,,,,
+53,HB,Tank Bigsby,24,3,69,,2023-3-88,,,,
+53,WR,DeVonta Smith,27,5,89,,2021-1-10,25,4,2024,20
+53,WR,Marquise Brown,29,7,80,,2019-1-25,,,,
+53,WR,Elijah Moore,26,5,73,,2021-2-34,,,,
+53,WR,Dontayvion Wicks,25,3,73,,2023-5-159,,,,
+53,WR,Makai Lemon,22,0,69,,2026-1-20,,,,
 53,WR,Darius Cooper,24,1,64,,2025-UDFA,,,,
-53,WR,John Metchie III,26,3,66,,2022-2-44,,,,
 53,TE,Dallas Goedert,31,8,82,,2018-2-49,,,,
-53,TE,Grant Calcaterra,27,4,70,,2022-6-198,,,,
-53,TE,Kylen Granson,28,5,66,,2021-4-116,,,,
-53,LT,Jordan Mailata,29,8,94,S,2018-7-233,22.0,4,2024,25.0
-53,LG,Landon Dickerson,28,5,91,,2021-2-37,21.0,4,2024,20.0
-53,C,Cam Jurgens,27,4,86,,2022-2-51,18.0,4,2025,15.0
+53,TE,Eli Stowers,23,0,65,,2026-2-54,,,,
+53,TE,E.J. Jenkins,27,3,64,,2023-UDFA,,,,
+53,TE,Johnny Mundt,31,9,61,,2017-UDFA,,,,
+53,LT,Jordan Mailata,29,8,94,S,2018-7-233,22,4,2024,25
+53,LG,Landon Dickerson,27,5,91,,2021-2-37,21,4,2024,20
+53,LG,Micah Morris,23,0,57,,2026-7-207,,,,
+53,C,Cam Jurgens,27,4,86,,2022-2-51,18,4,2025,15
+53,C,Drew Kendall,24,1,66,,2025-5-168,,,,
+53,C,Willie Lampkin,24,1,58,,2025-UDFA,,,,
 53,RG,Tyler Steen,26,3,79,,2023-3-65,,,,
 53,RT,Lane Johnson,36,13,92,,2013-1-4,,,,
-53,RT,Fred Johnson,28,5,72,,2019-UDFA,,,,
-53,LG,Kenyon Green,25,4,66,,2022-1-15,,,,
-53,C,Drew Kendall,23,1,66,,2025-5-168,,,,
+53,RT,Fred Johnson,29,7,72,,2019-UDFA,,,,
+53,RT,Markel Bell,22,0,62,,2026-3-68,,,,
+53,LE,Nolan Smith,25,3,82,,2023-1-30,,,,
+53,LE,Arnold Ebiketie,27,4,70,,2022-2-38,,,,
+53,RE,Jonathan Greenard,29,6,86,,2019-3-90,19,4,2024,20
+53,RE,A.J. Epenesa,27,6,75,,2020-2-54,,,,
 53,DT,Jalen Carter,25,3,94,SS,2023-1-9,,,,
 53,DT,Jordan Davis,26,4,86,,2022-1-13,,,,
+53,DT,Byron Young,25,3,84,,2023-3-77,,,,
 53,DT,Moro Ojomo,25,3,76,,2023-7-249,,,,
-53,DT,Ty Robinson,24,1,68,,2025-4-111,,,,
-53,RE,Jaelan Phillips,27,5,84,,2021-1-18,,,,
-53,LE,Nolan Smith,25,3,82,,2023-1-30,,,,
-53,LE,Josh Uche,28,6,70,,2020-2-60,,,,
-53,RE,Azeez Ojulari,26,5,72,,2021-2-50,,,,
-53,LOLB,Zack Baun,29,7,90,,2020-3-74,17.0,3,2025,17.0
+53,DT,Ty Robinson,25,1,68,,2025-4-111,,,,
+53,LOLB,Zack Baun,29,6,90,,2020-3-74,17,3,2025,17
 53,MLB,Jihaad Campbell,22,1,78,,2025-1-31,,,,
-53,ROLB,Nakobe Dean,25,4,80,,2022-3-83,,,,
-53,MLB,Jeremiah Trotter Jr.,24,2,70,,2024-5-155,,,,
-53,CB,Quinyon Mitchell,24,2,90,S,2024-1-22,,,,
+53,MLB,Jeremiah Trotter Jr.,23,2,70,,2024-5-155,,,,
+53,MLB,Smael Mondon Jr.,23,1,59,,2025-6-161,,,,
+53,ROLB,Jalyx Hunt,25,2,66,,2024-3-94,,,,
+53,CB,Quinyon Mitchell,25,2,90,S,2024-1-22,,,,
 53,CB,Cooper DeJean,23,2,88,S,2024-2-40,,,,
-53,CB,Adoree' Jackson,31,9,72,,2017-1-18,,,,
+53,CB,Riq Woolen,27,4,80,,2022-5-153,,,,
+53,CB,Michael Carter II,27,5,75,,2021-5-154,,,,
 53,CB,Kelee Ringo,24,3,68,,2023-4-105,,,,
-53,SS,Reed Blankenship,27,4,82,,2022-UDFA,,,,
+53,CB,Jonathan Jones,32,10,66,,2016-UDFA,,,,
+53,CB,Mac McWilliams,24,1,61,,2025-5-145,,,,
 53,FS,Andrew Mukuba,23,1,74,,2025-2-64,,,,
-53,SS,Sydney Brown,26,3,72,,2023-3-66,,,,
-53,K,Jake Elliott,31,10,82,,2016-5-153,,,,
-53,P,Braden Mann,28,5,74,,2020-6-191,,,,
-53,LS,Charley Hughlett,36,12,70,,2014-UDFA,,,,
+53,SS,Marcus Epps,30,7,68,,2019-6-191,,,,
+53,K,Jake Elliott,31,9,82,,2016-5-153,,,,
+53,P,Braden Mann,28,6,74,,2020-6-191,,,,
+53,LS,Rocco Underwood,24,0,56,,2026-UDFA,,,,
+IR,HB,Ja'Quinden Jackson,24,1,58,,2025-UDFA,,,,
+IR,WR,Johnny Wilson,25,2,61,,2024-6-185,,,,
+IR,TE,Grant Calcaterra,27,4,70,,2022-6-198,,,,
+IR,CB,Jakorian Bennett,26,3,69,,2023-4-104,,,,
+IR,FS,Tucker Large,25,0,56,,2026-UDFA,,,,

@@ -3,11 +3,12 @@ import { Rng } from './rng';
 import { simulateGame, type WatchPlay } from './sim';
 import { syncDepth } from './depth';
 import { computeRecords, conferenceSeeds, fmtRecord } from './standings';
-import { contractEndSeason, teamCapSpace, teamPlayers } from './contracts';
+import { contractEndSeason, releasePlayer, teamCapSpace, teamPlayers } from './contracts';
 import { draftDone, makePick, simDraft, userAutoChoice, userOnClock } from './draft';
 import { answerSheet, frenzyOver } from './freeAgency';
 import { weeklyXp } from './progression';
-import { cpuCutdown, cutToMax, getUnderCap, refillRoster } from './roster';
+import { cpuCutdown, cutToMax, getUnderCap, keepScore, refillRoster } from './roster';
+import { activateBlocker, addGameWear, canPlaceOnIr, cpuManageIr, healWeek, injuredReserve, injuryText, recoverWear } from './injury';
 import { scoutingWeek } from './scouting';
 import { weeklyTrades } from './trade';
 import {
@@ -80,11 +81,23 @@ function playWeek(league: League, rng: Rng, week: number, preseason = false, opt
       const label = preseason ? `Preseason Week ${g.week}: ` : g.round ? `${g.round}: ` : `Week ${g.week}: `;
       addNews(league, `${label}${away.abbr} ${g.as} @ ${home.abbr} ${g.hs}${g.ot ? ' (OT)' : ''}. ${tie ? 'Tie game.' : won ? 'Win!' : 'Loss.'}`);
       for (const p of injured.filter((p) => p.teamId === league.userTeamId)) {
-        addNews(league, `Injury: ${p.pos} ${p.first} ${p.last} (${p.injury!.desc}) is out ${p.injury!.weeks >= 18 ? 'for the season' : `${p.injury!.weeks} week(s)`}.`);
+        addNews(league, `Injury: ${p.pos} ${p.first} ${p.last} (${p.injury!.desc}). ${injuryText(p.injury!)}.`);
       }
     }
   }
-  healInjuries(league);
+  // Wear and tear from regular-season and playoff games.
+  const playedTeams = new Set<number>();
+  for (const g of games) playedTeams.add(g.home).add(g.away);
+  if (!preseason && league.settings.wearAndTear !== false) {
+    for (const g of games) {
+      for (const [pid, line] of Object.entries(league.boxScores[g.id]?.players ?? {})) {
+        const p = league.players[Number(pid)];
+        if (p && line.gp) addGameWear(p, !!line.gs);
+      }
+    }
+  }
+  healInjuries(league, preseason ? undefined : playedTeams);
+  if (!preseason && (league.phase === 'regular' || league.phase === 'playoffs')) cpuManageIr(league, (p) => keepScore(league, p), (p) => releasePlayer(league, p));
   if (!preseason && league.phase === 'regular') {
     // Weekly XP from games and training.
     const lines: Record<number, StatLine> = {};
@@ -103,17 +116,18 @@ export function preseasonGamesLeft(league: League): boolean {
   return league.phase === 'preseason' && (league.preGames ?? []).some((g) => !g.played);
 }
 
-function healInjuries(league: League) {
+/** One week of healing and rest. `played` holds the teams that played this week (the rest had a bye). */
+function healInjuries(league: League, played?: Set<number>) {
+  const rest = league.training === 'Rest';
+  const c = CONFIG.injury;
   for (const p of Object.values(league.players)) {
+    if (p.teamId === null) continue;
+    const user = p.teamId === league.userTeamId;
+    if (p.wear) recoverWear(p, c.wearRecovery + (played && !played.has(p.teamId) ? c.byeRecovery : 0) + (rest && user ? c.restRecovery : 0));
     if (!p.injury) continue;
-    if (p.injury.fresh) {
-      p.injury.fresh = false;
-      continue;
-    }
-    p.injury.weeks--;
     // A Rest week speeds recovery from short injuries for the user's team (every other week, one extra week).
-    if (league.training === 'Rest' && p.teamId === league.userTeamId && p.injury.weeks <= CONFIG.xp.restHealMaxWeeks && league.week % 2 === 0) p.injury.weeks--;
-    if (p.injury.weeks <= 0) p.injury = null;
+    const extra = rest && user && p.injury.weeks <= CONFIG.xp.restHealMaxWeeks && league.week % 2 === 0 && !p.injury.fresh ? 1 : 0;
+    healWeek(p, extra);
   }
 }
 
@@ -173,6 +187,12 @@ export function attentionItems(league: League): Attention[] {
   if (league.phase === 'seasonEnd') {
     const expiring = roster.filter((p) => p.contract && contractEndSeason(p.contract) <= league.season);
     if (expiring.length) items.push({ level: 'info', text: `${expiring.length} contracts expire. You'll decide on them in the Re-Sign Players stage.` });
+  }
+  if (league.phase === 'regular' || league.phase === 'preseason' || league.phase === 'playoffs') {
+    const irCands = roster.filter((p) => canPlaceOnIr(league, p));
+    if (irCands.length) items.push({ level: 'info', text: `Can go on injured reserve (frees a 53-man spot): ${irCands.map((p) => `${p.pos} ${p.last} (${injuryText(p.injury!)})`).join(', ')}.` });
+    const back = injuredReserve(league, team.id).filter((p) => !p.injury && !activateBlocker(league, p));
+    if (back.length) items.push({ level: 'info', text: `Ready to return from IR: ${back.map((p) => `${p.pos} ${p.last}`).join(', ')}.` });
   }
   if (league.phase === 'regular' && league.week >= 9 && league.week <= 11 && !league.scouting.focusDone && league.scouting.focus.length < 3)
     items.push({ level: 'info', text: `Pick up to 3 focus prospects before Week 11 (Scouting).` });
@@ -260,6 +280,8 @@ export function advance(league: League, opts: AdvanceOptions = {}): void {
           league.week++;
           break;
         }
+        // Long-term injured go to IR first, so the cutdown doesn't release them.
+        cpuManageIr(league, (p) => keepScore(league, p), (p) => releasePlayer(league, p));
         cpuCutdown(league);
         weeklyTrades(league, rng);
         league.phase = 'regular';

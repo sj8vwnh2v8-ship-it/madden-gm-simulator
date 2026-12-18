@@ -5,6 +5,7 @@ import { simToEndOfRegularSeason } from '../engine/season';
 it('calibrate', () => {
   const t0 = Date.now();
   const league = createLeague(Number(process.env.SEED ?? 42), 0);
+  if (process.env.NOWEAR) league.settings.wearAndTear = false;
   const t1 = Date.now();
   simToEndOfRegularSeason(league);
   const t2 = Date.now();

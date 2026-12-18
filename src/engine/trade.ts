@@ -46,7 +46,7 @@ function ovrPoints(ovr: number): number {
 
 /** In-season or offseason, can this player be traded at all? (Expired deals belong to free agency.) */
 export function isTradable(league: League, p: Player): boolean {
-  if (p.teamId === null || p.retired || !p.contract) return false;
+  if (p.teamId === null || p.retired || !p.contract || p.ir) return false;
   return yearsLeft(p.contract, league.season) > 0;
 }
 
