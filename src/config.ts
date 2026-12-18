@@ -65,7 +65,7 @@ export const CONFIG = {
     // Scales every rating-difference effect. Tuned so a ~6-point starter OVR edge wins ~70%.
     ratingImpact: 0.57,
     passRateBase: 0.56,
-    sackBase: 0.054,
+    sackBase: 0.05,
     sackPerRushDiff: 0.0035,
     compBase: { short: 0.75, mid: 0.555, deep: 0.355 },
     compPerQbAcc: 0.006,
