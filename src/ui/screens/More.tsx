@@ -1,5 +1,9 @@
+import { useState } from 'react';
 import { useGame, useLeague } from '../store';
-import { Card, Header, TeamChip } from '../components';
+import { Card, Chips, Header, Segmented, TeamChip } from '../components';
+import { newsKind } from '../../engine/news';
+import { NFL_CAREER, NFL_SINGLE, NFL_TEAM, RECORD_STATS, TEAM_RECORDS } from '../../engine/records';
+import type { NewsKind, RecordEntry, SeasonSummary } from '../../engine/types';
 import { superBowlNumeral } from '../../engine/season';
 import type { Route } from '../store';
 
@@ -16,7 +20,7 @@ export function MoreScreen() {
     { label: 'Free Agents', sub: 'Sign players, the Frenzy, undrafted rookies', route: { name: 'freeAgency' } },
     { label: 'Draft Class', sub: 'Upcoming prospects and the consensus board', route: { name: 'draftClass' } },
     { label: 'News', sub: 'League and team headlines', route: { name: 'news' } },
-    { label: 'League History', sub: 'Champions and your seasons', route: { name: 'history' } },
+    { label: 'League History', sub: 'Champions, awards, All-Pros and records', route: { name: 'history' } },
     { label: 'Save / Load', sub: 'Slots, export and import', route: { name: 'saves' } },
     { label: 'Settings', sub: 'Rules, roster and draft CSV, player editor', route: { name: 'settings' } },
   ];
@@ -56,16 +60,42 @@ export function MoreScreen() {
   );
 }
 
+const NEWS_FILTERS = ['All', 'My Team', 'Games', 'Trades', 'Signings', 'Contracts', 'Injuries', 'Coaches', 'Awards', 'Draft'] as const;
+type NewsFilter = (typeof NEWS_FILTERS)[number];
+const FILTER_KINDS: Partial<Record<NewsFilter, NewsKind[]>> = {
+  Games: ['game'],
+  Trades: ['trade', 'morale'],
+  Signings: ['signing', 'release'],
+  Contracts: ['contract'],
+  Injuries: ['injury'],
+  Coaches: ['coach'],
+  Awards: ['award', 'record'],
+  Draft: ['draft'],
+};
+
 export function NewsScreen() {
   const league = useLeague();
+  const [filter, setFilter] = useState<NewsFilter>('All');
+  const user = league.teams[league.userTeamId];
+  const mineRe = new RegExp(`\\b(${user.abbr}|${user.name})\\b`);
+  const items = league.news.filter((n) => {
+    if (filter === 'All') return true;
+    // Items without a team are the user's own (game results, his moves) unless they name another team.
+    if (filter === 'My Team') return n.team === league.userTeamId || (n.team === undefined && (!n.kind || mineRe.test(n.text)));
+    return FILTER_KINDS[filter]!.includes(newsKind(n));
+  });
   return (
     <>
       <Header title="News" />
       <div className="content">
+        <Chips value={filter} options={[...NEWS_FILTERS]} onChange={setFilter} />
         <div className="card">
-          {league.news.map((n, i) => (
+          {items.length === 0 && <div className="muted">Nothing here yet.</div>}
+          {items.map((n, i) => (
             <div key={i} style={{ padding: '8px 0', borderBottom: '1px solid var(--line)' }}>
-              <div className="small muted">{n.season} {n.week > 0 && n.week <= 18 ? `· Week ${n.week}` : ''}</div>
+              <div className="small muted">
+                {n.season} {n.week > 0 && n.week <= 18 ? `· Week ${n.week}` : ''} · {newsKind(n)}
+              </div>
               {n.text}
             </div>
           ))}
@@ -75,31 +105,143 @@ export function NewsScreen() {
   );
 }
 
+function RecordsCard() {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const r = league.records ?? { single: {}, career: {}, team: {} };
+  const fmt = (v: number) => (Number.isInteger(v) ? v.toLocaleString() : v.toFixed(1));
+  const row = (label: string, e: RecordEntry | undefined, nfl?: [number, string]) => (
+    <tr key={label}>
+      <td>{label}</td>
+      <td>
+        {e ? (
+          <button className="link" style={{ minHeight: 0, padding: 0 }} disabled={e.playerId === undefined || !league.players[e.playerId]} onClick={() => e.playerId !== undefined && navigate({ name: 'player', id: e.playerId })}>
+            <b>{fmt(e.value)}</b> {e.name}
+            {e.playerId !== undefined ? ` (${e.season})` : ''}
+          </button>
+        ) : (
+          <span className="muted">-</span>
+        )}
+      </td>
+      <td className="small muted">{nfl ? `${fmt(nfl[0])} · ${nfl[1]}` : ''}</td>
+    </tr>
+  );
+  return (
+    <>
+      <Card title="League records (single season)">
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Stat</th>
+                <th>This league</th>
+                <th>Real NFL</th>
+              </tr>
+            </thead>
+            <tbody>{RECORD_STATS.map((s) => row(s.label, r.single[s.key], NFL_SINGLE[s.key]))}</tbody>
+          </table>
+        </div>
+      </Card>
+      <Card title="Career records">
+        <div className="table-wrap">
+          <table className="data-table">
+            <thead>
+              <tr>
+                <th>Stat</th>
+                <th>This league</th>
+                <th>Real NFL</th>
+              </tr>
+            </thead>
+            <tbody>{RECORD_STATS.map((s) => row(s.label, r.career[s.key], NFL_CAREER[s.key]))}</tbody>
+          </table>
+        </div>
+        <div className="small muted">Career totals count seasons played in this league only.</div>
+      </Card>
+      <Card title="Team records">
+        <div className="table-wrap">
+          <table className="data-table">
+            <tbody>{TEAM_RECORDS.map((s) => row(s.label, r.team[s.key], NFL_TEAM[s.key]))}</tbody>
+          </table>
+        </div>
+      </Card>
+    </>
+  );
+}
+
+function SeasonAwards({ h }: { h: SeasonSummary }) {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const go = (id?: number) => id !== undefined && league.players[id] && navigate({ name: 'player', id });
+  return (
+    <div style={{ padding: '6px 0 10px' }}>
+      {(h.awards ?? []).map((a) => (
+        <div key={a.award} className="small" style={{ padding: '3px 0' }}>
+          <b>{a.award}</b>:{' '}
+          <button className="link" style={{ minHeight: 0, padding: 0 }} onClick={() => go(a.playerId)}>
+            {a.pos ? `${a.pos} ` : ''}
+            {a.name}
+          </button>{' '}
+          <span className="muted">
+            ({league.teams[a.teamId].abbr}) {a.line}
+          </span>
+        </div>
+      ))}
+      {h.allPro && h.allPro.length > 0 && (
+        <div className="small" style={{ marginTop: 6 }}>
+          <b>All-Pro</b>:{' '}
+          {h.allPro.map((a, i) => (
+            <span key={i}>
+              {i > 0 && ', '}
+              <span className="muted">{a.slot}</span>{' '}
+              <button className="link" style={{ minHeight: 0, padding: 0 }} onClick={() => go(a.playerId)}>
+                {a.name}
+              </button>
+            </span>
+          ))}
+        </div>
+      )}
+      {!h.awards && <div className="small muted">No awards recorded for this season.</div>}
+    </div>
+  );
+}
+
 export function HistoryScreen() {
   const league = useLeague();
+  const [open, setOpen] = useState<number | null>(league.history.at(-1)?.season ?? null);
+  const [tab, setTab] = useState<'seasons' | 'records'>('seasons');
   return (
     <>
       <Header title="League History" />
       <div className="content">
-        <Card title="Super Bowl champions">
-          {league.history.length === 0 && <div className="muted">No completed seasons yet.</div>}
-          {[...league.history].reverse().map((h) => {
-            const mine = h.records[h.userTeamId];
-            return (
-              <div key={h.season} className="spread" style={{ minHeight: 44, borderBottom: '1px solid var(--line)' }}>
-                <span>
-                  <b>{h.season}</b> <span className="small muted">SB {superBowlNumeral(h.season)}</span>
-                </span>
-                <span className="row">
-                  {h.champion !== null && <TeamChip team={league.teams[h.champion]} small />}
-                  <span className="small muted">def.</span>
-                  {h.runnerUp !== null && <TeamChip team={league.teams[h.runnerUp]} small />}
-                </span>
-                <span className="small muted">You: {mine ? `${mine[0]}-${mine[1]}${mine[2] ? `-${mine[2]}` : ''}` : '-'}</span>
-              </div>
-            );
-          })}
-        </Card>
+        <Segmented value={tab} options={[{ value: 'seasons', label: 'Seasons and awards' }, { value: 'records', label: 'Records' }]} onChange={setTab} />
+        {tab === 'records' ? (
+          <RecordsCard />
+        ) : (
+          <Card title="Seasons">
+            {league.history.length === 0 && <div className="muted">No completed seasons yet.</div>}
+            {[...league.history].reverse().map((h) => {
+              const mine = h.records[h.userTeamId];
+              return (
+                <div key={h.season} style={{ borderBottom: '1px solid var(--line)' }}>
+                  <button className="list-btn spread" style={{ width: '100%', minHeight: 44 }} onClick={() => setOpen(open === h.season ? null : h.season)}>
+                    <span>
+                      <b>{h.season}</b> <span className="small muted">SB {superBowlNumeral(h.season)}</span>
+                    </span>
+                    <span className="row">
+                      {h.champion !== null && <TeamChip team={league.teams[h.champion]} small />}
+                      <span className="small muted">def.</span>
+                      {h.runnerUp !== null && <TeamChip team={league.teams[h.runnerUp]} small />}
+                    </span>
+                    <span className="small muted">
+                      {league.teams[h.userTeamId].abbr} {mine ? `${mine[0]}-${mine[1]}${mine[2] ? `-${mine[2]}` : ''}` : '-'} {open === h.season ? '▾' : '›'}
+                    </span>
+                  </button>
+                  {open === h.season && <SeasonAwards h={h} />}
+                </div>
+              );
+            })}
+          </Card>
+        )}
       </div>
     </>
   );

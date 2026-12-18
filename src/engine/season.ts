@@ -1,4 +1,7 @@
 import { CONFIG } from '../config';
+import { postNews } from './news';
+import { giveAwards } from './awards';
+import { updateRecords } from './records';
 import { weeklyMorale } from './morale';
 import { coachDevMult, fillVacancies, openJobs, seasonEndCoaching, setExpectations } from './coaches';
 import { Rng } from './rng';
@@ -457,8 +460,10 @@ function newGame(league: League, home: number, away: number, week: number, round
 
 /** After the Super Bowl: coach records and levels, the owner's verdict, Black Monday. */
 function afterSuperBowl(league: League, rng: Rng) {
+  giveAwards(league);
+  updateRecords(league);
   const a = seasonEndCoaching(league, rng);
-  league.news.push({
+  postNews(league, {
     season: league.season,
     week: league.week,
     kind: 'coach',

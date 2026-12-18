@@ -4,6 +4,7 @@ import { advance } from './season';
 import { contractEndSeason, teamPlayers } from './contracts';
 import { activateBlocker, injuredReserve, injuryText, makeInjury, placeOnIr } from './injury';
 import { Rng } from './rng';
+import { newsKind } from './news';
 import { interest, makeOffer } from './negotiation';
 import { isExpiring, resignAsk } from './offseason';
 import { isHealthy } from './depth';
@@ -110,5 +111,23 @@ describe('morale, holdouts and negotiation', () => {
     expect(p.holdout).toBeFalsy();
     const all = Object.values(l.players).filter((x) => x.teamId !== null);
     expect(new Set(all.map((x) => x.morale)).size).toBeGreaterThan(20);
+  }, 60_000);
+});
+
+describe('awards, records and news', () => {
+  it('a finished season has awards, an All-Pro team, records and point totals in history', () => {
+    const l = createLeague(13, 0);
+    while (l.phase !== 'seasonEnd') advance(l);
+    const h = l.history.at(-1)!;
+    const names = h.awards!.map((a) => a.award);
+    for (const a of ['MVP', 'Offensive Player of the Year', 'Defensive Player of the Year', 'Offensive Rookie of the Year', 'Defensive Rookie of the Year', 'Coach of the Year']) expect(names).toContain(a);
+    expect(h.allPro!.length).toBe(24); // QB RB 3WR TE 2T 2G C 2EDGE 2DT 3LB 2CB 2S K P
+    expect(Object.keys(h.points!).length).toBe(32);
+    expect(l.records.single.py!.value).toBeGreaterThan(3000);
+    expect(l.records.team.wins!.value).toBeGreaterThanOrEqual(12);
+    const mvp = l.players[h.awards![0].playerId!];
+    expect(mvp.awards).toContain(`${l.season} MVP`);
+    expect(newsKind({ season: 1, week: 1, text: 'Week 3: BUF 20 @ MIA 17. Win!' })).toBe('game');
+    expect(l.news[0].season).toBe(l.season);
   }, 60_000);
 });

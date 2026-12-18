@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { postNews } from './news';
 import { Rng } from './rng';
 import { capHit, marketApy, teamPlayers } from './contracts';
 import { STARTERS } from './positions';
@@ -53,12 +54,12 @@ export function weeklyMorale(league: League, rng: Rng) {
       p.morale = Math.round(Math.max(0, Math.min(100, p.morale + (target - p.morale) * c.drift + rng.normal(0, 1.5))));
       if (p.demand && p.morale >= 45) {
         p.demand = undefined;
-        if (team.id === league.userTeamId) league.news.push({ season: league.season, week: league.week, kind: 'morale', team: team.id, text: `${p.pos} ${p.first} ${p.last} rescinds his trade request.` });
+        if (team.id === league.userTeamId) postNews(league, { season: league.season, week: league.week, kind: 'morale', team: team.id, text: `${p.pos} ${p.first} ${p.last} rescinds his trade request.` });
       }
       if (league.settings.holdouts === false || p.demand || league.phase !== 'regular' || league.week > 9) continue;
       if (p.morale < c.demandBelow && p.ovr >= c.demandMinOvr && rng.chance((c.demandChance[p.personality] ?? 0.05) * 0.5)) {
         p.demand = league.season;
-        league.news.push({ season: league.season, week: league.week, kind: 'morale', team: team.id, text: `${team.abbr} ${p.pos} ${p.first} ${p.last} (${p.ovr}) requests a trade (morale ${p.morale}).` });
+        postNews(league, { season: league.season, week: league.week, kind: 'morale', team: team.id, text: `${team.abbr} ${p.pos} ${p.first} ${p.last} (${p.ovr}) requests a trade (morale ${p.morale}).` });
       }
     }
   }
@@ -80,7 +81,7 @@ export function startHoldouts(league: League, rng: Rng) {
       if (!rng.chance(chance)) continue;
       p.holdout = league.season;
       p.morale = Math.min(p.morale, 40);
-      league.news.push({ season: league.season, week: 0, kind: 'contract', team: team.id, text: `${team.abbr} ${p.pos} ${p.first} ${p.last} holds out of training camp, looking for a new contract.` });
+      postNews(league, { season: league.season, week: 0, kind: 'contract', team: team.id, text: `${team.abbr} ${p.pos} ${p.first} ${p.last} holds out of training camp, looking for a new contract.` });
     }
   }
 }
@@ -94,7 +95,7 @@ function resolveHoldouts(league: League, rng: Rng) {
     if (team.id !== league.userTeamId && rng.chance(0.35) && canExtend(league, p)) {
       const ask = resignAsk(league, p);
       if (extendPlayer(league, p, ask).ok) {
-        league.news.push({ season: league.season, week: league.week, kind: 'contract', team: team.id, text: `${team.abbr} end ${p.first} ${p.last}'s holdout with an extension.` });
+        postNews(league, { season: league.season, week: league.week, kind: 'contract', team: team.id, text: `${team.abbr} end ${p.first} ${p.last}'s holdout with an extension.` });
         continue;
       }
     }
@@ -102,7 +103,7 @@ function resolveHoldouts(league: League, rng: Rng) {
     if (rng.chance(chance)) {
       p.holdout = undefined;
       p.morale = Math.max(5, p.morale - 8);
-      league.news.push({ season: league.season, week: league.week, kind: 'contract', team: team.id, text: `${team.abbr} ${p.pos} ${p.first} ${p.last} ends his holdout and reports.` });
+      postNews(league, { season: league.season, week: league.week, kind: 'contract', team: team.id, text: `${team.abbr} ${p.pos} ${p.first} ${p.last} ends his holdout and reports.` });
     }
   }
 }

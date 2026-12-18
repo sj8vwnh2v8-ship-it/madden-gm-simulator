@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { postNews } from './news';
 import type { ContractTerms } from './contracts';
 import { acceptsResign, extendPlayer, isExpiring, resignGap, resignPlayer, wantsToTestMarket, type Result } from './offseason';
 import type { League, Negotiation, Player } from './types';
@@ -69,7 +70,7 @@ export function makeOffer(league: League, p: Player, terms: Terms): Result & { n
     n.walked = true;
     p.morale = Math.max(0, p.morale - 8);
     n.last = expiring ? 'We\'re done. I\'ll see what the market says.' : 'We\'re done talking this year.';
-    league.news.push({ season: league.season, week: league.week, kind: 'contract', team: p.teamId ?? undefined, text: `${p.pos} ${p.first} ${p.last} breaks off contract talks.` });
+    postNews(league, { season: league.season, week: league.week, kind: 'contract', team: p.teamId ?? undefined, text: `${p.pos} ${p.first} ${p.last} breaks off contract talks.` });
   }
   return { ok: false, msg: `${check.msg} (${n.last})`, negotiation: n };
 }

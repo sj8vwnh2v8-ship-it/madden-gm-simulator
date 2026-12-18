@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { postNews } from './news';
 import { HEAD_COACHES } from '../data/coaches';
 import { FIRST_NAMES, LAST_NAMES } from '../data/names';
 import { Rng } from './rng';
@@ -271,7 +272,7 @@ function fireUser(league: League, res: ReturnType<typeof seasonResults>) {
     .slice(0, 3)
     .map((t) => t.id);
   league.fired = { season: league.season, offers: worst };
-  league.news.push({ season: league.season, week: league.week, kind: 'coach', team: league.userTeamId, text: `The ${league.teams[league.userTeamId].name} fire their general manager (approval ${league.approval}).` });
+  postNews(league, { season: league.season, week: league.week, kind: 'coach', team: league.userTeamId, text: `The ${league.teams[league.userTeamId].name} fire their general manager (approval ${league.approval}).` });
 }
 
 /** The fired user takes a new job (or the old team keeps him if he was rehired by setting). */
@@ -285,7 +286,7 @@ export function acceptJob(league: League, teamId: number) {
   league.tradeBlock = [];
   league.offers = [];
   league.negotiations = {};
-  league.news.push({ season: league.season, week: league.week, kind: 'coach', team: teamId, text: `The ${t.city} ${t.name} hire you as general manager.` });
+  postNews(league, { season: league.season, week: league.week, kind: 'coach', team: teamId, text: `The ${t.city} ${t.name} hire you as general manager.` });
   return true;
 }
 
@@ -353,7 +354,7 @@ export function seasonEndCoaching(league: League, rng: Rng): ApprovalChange {
     if (coach.age >= c.retireAge || (coach.age >= 64 && rng.chance(0.15))) {
       if (coach.teamId !== null) {
         const t = league.teams[coach.teamId];
-        league.news.push({ season: league.season, week: league.week, kind: 'coach', team: t.id, text: `${ROLE_NAME[coach.role]} ${coachName(coach)} (${t.abbr}) retires.` });
+        postNews(league, { season: league.season, week: league.week, kind: 'coach', team: t.id, text: `${ROLE_NAME[coach.role]} ${coachName(coach)} (${t.abbr}) retires.` });
       }
       vacate(league, coach);
       coach.retired = true;
@@ -375,7 +376,7 @@ function releaseCoach(league: League, coach: Coach, text: string) {
   const team = coach.teamId;
   vacate(league, coach);
   coach.level = Math.max(1, coach.level - 1);
-  league.news.push({ season: league.season, week: league.week, kind: 'coach', team: team ?? undefined, text });
+  postNews(league, { season: league.season, week: league.week, kind: 'coach', team: team ?? undefined, text });
 }
 
 /** Candidates for a job: available coaches of that role, plus coordinators ready for a head job. */
@@ -399,7 +400,7 @@ export function hireCoach(league: League, teamId: number, coachId: number, role:
   coach.teamId = teamId;
   coach.since = league.phase === 'seasonEnd' ? league.season + 1 : league.season;
   t[key] = coach.id;
-  league.news.push({ season: league.season, week: league.week, kind: 'coach', team: teamId, text: `The ${t.city} ${t.name} hire ${coachName(coach)} as ${ROLE_NAME[role].toLowerCase()} (level ${coach.level} ${coach.archetype}).` });
+  postNews(league, { season: league.season, week: league.week, kind: 'coach', team: teamId, text: `The ${t.city} ${t.name} hire ${coachName(coach)} as ${ROLE_NAME[role].toLowerCase()} (level ${coach.level} ${coach.archetype}).` });
   return true;
 }
 
