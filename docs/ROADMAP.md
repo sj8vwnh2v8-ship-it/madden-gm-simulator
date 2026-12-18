@@ -66,10 +66,14 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] PWA update banner ("Update available — tap to reload"), saves first
 
 ## Phase 3: Depth and drama
-- [ ] Coaches: HC/OC/DC archetypes, levels, abilities; firings and hires; my approval rating
-- [ ] Personality types: holdouts, trade demands, contract asks, FA choices
-- [ ] Morale
-- [ ] Awards (MVP, OPOY, DPOY, OROY, DROY, COY, All-Pro), league history and records
-- [ ] News feed
-- [ ] Archetypes driving progression; fantasy draft start option
-- [ ] Remaining settings (fantasy draft start)
+- [x] Coaches: HC/OC/DC archetypes, levels, abilities; firings and hires; my approval rating (Coaches screen, Black Monday, job offers when fired)
+- [x] Personality types: holdouts, trade demands, contract asks, FA choices
+- [x] Morale (weekly drift, on-field effect below 30)
+- [x] Contract negotiation screen with Patience and Interest meters
+- [x] Injuries with recovery ranges, injured reserve (real IR lists on the rosters), wear and tear
+- [x] Awards (MVP, OPOY, DPOY, OROY, DROY, COY, All-Pro), league history and records (single season, career, team, vs. NFL records)
+- [x] News feed with filters
+- [x] Rosters rebuilt from the 2026 nflverse file; Madden 27 overalls for the stars where published
+- [x] Fantasy draft start option; roster CSV import at new game
+- [x] Remaining settings: GM can be fired, holdouts, wear and tear
+- [ ] Archetypes driving progression (next)

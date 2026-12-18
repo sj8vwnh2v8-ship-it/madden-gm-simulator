@@ -169,3 +169,9 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Holdouts: at training camp, an 80+ veteran (3+ years) whose cap hit is under 65% of his market value may hold out (Mercenaries and Divas most often). He misses games until he reports (about 40% a week, a bit more once the season starts) or gets an extension. CPU teams often settle.
 - Extensions are allowed in the last two years of a deal, or any time for a holdout or trade demand. The new years start when the current deal ends.
 - Negotiation: each player has Patience (by personality, plus or minus morale). An offer he turns down costs 14 + 90 × the shortfall (0.10 short costs 23); under 75% of his number is insulting and costs double. At zero he breaks off talks for the season: an expiring player goes to free agency unless tagged. The Interest meter shows how close the offer on screen is (97+ and he signs).
+
+## Awards, records, fantasy draft (Phase 3)
+- Awards are given after the Super Bowl from season production plus team success (MVP leans on QBs and wins, like real voting). Rookie awards only count first-year players. Coach of the Year goes to the head coach whose team beat its preseason expectation by the most. All-Pro is a 24-man first team.
+- Records track single-season, career and team marks from the game's own history, shown next to the real NFL record for reference; a news item is posted when a league record falls.
+- Fantasy draft: every rostered player goes into one pool and all 32 teams pick 53 rounds in snake order (random order). Players keep their contracts, so the CPU weighs overall, age and cap hit; teams that end over the cap release their worst values. Practice squads are refilled with generated players afterward.
+- A roster CSV can be supplied when starting a new franchise. It replaces the bundled roster for each team it lists; teams then fill minimums and get under the cap the same way as after a Settings import.
