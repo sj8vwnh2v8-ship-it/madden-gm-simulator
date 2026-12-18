@@ -49,11 +49,11 @@ export function DraftClassScreen() {
   const real = league.draftClass.filter((p: Player) => p.real).length;
   return (
     <>
-      <Header title={`${league.draftYear} Draft Class`} subtitle={`${league.draftClass.length} prospects · ${real} real`} />
+      <Header title={`Next Year's Draft Class (${league.draftYear})`} subtitle={`${league.draftClass.length} prospects · ${real} real`} />
       <div className="content">
         <Chips value={filter} options={[...FILTERS]} onChange={setFilter} />
         <div className="small muted" style={{ marginBottom: 6 }}>
-          Consensus big board. Ratings stay hidden until a prospect is drafted; Pot is the scouted ceiling. The draft runs automatically after the season (CPU picks by need and best available; yours are auto-picked until the draft screen arrives). Load a different class in Settings.
+          Consensus big board around the league. Ratings stay hidden until a prospect is drafted. Your own scouted board is in Scouting, and you pick live in the Draft Room (offseason stage 6). Load a different class in Settings.
         </div>
         <DataTable rows={rows} columns={columns} rowKey={(r) => r.p.id} initialSort="rank" initialDir="asc" onRowClick={(r) => navigate({ name: 'player', id: r.p.id })} />
       </div>

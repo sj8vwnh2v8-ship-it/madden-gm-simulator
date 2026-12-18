@@ -46,6 +46,7 @@ export const CONFIG = {
   },
 
   contracts: {
+    maxImportedYears: 12, // real deals can run past the 7-year limit for new contracts (e.g. a 10-year QB deal)
     // Top APY for a 99-overall player in his prime, by position ($K).
     topApy: {
       QB: 60_000, HB: 15_000, FB: 4_000, WR: 40_000, TE: 18_000,
@@ -272,6 +273,7 @@ export const CONFIG = {
     perStart: 10,
     training: { Balanced: 6, Offense: 6, Defense: 6, 'Young Players': 6, Rest: 0 } as Record<string, number>,
     focusBonus: 5, // extra XP for players the focus covers
+    restHealMaxWeeks: 8, // Rest focus: injuries this short heal faster
     threshold: 220, // XP for a +1 step on the position's key ratings (a young starter gains ~1 OVR a season)
     devMult: { Normal: 0.8, Star: 1.0, Superstar: 1.25, 'X-Factor': 1.5 } as Record<string, number>,
   },

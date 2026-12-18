@@ -111,6 +111,8 @@ function healInjuries(league: League) {
       continue;
     }
     p.injury.weeks--;
+    // A Rest week speeds recovery from short injuries for the user's team (every other week, one extra week).
+    if (league.training === 'Rest' && p.teamId === league.userTeamId && p.injury.weeks <= CONFIG.xp.restHealMaxWeeks && league.week % 2 === 0) p.injury.weeks--;
     if (p.injury.weeks <= 0) p.injury = null;
   }
 }
@@ -147,10 +149,14 @@ export function attentionItems(league: League): Attention[] {
         : { level: 'info', text: `Roster has ${roster.length} players. Use the preseason to evaluate depth, then cut to ${max} before Week 1.` },
     );
   if (roster.length < CONFIG.roster.minToPlay)
-    items.push({ level: 'block', text: `Roster has only ${roster.length} players; at least ${CONFIG.roster.minToPlay} are needed to play.` });
+    items.push(
+      offseasonStage(league) > 0
+        ? { level: 'warn', text: `Roster has ${roster.length} players. You'll need at least ${CONFIG.roster.minToPlay} for the preseason: sign free agents, draft, or use Auto-fill.` }
+        : { level: 'block', text: `Roster has only ${roster.length} players; at least ${CONFIG.roster.minToPlay} are needed to play.` },
+    );
   if (league.settings.salaryCap && teamCapSpace(league, team) < 0 && cutdownDue)
     items.push({ level: 'block', text: `Over the cap by $${(-teamCapSpace(league, team) / 1000).toFixed(1)}M. Release players to get under.` });
-  else if (league.settings.salaryCap && teamCapSpace(league, team) < 0)
+  else if (league.settings.salaryCap && teamCapSpace(league, team) < 0 && league.phase !== 'resign')
     items.push({ level: 'warn', text: `Over the cap by $${(-teamCapSpace(league, team) / 1000).toFixed(1)}M.` });
   const short = positionShortfalls(league, team.id);
   if (short.length) items.push({ level: 'warn', text: `Thin at: ${short.join(', ')}. Backups from other positions will fill in.` });
@@ -208,7 +214,7 @@ export function advanceLabel(league: League): string {
     case 'resign':
       return 'Advance to Free Agency (Frenzy)';
     case 'freeAgency':
-      if (league.fa?.day === 1) return frenzyOver(league) ? 'Advance to Free Agency Day 2' : 'Finish the Frenzy (Day 1)';
+      if (league.fa?.day === 1) return frenzyOver(league) ? 'Advance to Free Agency Day 2' : 'Finish the Frenzy, go to Day 2';
       return league.fa?.day === 2 ? 'Advance to Free Agency Day 3' : 'Advance to Draft Prep and Combine';
     case 'draftPrep':
       return `Start the ${league.draftYear} Draft`;
@@ -313,6 +319,46 @@ export function simToWeek(league: League, week: number) {
   while (league.phase === 'regular' && league.week < week) advance(league);
 }
 
+export interface SimOption {
+  key: string;
+  label: string;
+  run: (league: League) => void;
+}
+
+/** The Sim menu next to Advance: the jumps that make sense from the current point. */
+export function simOptions(league: League): SimOption[] {
+  const out: SimOption[] = [];
+  const ph = league.phase;
+  const inSeason = ph === 'preseason' || ph === 'regular';
+  const wk = ph === 'preseason' ? 0 : league.week;
+  if (ph === 'preseason' && preseasonGamesLeft(league)) out.push({ key: 'pre', label: 'Sim whole preseason', run: simPreseason });
+  if (inSeason && wk < 6) out.push({ key: 'w6', label: 'Sim to Week 6', run: (l) => simToWeek(l, 6) });
+  if (inSeason && wk < 9 && league.settings.tradeDeadline !== false) out.push({ key: 'dl', label: `Sim to trade deadline (Week ${CONFIG.trade.deadlineWeek})`, run: (l) => simToWeek(l, CONFIG.trade.deadlineWeek) });
+  if (inSeason && wk < 12) out.push({ key: 'w12', label: 'Sim to Week 12', run: (l) => simToWeek(l, 12) });
+  if (inSeason) out.push({ key: 'po', label: 'Sim to Playoffs', run: simToEndOfRegularSeason });
+  if (ph === 'playoffs' || inSeason || ph === 'seasonEnd')
+    out.push({
+      key: 'off',
+      label: 'Sim to Offseason',
+      run: (l) => {
+        simToSeasonEnd(l);
+        if (l.phase === 'seasonEnd') advance(l);
+      },
+    });
+  if (isOffseason(league)) {
+    const stage = offseasonStage(league);
+    const to = (n: number, label: string) => {
+      if (stage < n) out.push({ key: `s${n}`, label, run: (l) => simOffseasonUntil(l, (x) => offseasonStage(x) >= n) });
+    };
+    to(2, 'Sim to Free Agency');
+    to(5, 'Sim to Draft Prep and Combine');
+    to(6, 'Sim to the Draft');
+    to(7, 'Sim to Undrafted Rookies');
+    out.push({ key: 'camp', label: 'Sim to Training Camp (next season)', run: simOffseason });
+  }
+  return out;
+}
+
 /** Sims through the playoffs to the end of the season. */
 export function simToSeasonEnd(league: League) {
   simToEndOfRegularSeason(league);
@@ -325,8 +371,13 @@ export function simToSeasonEnd(league: League) {
  * training camp (preseason).
  */
 export function simOffseason(league: League) {
+  simOffseasonUntil(league, () => false);
+}
+
+/** Sims offseason stages (auto-deciding for the user) until `stop` is true or training camp opens. */
+export function simOffseasonUntil(league: League, stop: (l: League) => boolean) {
   if (league.phase === 'seasonEnd') advance(league);
-  for (let guard = 0; guard < 600 && isOffseason(league); guard++) {
+  for (let guard = 0; guard < 600 && isOffseason(league) && !stop(league); guard++) {
     if (league.phase === 'resign') {
       autoResignUser(league);
       if (league.settings.salaryCap) getUnderCap(league, league.teams[league.userTeamId]);

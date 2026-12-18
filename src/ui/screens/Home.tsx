@@ -8,9 +8,15 @@ import {
   canAdvance,
   cutToMax,
   preseasonGamesLeft,
-  simPreseason,
-  simToEndOfRegularSeason,
+  simOptions,
+  stageLabel,
+  autoFillUser,
+  withRng,
 } from "../../engine/season";
+import { OFFSEASON_STAGES, offseasonStage } from "../../engine/offseason";
+import { getUnderCap } from "../../engine/roster";
+import type { TrainingFocus } from "../../engine/types";
+import { useState } from "react";
 import {
   computeRecords,
   divisionStandings,
@@ -44,6 +50,7 @@ export function HomeScreen() {
   }, [league, version]);
 
   const rec = recs.get(team.id)!;
+  const stage = offseasonStage(league);
   const rosterSize = teamPlayers(league, team.id).length;
   const blocked = !canAdvance(league);
   const label = advanceLabel(league);
@@ -62,7 +69,7 @@ export function HomeScreen() {
     <>
       <Header
         title={teamName(team)}
-        subtitle={`${phaseLabel(league)} · ${fmtRecord(rec)}`}
+        subtitle={stage ? stageLabel(league) : `${phaseLabel(league)} · ${fmtRecord(rec)}`}
         back={false}
       />
       <div className="content">
@@ -73,6 +80,38 @@ export function HomeScreen() {
                 {i.text}
               </div>
             ))}
+            {league.settings.salaryCap && teamCapSpace(league, team) < 0 && (
+              <div className="row wrap" style={{ marginBottom: 8 }}>
+                <button className="btn small" onClick={() => navigate({ name: "cap" })}>
+                  Cap sheet
+                </button>
+                <button
+                  className="btn small"
+                  onClick={() => {
+                    if (confirm("Get under the cap automatically? Your front office restructures big contracts first, then releases the players whose cuts hurt the team least."))
+                      mutate((l) => getUnderCap(l, l.teams[l.userTeamId]));
+                  }}
+                >
+                  Get under the cap for me
+                </button>
+              </div>
+            )}
+            {rosterSize < CONFIG.roster.minToPlay && league.phase !== "draft" && (
+              <div className="row wrap" style={{ marginBottom: 8 }}>
+                <button className="btn small" onClick={() => navigate({ name: "freeAgency" })}>
+                  Free agents
+                </button>
+                <button
+                  className="btn small"
+                  onClick={() => {
+                    if (confirm("Fill your roster from the best affordable free agents at your thinnest positions?"))
+                      mutate((l) => withRng(l, (rng) => autoFillUser(l, rng)));
+                  }}
+                >
+                  Auto-fill roster
+                </button>
+              </div>
+            )}
             {league.phase === "preseason" &&
               rosterSize > CONFIG.roster.maxActive && (
                 <div className="row wrap">
@@ -119,30 +158,8 @@ export function HomeScreen() {
             play by play
           </button>
         )}
-        {preseasonGamesLeft(league) && (
-          <button
-            className="link"
-            onClick={() =>
-              runBusy("Simulating the preseason…", (l) => simPreseason(l))
-            }
-          >
-            Sim whole preseason ›
-          </button>
-        )}
-        {(league.phase === "regular" ||
-          (league.phase === "preseason" && !preseasonGamesLeft(league))) && (
-          <button
-            className="link"
-            disabled={blocked}
-            onClick={() =>
-              runBusy("Simulating the season…", (l) =>
-                simToEndOfRegularSeason(l),
-              )
-            }
-          >
-            Sim to end of regular season ›
-          </button>
-        )}
+        <SimMenu />
+        {stage > 0 && <StageCard />}
 
         <div style={{ height: 8 }} />
         <div className="home-cards">
@@ -228,6 +245,25 @@ export function HomeScreen() {
             })}
           </Card>
 
+          {(league.phase === "regular" || league.phase === "preseason") && (
+            <Card title="Weekly training focus">
+              <select
+                aria-label="Training focus"
+                value={league.training ?? "Balanced"}
+                onChange={(e) => mutate((l) => (l.training = e.target.value as TrainingFocus))}
+              >
+                {TRAINING.map((t) => (
+                  <option key={t.v} value={t.v}>
+                    {t.v} · {t.d}
+                  </option>
+                ))}
+              </select>
+              <div className="small muted" style={{ marginTop: 6 }}>
+                Players earn XP from games and practice. Progression happens in the offseason.
+              </div>
+            </Card>
+          )}
+
           <Card title="Team">
             <div className="grid2">
               <div>
@@ -288,5 +324,92 @@ export function ResultText({
       {r} {mine}-{theirs}
       {g.ot ? " OT" : ""}
     </span>
+  );
+}
+
+const TRAINING: { v: TrainingFocus; d: string }[] = [
+  { v: "Balanced", d: "everyone gets some XP" },
+  { v: "Offense", d: "extra XP for the offense" },
+  { v: "Defense", d: "extra XP for the defense" },
+  { v: "Young Players", d: "extra XP for players 25 and under" },
+  { v: "Rest", d: "no practice XP, injuries heal faster" },
+];
+
+/** "Sim ▾" menu: Week 6, Week 12, Playoffs, Offseason, or offseason stage jumps. */
+function SimMenu() {
+  const league = useLeague();
+  const runBusy = useGame((s) => s.runBusy);
+  const [open, setOpen] = useState(false);
+  // Offseason sims make the user's decisions automatically (including cap moves), so they run even when Advance is blocked.
+  const blocked = !canAdvance(league) && offseasonStage(league) === 0;
+  const opts = simOptions(league);
+  if (!opts.length) return null;
+  return (
+    <div className="sim-row">
+      <button className="btn" aria-expanded={open} disabled={blocked} onClick={() => setOpen(!open)}>
+        Sim ahead ▾
+      </button>
+      {open && (
+        <div className="menu" role="menu">
+          {opts.map((o) => (
+            <button
+              key={o.key}
+              role="menuitem"
+              onClick={() => {
+                setOpen(false);
+                runBusy(`${o.label}…`, o.run);
+              }}
+            >
+              {o.label}
+            </button>
+          ))}
+        </div>
+      )}
+    </div>
+  );
+}
+
+const STAGE_ROUTES: Record<string, { label: string; name: "resign" | "freeAgency" | "scouting" | "draftRoom" }[]> = {
+  resign: [{ label: "Re-Sign Players", name: "resign" }],
+  freeAgency: [{ label: "Free Agents", name: "freeAgency" }],
+  draftPrep: [
+    { label: "Scouting and Combine", name: "scouting" },
+    { label: "Draft Room", name: "draftRoom" },
+  ],
+  draft: [{ label: "Draft Room", name: "draftRoom" }],
+  udfa: [{ label: "Undrafted Rookies", name: "freeAgency" }],
+};
+
+function StageCard() {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const n = offseasonStage(league);
+  const links = STAGE_ROUTES[league.phase] ?? [];
+  return (
+    <Card title={`Offseason · Stage ${n} of ${OFFSEASON_STAGES.length}`}>
+      <div className="stages">
+        {OFFSEASON_STAGES.map((s, i) => (
+          <div key={s.name} className={i + 1 < n ? "done" : i + 1 === n ? "now" : ""} />
+        ))}
+      </div>
+      <div className="stage-list">
+        {OFFSEASON_STAGES.map((s, i) => (
+          <div key={s.name} className={i + 1 < n ? "done" : i + 1 === n ? "now" : ""}>
+            {i + 1}. {s.name}
+          </div>
+        ))}
+        <div className="muted">Then: Training Camp and Preseason</div>
+      </div>
+      <div className="row wrap" style={{ marginTop: 8 }}>
+        {links.map((l) => (
+          <button key={l.label} className="btn small primary" onClick={() => navigate({ name: l.name })}>
+            {l.label} ›
+          </button>
+        ))}
+        <button className="btn small" onClick={() => navigate({ name: "trades" })}>
+          Trade Center ›
+        </button>
+      </div>
+    </Card>
   );
 }

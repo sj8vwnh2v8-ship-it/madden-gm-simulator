@@ -1,0 +1,265 @@
+import { useMemo, useState } from 'react';
+import { useGame, useLeague } from '../store';
+import { Card, Chips, DataTable, Header, TeamChip, type Column } from '../components';
+import { ContractForm } from '../ContractForm';
+import { CONFIG } from '../../config';
+import {
+  answerSheet,
+  askApy,
+  faContext,
+  faStatus,
+  frenzyHour,
+  frenzyOver,
+  interest,
+  isRestricted,
+  isUdfa,
+  makeOffer,
+  motivationFit,
+  motivations,
+  preferredYears,
+  sheetCompensation,
+  signFreeAgent,
+  signUdfa,
+  udfaTerms,
+  withdrawOffer,
+  type FaContext,
+  type OfferResult,
+} from '../../engine/freeAgency';
+import { buildContract, capHit, defaultTerms, teamCapSpace, teamPlayers } from '../../engine/contracts';
+import type { Rng } from '../../engine/rng';
+import { stageLabel, withRng } from '../../engine/season';
+import { pickLabel } from '../../engine/picks';
+import { POSITIONS, type FaOffer, type Player } from '../../engine/types';
+
+function firstYearHit(season: number, o: FaOffer): number {
+  const y = buildContract({ startSeason: season, years: o.years, apy: o.apy, bonusPct: o.bonusPct, gtdYears: o.gtdYears }).years[0];
+  return y.base + y.proration;
+}
+import { money, ovrClass } from '../format';
+
+export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
+  const league = useLeague();
+  const version = useGame((s) => s.version);
+  const mutate = useGame((s) => s.mutate);
+  const [pos, setPos] = useState('All');
+  const [show, setShow] = useState<'All' | 'Rookies' | 'My offers'>(league.phase === 'udfa' ? 'Rookies' : 'All');
+  const [sel, setSel] = useState<number | null>(focusId ?? null);
+  const [msg, setMsg] = useState<OfferResult | null>(null);
+  const team = league.teams[league.userTeamId];
+  const inFa = league.phase === 'freeAgency' && !!league.fa;
+  const fa = league.fa;
+
+  const ctx = useMemo(() => faContext(league), [league, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const pool = useMemo(() => {
+    const list = Object.values(league.players).filter((p) => !p.retired && (p.teamId === null || (inFa && p.teamId !== league.userTeamId && isRestricted(league, p))));
+    return list.filter((p) => p.yearsPro > 0 || p.draft === null).sort((a, b) => b.ovr - a.ovr);
+  }, [league, version, inFa]); // eslint-disable-line react-hooks/exhaustive-deps
+
+  const myOffers = new Set((fa?.offers ?? []).filter((o) => o.teamId === team.id).map((o) => o.playerId));
+  const rows = pool
+    .filter((p) => pos === 'All' || p.pos === pos)
+    .filter((p) => (show === 'Rookies' ? isUdfa(league, p) : show === 'My offers' ? myOffers.has(p.id) : true))
+    .slice(0, 250);
+  const selected = sel !== null ? league.players[sel] : null;
+
+  const offersFor = (id: number) => (fa?.offers ?? []).filter((o) => o.playerId === id).length;
+
+  const cols: Column<Player>[] = [
+    { key: 'name', label: 'Player', sticky: true, render: (p) => `${p.first[0]}. ${p.last}`, sort: (p) => p.last },
+    { key: 'pos', label: 'Pos', render: (p) => p.pos, sort: (p) => p.pos },
+    { key: 'ovr', label: 'OVR', align: 'center', render: (p) => <span className={ovrClass(p.ovr)}>{p.ovr}</span>, sort: (p) => p.ovr },
+    { key: 'age', label: 'Age', align: 'right', render: (p) => p.age, sort: (p) => p.age },
+    { key: 'st', label: 'Type', render: (p) => (p.teamId !== null ? <span className="pill warn">{league.teams[p.teamId].abbr} sheet</span> : isUdfa(league, p) ? 'Rookie' : faStatus(p)), sort: (p) => (p.teamId !== null ? 'Sheet' : faStatus(p)) },
+    { key: 'ask', label: 'Ask/yr', align: 'right', render: (p) => money(isUdfa(league, p) ? udfaTerms(league.season, p).apy : askApy(league, p)), sort: (p) => askApy(league, p) },
+    {
+      key: 'int',
+      label: 'Interest',
+      render: (p) => {
+        const v = interest(league, p, team.id, ctx);
+        return (
+          <span className="interest" title={`${v}`}>
+            <div style={{ width: `${v}%`, background: v >= 60 ? 'var(--good)' : v >= 40 ? 'var(--warn)' : 'var(--bad)' }} />
+          </span>
+        );
+      },
+    },
+    ...(inFa ? [{ key: 'offers', label: 'Offers', align: 'right' as const, render: (p: Player) => (myOffers.has(p.id) ? <b className="accent">{offersFor(p.id)} ★</b> : offersFor(p.id) || ''), sort: (p: Player) => offersFor(p.id) }] : []),
+  ];
+
+  const step = (fn: (rng: Rng) => void) => mutate((l) => withRng(l, fn));
+
+  return (
+    <>
+      <Header title={league.phase === 'udfa' ? 'Undrafted Rookies' : 'Free Agents'} subtitle={stageLabel(league) || `Cap space ${money(teamCapSpace(league, team))}`} />
+      <div className="content">
+        {inFa && fa && (
+          <Card title={fa.day === 1 ? `Free Agent Frenzy · Hour ${fa.hour} of ${CONFIG.freeAgency.frenzyHours}` : `Open market · Day ${fa.day} of ${CONFIG.freeAgency.days}`}>
+            <div className="small muted" style={{ marginBottom: 8 }}>
+              {fa.day === 1
+                ? 'Make offers, then advance hour by hour. Stars decide first; role players take longer. Advance from Home to finish the day.'
+                : fa.day === 2
+                  ? 'Day 2: a few good players remain and asks are lower. Advance from Home for Day 3.'
+                  : 'Day 3: the last of the market. Bargains are possible. After today, the Draft Prep stage begins.'}
+            </div>
+            <div className="grid2">
+              <div>
+                <div className="small muted">Cap space</div>
+                <b className={teamCapSpace(league, team) < 0 ? 'bad' : ''}>{money(teamCapSpace(league, team))}</b>
+              </div>
+              <div>
+                <div className="small muted">Roster</div>
+                <b>{teamPlayers(league, team.id).length}</b> / {CONFIG.offseason.maxRoster}
+              </div>
+            </div>
+            {fa.day === 1 && !frenzyOver(league) && (
+              <div className="grid2" style={{ marginTop: 8 }}>
+                <button className="btn small primary" onClick={() => step((rng) => frenzyHour(league, rng))}>
+                  Next hour ›
+                </button>
+                <button
+                  className="btn small"
+                  onClick={() =>
+                    step((rng) => {
+                      for (let i = 0; i < 3; i++) frenzyHour(league, rng);
+                    })
+                  }
+                >
+                  +3 hours ››
+                </button>
+              </div>
+            )}
+          </Card>
+        )}
+
+        {inFa && fa && fa.sheets.length > 0 && (
+          <Card title="Offer sheets to answer">
+            {fa.sheets.map((o) => {
+              const p = league.players[o.playerId];
+              const comp = sheetCompensation(league, p, o.teamId) ?? [];
+              return (
+                <div key={`${o.playerId}-${o.teamId}`} className="offer">
+                  <div>
+                    <TeamChip team={league.teams[o.teamId]} small /> signed your <b>{p.pos} {p.first} {p.last}</b> ({p.ovr}) to {o.years} yr, {money(o.apy)}/yr.
+                  </div>
+                  <div className="small muted">
+                    If you decline you get: {comp.length ? comp.map((id) => pickLabel(league, league.picks.find((x) => x.id === id)!)).join(', ') : 'no compensation'}.
+                  </div>
+                  <div className="row" style={{ marginTop: 6 }}>
+                    <button
+                      className="btn small primary"
+                      disabled={league.settings.salaryCap && teamCapSpace(league, team) + capHit(p, league.season) < firstYearHit(league.season, o)}
+                      onClick={() => mutate((l) => answerSheet(l, o, true))}
+                    >
+                      Match
+                    </button>
+                    <button className="btn small" onClick={() => mutate((l) => answerSheet(l, o, false))}>
+                      Decline
+                    </button>
+                  </div>
+                </div>
+              );
+            })}
+          </Card>
+        )}
+
+        {msg && msg.msg && <div className={`attn ${msg.ok ? 'info' : 'block'}`}>{msg.msg}</div>}
+        {selected && <PlayerOffer p={selected} ctx={ctx} onResult={setMsg} onClose={() => setSel(null)} />}
+
+        <Chips value={show} options={inFa ? ['All', 'Rookies', 'My offers'] : ['All', 'Rookies']} onChange={setShow} />
+        <Chips value={pos} options={['All', ...POSITIONS]} onChange={setPos} />
+        <DataTable rows={rows} columns={cols} rowKey={(p) => p.id} onRowClick={(p) => setSel(p.id)} initialSort="ovr" maxHeight="60vh" rowClass={(p) => (p.id === sel ? 'user-row' : '')} />
+        <div className="small muted" style={{ marginTop: 6 }}>
+          {pool.length} available. Tap a player to make an offer. Interest is how your offer (or a market offer) stacks up against his ask and other teams.
+        </div>
+      </div>
+    </>
+  );
+}
+
+function PlayerOffer({ p, ctx, onResult, onClose }: { p: Player; ctx: FaContext; onResult: (r: OfferResult) => void; onClose: () => void }) {
+  const league = useLeague();
+  const mutate = useGame((s) => s.mutate);
+  const navigate = useGame((s) => s.navigate);
+  const team = league.teams[league.userTeamId];
+  const inFa = league.phase === 'freeAgency';
+  const udfa = isUdfa(league, p);
+  const mine = league.fa?.offers.find((o) => o.playerId === p.id && o.teamId === team.id);
+  const initial = mine ? { years: mine.years, apy: mine.apy, bonusPct: mine.bonusPct, gtdYears: mine.gtdYears } : { ...defaultTerms(p, league.season), apy: askApy(league, p) };
+  const comp = p.teamId !== null ? sheetCompensation(league, p, team.id) : null;
+  const run = (fn: () => OfferResult) => {
+    let r: OfferResult = { ok: false, msg: '' };
+    mutate(() => {
+      r = fn();
+    });
+    onResult(r);
+    if (r.ok && !inFa) onClose();
+  };
+  if (p.teamId === league.userTeamId && !inFa) return null;
+  return (
+    <Card
+      title={`${p.pos} ${p.first} ${p.last}`}
+      right={
+        <button className="btn small" onClick={onClose} aria-label="Close">
+          ✕
+        </button>
+      }
+    >
+      <div className="small" style={{ marginBottom: 6 }}>
+        <span className={ovrClass(p.ovr)}>{p.ovr}</span> {p.age}y · {p.yearsPro} yrs pro · {p.personality} · wants {preferredYears(p)} yr{preferredYears(p) > 1 ? 's' : ''} ·{' '}
+        <button className="link" style={{ minHeight: 0, padding: 0 }} onClick={() => navigate({ name: 'player', id: p.id })}>
+          Player card
+        </button>
+      </div>
+      {!udfa && (
+        <div className="small" style={{ marginBottom: 8 }}>
+          {motivations(p).map((m) => {
+            const fit = motivationFit(ctx, p, team.id, m);
+            return (
+              <div key={m} className="spread">
+                <span>{m}</span>
+                <span className={fit >= 0.66 ? 'good' : fit >= 0.33 ? 'warn' : 'bad'}>{fit >= 0.66 ? 'Strong fit' : fit >= 0.33 ? 'OK fit' : 'Poor fit'}</span>
+              </div>
+            );
+          })}
+          <div className="spread" style={{ marginTop: 4 }}>
+            <span className="muted">Interest in you</span>
+            <b>{interest(league, p, team.id, ctx)}/100</b>
+          </div>
+        </div>
+      )}
+      {p.teamId !== null && (
+        <div className="attn warn">
+          Restricted: {league.teams[p.teamId].abbr} can match your offer sheet.{' '}
+          {comp === null ? "You don't own the compensation picks." : comp.length ? `If they don't, you send ${comp.map((id) => pickLabel(league, league.picks.find((x) => x.id === id)!)).join(' and ')}.` : 'No pick compensation.'}
+        </div>
+      )}
+      {udfa && (
+        <>
+          <div className="small muted">Undrafted rookie: 3 years at the minimum{udfaTerms(league.season, p).bonusPct ? ', small signing bonus' : ''}.</div>
+          <button className="btn primary block" style={{ marginTop: 8 }} onClick={() => run(() => signUdfa(league, p, team.id))}>
+            Sign undrafted rookie
+          </button>
+        </>
+      )}
+      {!udfa && (
+        <ContractForm
+          key={p.id}
+          initial={initial}
+          startSeason={league.season}
+          submitLabel={inFa ? (mine ? 'Update offer' : p.teamId !== null ? 'Submit offer sheet' : 'Make offer') : 'Sign'}
+          onSubmit={(t) => run(() => (inFa ? makeOffer(league, { ...t, playerId: p.id, teamId: team.id }) : signFreeAgent(league, p, team.id, t)))}
+          extra={
+            <div className="small muted" style={{ marginTop: 4 }}>
+              He asks about {money(askApy(league, p))}/yr.{inFa ? ' He decides when the hour or day is played; the best offer times fit wins.' : ' He signs now if the offer meets his ask.'}
+            </div>
+          }
+        />
+      )}
+      {mine && (
+        <button className="btn small block" style={{ marginTop: 6 }} onClick={() => mutate((l) => withdrawOffer(l, p.id, team.id))}>
+          Withdraw offer
+        </button>
+      )}
+    </Card>
+  );
+}

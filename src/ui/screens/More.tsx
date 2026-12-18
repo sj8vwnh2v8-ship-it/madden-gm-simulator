@@ -9,7 +9,11 @@ export function MoreScreen() {
   const saveNow = useGame((s) => s.saveNow);
   const items: { label: string; sub: string; route: Route }[] = [
     { label: 'Cap Sheet', sub: 'This year and the next four', route: { name: 'cap' } },
-    { label: 'Draft Class', sub: 'Upcoming prospects and the big board', route: { name: 'draftClass' } },
+    { label: 'Scouting', sub: 'Scouts, regions, focus prospects and your board', route: { name: 'scouting' } },
+    { label: 'Draft Room', sub: 'The live draft and your picks', route: { name: 'draftRoom' } },
+    { label: 'Re-Sign and Extend', sub: 'Expiring deals, tags, tenders, options, extensions', route: { name: 'resign' } },
+    { label: 'Free Agents', sub: 'Sign players, the Frenzy, undrafted rookies', route: { name: 'freeAgency' } },
+    { label: 'Draft Class', sub: 'Upcoming prospects and the consensus board', route: { name: 'draftClass' } },
     { label: 'News', sub: 'League and team headlines', route: { name: 'news' } },
     { label: 'League History', sub: 'Champions and your seasons', route: { name: 'history' } },
     { label: 'Save / Load', sub: 'Slots, export and import', route: { name: 'saves' } },

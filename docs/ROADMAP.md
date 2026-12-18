@@ -42,24 +42,28 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Player editor (name, position, archetype, age, years pro, jersey, dev, every rating, potential, team, PS, contract)
 - [x] CPU cap management: restructures (never the same deal two years running) before cuts, and refill after cap cuts
 - [x] Save format v3 with migration
-- [ ] Known issue: over many seasons team ratings converge (rating spread shrinks after ~5 seasons). The placeholder re-sign logic is the main cause; the Phase 2 re-sign, free agency and trade AI should fix it.
+- [x] (Fixed in Phase 2 by real re-sign, free agency and trade AI) Over many seasons team ratings converged (rating spread shrinks after ~5 seasons). The placeholder re-sign logic is the main cause; the Phase 2 re-sign, free agency and trade AI should fix it.
 
 ## Phase 1.3: Laptop and Watch Game
 - [x] Laptop layout: left sidebar instead of the bottom tab bar from 1024px, wider content, two-column Home, hover states, Escape to go back
 - [x] Watch Game: replay your game play by play on a field (rush green, pass blue, loss/turnover red, punt/kick yellow), cleared after each drive; pause, step, next drive, skip to final, 1x/2x/4x; replay from the box score
 
 ## Phase 2: Rebuild loop
-- [ ] Trades: one value function, value meter, trade block, Get Offers, counters, deadline
-- [ ] CPU-to-CPU trades
-- [ ] Re-sign phase, franchise/transition tags, RFA tenders
-- [ ] Free agency: 12-hour Frenzy, weekly open market, motivations, interest meter
-- [x] Draft classes (~250 prospects) with hidden ratings and dev traits
-- [ ] Scouting: 5 scouts, regions, grade ranges that narrow, combine
-- [ ] Interactive 7-round draft for the user, draft-day trades, UDFA signing (CPU need + BPA auto-draft is done)
-- [ ] 5th-year option (rookie scale contracts are done)
-- [ ] User restructures, void years, full 5-year cap sheet including future dead money (CPU restructures are done)
-- [ ] In-season XP and weekly training, dev trait changes (offseason growth toward potential is done)
-- [ ] CPU AI cap discipline: always under the cap, sensible contracts, position minimums
+- [x] Trade Center: one value function (OVR, position premium, age curve, contract surplus, dev trait, years of control; picks on a draft value chart), contend/rebuild modes, difficulty surplus, value meter
+- [x] Trade block, Get Offers, CPU counter offers, "What would it take?", incoming CPU offers, trade history, deadline after Week 8 (toggle in Settings)
+- [x] CPU-to-CPU trades (more near the deadline and during the draft)
+- [x] Offseason stages, labeled on Home: Re-Sign Players > Free Agency Day 1 (Frenzy) > Day 2 > Day 3 > Draft Prep and Combine > NFL Draft > Undrafted Rookies > Training Camp
+- [x] Sim ahead menu: Week 6, trade deadline, Week 12, Playoffs, Offseason, and each offseason stage
+- [x] Re-sign stage: asks, players who want to test the market, exclusive/non-exclusive franchise and transition tags, RFA/ERFA tenders, 5th-year options, extensions, Auto re-sign
+- [x] Stars move: ring chasers leave losing teams, personalities that want the market, teams that won't pay (cap, aging, RBs, younger starter, rebuilding)
+- [x] Free agency: 12-hour Frenzy hour by hour, then Days 2 and 3 with falling asks; 12 motivations, interest meter, offer sheets (match or take compensation)
+- [x] Scouting: 5 scouts (tiers 3/2/1/1/1) in National, West, Central, Northeast, Southeast; Week 3 regional, Week 8 national, Week 11 focus, combine; grade ranges that narrow
+- [x] Live 7-round draft (Draft Room): staff pick, sim to my pick, trade-down offers, CPU draft-day trades, rookie contracts; undrafted rookies stage
+- [x] User restructures with void years; 5-year cap sheet with future dead money
+- [x] In-season XP and weekly training focus; dev trait changes (one tier down at most per year)
+- [x] CPU cap discipline: under the cap after every offseason, no 4+ year deals at 32+, position minimums (10-season auto-sim test)
+- [x] nflverse roster CSV import (e.g. roster_2026.csv); "Next Year's Draft Class" import for any year
+- [x] PWA update banner ("Update available — tap to reload"), saves first
 
 ## Phase 3: Depth and drama
 - [ ] Coaches: HC/OC/DC archetypes, levels, abilities; firings and hires; my approval rating
@@ -68,4 +72,4 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [ ] Awards (MVP, OPOY, DPOY, OROY, DROY, COY, All-Pro), league history and records
 - [ ] News feed
 - [ ] Archetypes driving progression; fantasy draft start option
-- [ ] All remaining settings (draft class strength, trade deadline toggle, etc.)
+- [ ] Remaining settings (fantasy draft start)

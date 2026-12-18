@@ -4,6 +4,7 @@ import { Chips, DataTable, Header, Segmented, TeamChip, type Column } from '../c
 import { computeRecords, conferenceSeeds, divisionStandings, fmtRecord, pct, recPct, type TeamRecord } from '../../engine/standings';
 import type { Conference, Game, Player, StatKey } from '../../engine/types';
 import { ResultText } from './Home';
+import { statSeason } from '../../engine/season';
 
 type LTab = 'schedule' | 'standings' | 'leaders';
 
@@ -201,7 +202,7 @@ function Leaders() {
   const rows = useMemo(() => {
     const out: { p: Player; v: number; gp: number }[] = [];
     for (const p of Object.values(league.players)) {
-      const s = kind === 'preseason' ? p.preStats?.[league.season] : p.stats[league.season];
+      const s = kind === 'preseason' ? p.preStats?.[statSeason(league)] : p.stats[statSeason(league)];
       if (!s || !s[c.key]) continue;
       out.push({ p, v: s[c.key]!, gp: s.gp ?? 0 });
     }
@@ -230,7 +231,7 @@ function Leaders() {
       />
       <Chips value={cat} options={LEADER_CATS.map((x) => x.label)} onChange={setCat} />
       <div className="small muted" style={{ marginBottom: 6 }}>
-        {league.season} {kind === 'preseason' ? 'preseason (does not count toward season stats)' : 'regular season'}
+        {statSeason(league)} {kind === 'preseason' ? 'preseason (does not count toward season stats)' : 'regular season'}
       </div>
       <DataTable rows={rows} columns={columns} rowKey={(r) => r.p.id} onRowClick={(r) => navigate({ name: 'player', id: r.p.id })} rowClass={(r) => (r.p.teamId === league.userTeamId ? 'user-row' : '')} />
     </>

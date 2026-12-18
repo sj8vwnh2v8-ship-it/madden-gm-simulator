@@ -17,6 +17,11 @@ import { EditPlayerScreen } from "./screens/EditPlayer";
 import { DraftClassScreen } from "./screens/DraftClass";
 import { FindPlayerScreen } from "./screens/FindPlayer";
 import { WatchScreen } from "./screens/Watch";
+import { ResignScreen } from "./screens/Resign";
+import { FreeAgencyScreen } from "./screens/FreeAgency";
+import { ScoutingScreen } from "./screens/Scouting";
+import { DraftRoomScreen } from "./screens/DraftRoom";
+import { UpdateBanner } from "./UpdateBanner";
 
 const TABS: { id: Tab; label: string; ico: string }[] = [
   { id: "home", label: "Home", ico: "⌂" },
@@ -45,8 +50,13 @@ export default function App() {
     const onHide = () => {
       if (document.visibilityState === "hidden") void saveNow();
     };
+    const onPageHide = () => void saveNow();
     document.addEventListener("visibilitychange", onHide);
-    return () => document.removeEventListener("visibilitychange", onHide);
+    window.addEventListener("pagehide", onPageHide);
+    return () => {
+      document.removeEventListener("visibilitychange", onHide);
+      window.removeEventListener("pagehide", onPageHide);
+    };
   }, [saveNow]);
 
   // Laptop keyboard: Escape goes back.
@@ -64,7 +74,13 @@ export default function App() {
     return () => window.removeEventListener("keydown", onKey);
   }, []);
 
-  if (!league) return <StartScreen />;
+  if (!league)
+    return (
+      <>
+        <UpdateBanner />
+        <StartScreen />
+      </>
+    );
 
   const tab = tabOf(route);
   let screen;
@@ -82,7 +98,19 @@ export default function App() {
       screen = <PlayerScreen id={route.id} />;
       break;
     case "trades":
-      screen = <TradesScreen />;
+      screen = <TradesScreen key={`${route.with ?? ""}-${route.give ?? ""}-${route.get ?? ""}`} partner={route.with} give={route.give} get={route.get} />;
+      break;
+    case "resign":
+      screen = <ResignScreen focusId={route.id} />;
+      break;
+    case "freeAgency":
+      screen = <FreeAgencyScreen focusId={route.id} />;
+      break;
+    case "scouting":
+      screen = <ScoutingScreen />;
+      break;
+    case "draftRoom":
+      screen = <DraftRoomScreen />;
       break;
     case "league":
       screen = <LeagueScreen tab={route.tab} />;
@@ -124,6 +152,7 @@ export default function App() {
 
   return (
     <div className="app">
+      <UpdateBanner />
       {screen}
       <nav className="tabbar">
         <div className="sidebar-brand">

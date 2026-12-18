@@ -122,3 +122,27 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 **Stats.** Season stat lines cover the regular season only. Playoff stats appear in box scores but are not added to season totals yet.
 
 **Depth chart.** Auto mode (the default) rebuilds it every week from healthy players by overall. Reordering a position switches you to manual. In manual mode injured players are still skipped on game day, and new players are added at the bottom.
+
+## Phase 2
+
+**Offseason order (Madden-style).** The order follows recent Madden Franchise mode and the NFL calendar: Re-Sign Players (tags, tenders, 5th-year options, extensions) > Free Agency Day 1 (the 12-hour Frenzy, advanced hour by hour) > Free Agency Day 2 > Free Agency Day 3 > Draft Prep and Combine > NFL Draft > Undrafted Rookies > Training Camp (progression and aging happen here) > Preseason. EA's public notes don't spell out every stage, so where it was unclear the NFL calendar decided (tags before free agency, the draft after it). Home shows "Offseason Stage N of 7".
+
+**Free agency days.** Day 1 stars decide fast: each hour a player signs with a chance that grows with OVR, so most of the best players are gone by the end of the Frenzy, a few good ones remain on Day 2 and the odd star lasts to Day 3. Asks fall 10% per day. After Day 3, unsigned veterans 72+ take one-year "prove it" deals with CPU teams that have room and a spot.
+
+**Why stars leave.** Each expiring player rolls (fixed per league, player and season, so a reload doesn't change it) against a chance set by personality (Mercenary and Diva want the market, Team Players rarely do). Good veterans on losing teams add a ring-chase chance (Competitors most). CPU teams also let players go when a younger starter is ready, when rebuilding (29+), when an RB 26+ asks over $8M, or when a 30+ player asks over $15M, and when the cap won't fit them. In free agency, veterans 78+ lean toward contenders. Result: about 3-6 players rated 88+ reach free agency each year, and some 80+ players change teams in every offseason.
+
+**Tags.** One tag per team per year. Exclusive = average of the top 5 at the position; non-exclusive = 95% of that (offer sheets allowed, two 1sts if not matched); transition = top-10 average (right to match). Each is at least 120% of last year's salary. RFA tenders: 1st, 2nd, original round, right of first refusal; ERFA tender at the minimum.
+
+**Trades.** Values are on the draft-chart scale (1st overall = 1000). The difficulty setting adds a required surplus. CPU teams never give up their starting QB (75+) in counters or offers. The trade window closes after Week 8 until the new league year (Settings can turn the deadline off).
+
+**Scouting.** Progress per prospect (0-100%) narrows the displayed rating range from about ±14 to ±1. The combine makes physical ratings exact. Your board ranks by your scouts' view; the Draft Class screen shows the league consensus.
+
+**Motivations.** Head Coach Record uses the team's last three seasons' win share until coaches arrive (Phase 3). Scheme Fit is a fixed per-team/archetype value until schemes exist.
+
+**Roster imports.** nflverse roster files are detected by their columns. Status ACT goes to the 53, practice squad statuses to the practice squad, and reserve lists (RES, PUP, NFI, SUS) fill open 53-man spots only. Other statuses are skipped. Ratings are estimated from position, experience and draft slot unless an OVR column is present. Imported contracts may run up to 12 years (real long deals); new contracts are 1-7 years.
+
+**Roster minimum.** The 46-player minimum blocks only games (preseason and season). In the offseason it is a warning, with an Auto-fill button.
+
+**Training focus.** Rest gives no practice XP but every other week speeds recovery for short (8 weeks or less) injuries on your team.
+
+**App updates.** The PWA no longer reloads itself. When a new version is deployed, a banner says "Update available — tap to reload". Tapping waits for any sim to finish, saves the game (and stops if the save fails), then reloads. Saves live in IndexedDB, which updates never touch, and older save formats are migrated on load. The app checks for updates every 30 minutes and when it returns to the foreground, and asks the browser for persistent storage.

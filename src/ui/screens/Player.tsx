@@ -26,6 +26,7 @@ import {
   projectedOvr,
 } from "../../engine/progression";
 import { CONFIG } from "../../config";
+import { PlayerActions, ScoutingReport } from "./PlayerActions";
 
 const STAT_COLS: {
   label: string;
@@ -210,6 +211,9 @@ export function PlayerScreen({ id }: { id: number }) {
           )}
         </Card>
 
+        {prospect ? <ScoutingReport id={p.id} /> : <PlayerActions id={p.id} />}
+
+        {!prospect && (
         <Card title="Potential">
           <div className="spread">
             <div className="row">
@@ -265,6 +269,7 @@ export function PlayerScreen({ id }: { id: number }) {
             season and is exact by year {CONFIG.progression.potExactAfterYears}.
           </div>
         </Card>
+        )}
 
         {!prospect && (
           <Card title="Contract">

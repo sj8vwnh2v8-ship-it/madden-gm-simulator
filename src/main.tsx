@@ -1,10 +1,10 @@
 import { StrictMode } from 'react';
 import { createRoot } from 'react-dom/client';
-import { registerSW } from 'virtual:pwa-register';
 import App from './ui/App';
+import { setupPwa } from './ui/pwa';
 import './ui/styles.css';
 
-registerSW({ immediate: true });
+setupPwa();
 
 createRoot(document.getElementById('root')!).render(
   <StrictMode>

@@ -219,7 +219,7 @@ export function parseRosterCsv(text: string, defaultTeam?: string): { rows: Rost
       ovrSet: ovr !== undefined,
       dev: dev as DevTrait | undefined,
       draft: parseDraft(r.draft),
-      contract: apy !== undefined && len !== undefined && signed !== undefined ? { apy, len: Math.max(1, Math.min(7, Math.round(len))), signed: Math.round(signed), bonus: num(r.bonus) ?? 0 } : undefined,
+      contract: apy !== undefined && len !== undefined && signed !== undefined ? { apy, len: Math.max(1, Math.min(CONFIG.contracts.maxImportedYears, Math.round(len))), signed: Math.round(signed), bonus: num(r.bonus) ?? 0 } : undefined,
       archetype: r.archetype || undefined,
       pot: num(r.pot),
       jersey: num(r.jersey),

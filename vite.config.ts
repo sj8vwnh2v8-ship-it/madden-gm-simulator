@@ -8,7 +8,7 @@ export default defineConfig({
   plugins: [
     react(),
     VitePWA({
-      registerType: 'autoUpdate',
+      registerType: 'prompt', // new versions wait for the user's tap (after the game is saved)
       includeAssets: ['apple-touch-icon.png', 'favicon.svg'],
       manifest: {
         name: 'GM Simulator',

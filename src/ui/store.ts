@@ -10,7 +10,6 @@ export type Route =
   | { name: 'roster'; teamId?: number }
   | { name: 'depth' }
   | { name: 'player'; id: number }
-  | { name: 'trades' }
   | { name: 'league'; tab?: 'schedule' | 'standings' | 'leaders' }
   | { name: 'box'; gameId: number }
   | { name: 'more' }
@@ -22,7 +21,12 @@ export type Route =
   | { name: 'editPlayer'; id: number }
   | { name: 'editPlayers' }
   | { name: 'draftClass' }
-  | { name: 'watch' };
+  | { name: 'watch' }
+  | { name: 'resign'; id?: number }
+  | { name: 'freeAgency'; id?: number }
+  | { name: 'scouting' }
+  | { name: 'draftRoom' }
+  | { name: 'trades'; with?: number; give?: number; get?: number };
 
 export type Tab = 'home' | 'roster' | 'trades' | 'league' | 'more';
 
@@ -30,6 +34,9 @@ export function tabOf(r: Route): Tab {
   switch (r.name) {
     case 'home':
     case 'watch':
+    case 'resign':
+    case 'freeAgency':
+    case 'draftRoom':
       return 'home';
     case 'roster':
     case 'depth':
@@ -164,6 +171,10 @@ export const useGame = create<GameState>((set, get) => {
     },
 
     async saveNow() {
+      if (saveTimer) {
+        clearTimeout(saveTimer);
+        saveTimer = null;
+      }
       const { league, slot } = get();
       if (!league || !slot) return;
       try {

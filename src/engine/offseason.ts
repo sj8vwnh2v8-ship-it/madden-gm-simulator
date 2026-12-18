@@ -78,10 +78,10 @@ export function canExtend(league: League, p: Player): boolean {
 
 /** Deterministic per player and season: does he want to test the market rather than re-sign? */
 export function wantsToTestMarket(league: League, p: Player): boolean {
-  return roll(p, league.season, 97) < testMarketChance(league, p);
+  return roll(p, league.season + league.seed * 31, 97) < testMarketChance(league, p);
 }
 
-/** Deterministic 0..1 roll per player, season and purpose (so a decision doesn't change on reload). */
+/** Deterministic 0..1 roll per player, season (mixed with the league seed) and purpose, so a decision doesn't change on reload but differs between leagues. */
 function roll(p: Player, season: number, salt: number): number {
   let h = Math.imul(p.id ^ 0x9e3779b9, 0x85ebca6b);
   h ^= Math.imul((season * 7919 + salt) | 0, 0xc2b2ae35);
@@ -116,7 +116,7 @@ export function testMarketChance(league: League, p: Player): number {
 /** Why a CPU team lets a good player walk (or null to try to keep him). */
 export function teamMovesOn(league: League, p: Player, roster: Player[], rebuilding: boolean): string | null {
   const ask = resignAsk(league, p).apy;
-  const r = roll(p, league.season, 131);
+  const r = roll(p, league.season + league.seed * 31, 131);
   const younger = roster.find((x) => x.id !== p.id && x.pos === p.pos && !isExpiring(league, x) && x.age <= p.age - 3 && x.ovr >= p.ovr - 4);
   if (younger) return 'has a younger starter ready';
   if (rebuilding && p.age >= 29 && r < 0.65) return 'is rebuilding';
@@ -372,8 +372,9 @@ export function cpuCutOverpaid(league: League, team: Team) {
   for (const p of cands.slice(0, 3)) {
     if (counts[p.pos] <= ROSTER_MINIMUMS[p.pos]) continue;
     counts[p.pos]--;
+    const save = capSavingsIfCut(p, league.season);
     releasePlayer(league, p);
-    if (p.ovr >= 78) news(league, `${team.abbr} release ${p.pos} ${p.first} ${p.last} to save ${fmtM(capHit(p, league.season))}.`);
+    if (p.ovr >= 78) news(league, `${team.abbr} release ${p.pos} ${p.first} ${p.last} to save ${fmtM(save)}.`);
   }
 }
 

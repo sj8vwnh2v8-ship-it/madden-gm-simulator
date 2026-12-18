@@ -59,13 +59,27 @@ export function SettingsScreen() {
             <input type="checkbox" checked={s.salaryCap} onChange={(e) => set('salaryCap', e.target.checked)} />
           </div>
           <div style={{ marginTop: 10 }}>
-            <div className="small muted" style={{ marginBottom: 6 }}>Trade difficulty (used when trades arrive in Phase 2)</div>
+            <div className="small muted" style={{ marginBottom: 6 }}>Trade difficulty: how much extra value CPU teams want from you</div>
             <Segmented value={s.tradeDifficulty} onChange={(v) => set('tradeDifficulty', v)} options={(['Easy', 'Normal', 'Hard'] as const).map((v) => ({ value: v, label: v }))} />
+          </div>
+          <div className="switch-row">
+            <span>
+              Trade deadline
+              <div className="small muted">On: no trades after Week {CONFIG.trade.deadlineWeek - 1}'s games until the new league year</div>
+            </span>
+            <input type="checkbox" checked={s.tradeDeadline !== false} onChange={(e) => set('tradeDeadline', e.target.checked)} />
+          </div>
+          <div className="switch-row">
+            <span>
+              Draft class strength
+              <div className="small muted">{s.draftClassStrength > 0 ? `Strong (+${s.draftClassStrength})` : s.draftClassStrength < 0 ? `Weak (${s.draftClassStrength})` : 'Normal'}: applies to generated classes</div>
+            </span>
+            <input type="range" min={-4} max={4} step={1} value={s.draftClassStrength ?? 0} onChange={(e) => set('draftClassStrength', Number(e.target.value))} />
           </div>
         </Card>
         <Card title="Roster data">
           <p className="small muted" style={{ marginTop: 0 }}>
-            Export rosters as a CSV spreadsheet, fix names, ratings or contracts, and import it back. Every team in the file gets exactly the players listed: existing players are matched by name and keep their stats; players
+            Accepts this game's roster CSV or an nflverse roster file (e.g. roster_2026.csv). Export rosters as a CSV spreadsheet, fix names, ratings or contracts, and import it back. Every team in the file gets exactly the players listed: existing players are matched by name and keep their stats; players
             left out become free agents. Ratings are approximate.
           </p>
           <div className="btn-col">
@@ -94,7 +108,7 @@ export function SettingsScreen() {
                   out = withRng(l, (rng) => importRosterCsv(l, text, rng));
                 });
                 const r = out as ReturnType<typeof importRosterCsv> | null;
-                if (r) setMsg({ text: r.teams.length ? `${r.teams.length} team(s): ${r.teams.join(', ')}. Updated ${r.updated} players (stats kept), added ${r.added} new, moved ${r.removed} to free agency.` : 'No valid rows found.', errors: r.errors });
+                if (r) setMsg({ text: r.teams.length ? `${r.teams.length} team(s): ${r.teams.join(', ')}. Updated ${r.updated} players (stats kept), added ${r.added} new, moved ${r.removed} to free agency.${r.skipped ? ` Skipped ${r.skipped} rows for released, retired or inactive players.` : ''}${r.reserve ? ` Left ${r.reserve} injured-reserve players off full 53-man rosters.` : ''}` : 'No valid rows found.', errors: r.errors });
               }}
             />
             <button className="btn block" onClick={() => rosterFile.current?.click()}>
@@ -102,13 +116,13 @@ export function SettingsScreen() {
             </button>
           </div>
         </Card>
-        <Card title={`Draft class (${league.draftYear})`}>
+        <Card title="Next Year's Draft Class">
           <p className="small muted" style={{ marginTop: 0 }}>
-            Columns: name, pos, college, age, ovr, pot, dev. Imported classes are filled out to {CONFIG.draft.classSize} with generated prospects. Later classes are generated.
+            The next draft is the {league.draftYear} class. Import a CSV for whichever class is next (2027, 2028, and so on): it replaces the upcoming class. Columns: name, pos, college, age, ovr, pot, dev. Imported classes are filled out to {CONFIG.draft.classSize} with generated prospects. Classes you don't import are generated.
           </p>
           <div className="btn-col">
             <button className="btn block" onClick={() => navigate({ name: 'draftClass' })}>
-              View draft class
+              View next year's draft class
             </button>
             <button className="btn block" onClick={() => downloadText(`draft-class-${league.draftYear}.csv`, exportDraftClass(league))}>
               Export draft class (.csv)
@@ -123,7 +137,7 @@ export function SettingsScreen() {
                 e.target.value = '';
                 if (!f) return;
                 const text = await f.text();
-                if (!confirm(`Replace the ${league.draftYear} draft class with ${f.name}?`)) return;
+                if (!confirm(`Replace next year's draft class (${league.draftYear}) with ${f.name}?`)) return;
                 let out: ReturnType<typeof importDraftClass> | null = null;
                 mutate((l) => {
                   out = withRng(l, (rng) => importDraftClass(l, rng, text));
@@ -153,7 +167,7 @@ export function SettingsScreen() {
           </Card>
         )}
         <Card title="Coming later">
-          <p className="small muted">Trade deadline toggle, draft class strength and a fantasy draft start arrive in later phases (see the roadmap).</p>
+          <p className="small muted">A fantasy draft start, coaches and awards arrive in later phases (see the roadmap).</p>
         </Card>
       </div>
     </>
