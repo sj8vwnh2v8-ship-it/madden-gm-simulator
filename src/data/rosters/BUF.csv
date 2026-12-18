@@ -2,7 +2,7 @@
 # status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Josh Allen,30,8,97,X,2018-1-7,55,6,2025,55
+53,QB,Josh Allen,30,8,99,X,2018-1-7,55,6,2025,55
 53,QB,Kyle Allen,30,8,63,,2018-UDFA,,,,
 53,HB,James Cook,26,4,89,S,2022-2-63,11.5,4,2025,10
 53,HB,Ray Davis,26,2,72,,2024-4-128,,,,
@@ -11,21 +11,21 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,WR,DJ Moore,29,8,82,,2018-1-24,27.5,4,2025,21
 53,WR,Keon Coleman,23,2,77,,2024-2-33,,,,
 53,WR,Josh Palmer,26,5,73,,2021-3-77,,,,
-53,WR,Skyler Bell,24,0,59,,2026-4-125,,,,
+53,WR,Skyler Bell,24,0,62,,2026-4-125,,,,
 53,TE,Dalton Kincaid,26,3,82,,2023-1-25,,,,
 53,TE,Dawson Knox,29,7,76,,2019-3-96,13,4,2022,15
 53,TE,Jackson Hawes,25,1,65,,2024-5-160,,,,
 53,TE,Keleki Latu,24,1,58,,2025-UDFA,,,,
 53,LT,Dion Dawkins,32,9,87,,2017-2-63,20,3,2024,24
 53,LT,Tylan Grable,26,2,61,,2024-7-204,,,,
-53,LG,Ar'maj Reed-Adams,24,0,57,,2026-7-241,,,,
+53,LG,Ar'maj Reed-Adams,24,0,59,,2026-7-241,,,,
 53,C,Connor McGovern,28,7,81,,2019-3-92,11.5,3,2025,8
 53,C,Lloyd Cushenberry,28,6,77,,2020-3-83,12.5,4,2024,10
 53,C,Austin Corbett,30,8,73,,2018-1-33,,,,
 53,RG,O'Cyrus Torrence,26,3,83,,2023-2-59,,,,
 53,RG,Alec Anderson,26,4,65,,2022-UDFA,,,,
 53,RT,Spencer Brown,28,5,81,,2021-3-93,15.5,4,2025,12
-53,RT,Jude Bowry,23,0,59,,2026-4-102,,,,
+53,RT,Jude Bowry,23,0,62,,2026-4-102,,,,
 53,LE,Greg Rousseau,26,5,84,,2021-1-30,20,4,2025,30
 53,LE,Landon Jackson,23,1,71,,2025-3-72,,,,
 53,RE,Bradley Chubb,30,8,78,,2018-1-5,22,4,2023,20
@@ -40,23 +40,23 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,LOLB,Javon Solomon,25,2,61,,2024-6-168,,,,
 53,MLB,Terrel Bernard,27,4,83,,2022-3-89,,,,
 53,MLB,Joe Andreessen,26,2,60,,2024-UDFA,,,,
-53,MLB,Kaleb Elarms-Orr,23,0,59,,2026-4-126,,,,
-53,ROLB,TJ Parker,21,0,65,,2026-2-35,,,,
+53,MLB,Kaleb Elarms-Orr,23,0,62,,2026-4-126,,,,
+53,ROLB,TJ Parker,21,0,70,,2026-2-35,,,,
 53,CB,Christian Benford,25,4,85,,2022-6-185,17.9,4,2025,20
 53,CB,Maxwell Hairston,23,1,76,,2025-1-30,,,,
 53,CB,C.J. Gardner-Johnson,28,7,70,,2019-4-105,,,,
 53,CB,Dee Alford,28,6,70,,2020-UDFA,,,,
-53,CB,Davison Igbinosun,22,0,65,,2026-2-62,,,,
+53,CB,Davison Igbinosun,22,0,70,,2026-2-62,,,,
 53,FS,Cole Bishop,23,2,75,,2024-2-60,,,,
 53,FS,Damar Hamlin,28,5,69,,2021-6-212,,,,
 53,FS,Sam Franklin Jr.,30,6,67,,2020-UDFA,,,,
 53,FS,Jordan Hancock,23,1,59,,2025-6-170,,,,
-53,SS,Jalon Kilgore,21,0,57,,2026-6-167,,,,
+53,SS,Jalon Kilgore,21,0,59,,2026-6-167,,,,
 53,K,Tyler Bass,29,6,81,,2020-6-188,,,,
-53,P,Tommy Doman Jr.,24,0,57,,2026-7-239,,,,
+53,P,Tommy Doman Jr.,24,0,59,,2026-7-239,,,,
 53,LS,Reid Ferguson,32,10,71,,2016-UDFA,,,,
 IR,WR,Tyrell Shavers,27,3,64,,2023-UDFA,,,,
 IR,DT,Phidarian Mathis,28,4,74,,2022-2-47,,,,
-IR,DT,Zane Durant,22,0,57,,2026-6-181,,,,
+IR,DT,Zane Durant,22,0,59,,2026-6-181,,,,
 IR,MLB,Demetrius Flannigan-Fowles,29,7,67,,2019-UDFA,,,,
 IR,CB,Dorian Strong,24,1,59,,2025-6-177,,,,

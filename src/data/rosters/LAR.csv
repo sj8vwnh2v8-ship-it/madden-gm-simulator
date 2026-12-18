@@ -2,10 +2,10 @@
 # status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Matthew Stafford,38,17,86,,2009-1-1,40,2,2025,10
-53,QB,Ty Simpson,23,0,69,,2026-1-13,,,,
+53,QB,Matthew Stafford,38,17,99,,2009-1-1,40,2,2025,10
+53,QB,Ty Simpson,23,0,71,,2026-1-13,,,,
 53,QB,Stetson Bennett,28,3,58,,2023-4-128,,,,
-53,HB,Kyren Williams,26,4,86,,2022-5-164,11,3,2025,10
+53,HB,Kyren Williams,26,4,89,,2022-5-164,11,3,2025,10
 53,HB,Blake Corum,25,2,72,,2024-3-83,,,,
 53,HB,Ronnie Rivers,27,4,65,,2022-UDFA,,,,
 53,WR,Puka Nacua,25,3,94,X,2023-5-177,,,,
@@ -14,12 +14,12 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,WR,Jordan Whittington,25,2,68,,2024-6-213,,,,
 53,WR,Xavier Smith,28,3,62,,2023-UDFA,,,,
 53,WR,Konata Mumpfield,23,1,59,,2025-7-242,,,,
-53,WR,CJ Daniels,24,0,57,,2026-7-197,,,,
+53,WR,CJ Daniels,24,0,59,,2026-7-197,,,,
 53,TE,Tyler Higbee,33,10,74,,2016-4-110,,,,
 53,TE,Terrance Ferguson,23,1,72,,2025-2-46,,,,
 53,TE,Colby Parkinson,27,6,70,,2020-4-133,,,,
 53,TE,Davis Allen,25,3,66,,2023-5-175,,,,
-53,TE,Max Klare,23,0,65,,2026-2-61,,,,
+53,TE,Max Klare,23,0,70,,2026-2-61,,,,
 53,LT,Alaric Jackson,28,5,80,,2021-UDFA,19,3,2025,15
 53,LT,David Quessenberry,36,13,61,,2013-6-176,,,,
 53,LG,Steve Avila,26,3,79,,2023-2-36,,,,
@@ -31,7 +31,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,RT,Warren McClendon,25,3,68,,2023-5-174,,,,
 53,LE,Byron Young,28,3,84,,2023-3-77,,,,
 53,LE,Josaiah Stewart,23,1,68,,2025-3-90,,,,
-53,RE,Myles Garrett,30,9,97,X,2017-1-1,40,4,2025,40
+53,RE,Myles Garrett,30,9,99,X,2017-1-1,40,4,2025,40
 53,DT,Kobie Turner,27,3,86,,2023-3-89,,,,
 53,DT,Poona Ford,30,8,82,,2018-UDFA,,,,
 53,DT,Braden Fiske,26,2,76,,2024-2-39,,,,
@@ -43,7 +43,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,MLB,Shaun Dolac,24,1,58,,2025-UDFA,,,,
 53,ROLB,Omar Speights,25,2,70,,2024-UDFA,,,,
 53,ROLB,Wesley Bailey,25,0,56,,2026-UDFA,,,,
-53,CB,Trent McDuffie,25,4,91,S,2022-1-21,,,,
+53,CB,Trent McDuffie,25,4,94,S,2022-1-21,,,,
 53,CB,Jaylen Watson,27,4,77,,2022-7-243,,,,
 53,CB,Emmanuel Forbes Jr.,25,3,70,,2023-1-16,,,,
 53,CB,Josh Wallace,26,2,60,,2024-UDFA,,,,
@@ -56,7 +56,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,LS,Joe Cardona,34,11,67,,2015-5-166,,,,
 IR,QB,Matthew Caldwell,23,0,56,,2026-UDFA,,,,
 IR,LG,Justin Dedich,26,2,64,,2024-UDFA,,,,
-IR,RT,Keagen Trost,25,0,62,,2026-3-93,,,,
+IR,RT,Keagen Trost,25,0,66,,2026-3-93,,,,
 IR,LE,Daniel Rickert,24,0,56,,2026-UDFA,,,,
 IR,LOLB,Eddie Walls III,24,0,56,,2026-UDFA,,,,
 IR,ROLB,Keir Thomas,28,4,65,,2022-UDFA,,,,

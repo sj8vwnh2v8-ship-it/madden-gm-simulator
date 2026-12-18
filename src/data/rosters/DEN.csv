@@ -2,30 +2,30 @@
 # status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Bo Nix,26,2,85,S,2024-1-12,,,,
+53,QB,Bo Nix,26,2,81,S,2024-1-12,,,,
 53,QB,Sam Ehlinger,27,5,68,,2021-7-218,,,,
 53,QB,Jarrett Stidham,30,7,65,,2019-4-133,,,,
 53,HB,J.K. Dobbins,27,6,80,,2020-2-55,,,,
 53,HB,RJ Harvey,25,1,77,,2025-2-60,,,,
 53,HB,Tyler Badie,27,4,66,,2022-7-196,,,,
-53,HB,Jonah Coleman,23,0,59,,2026-4-108,,,,
+53,HB,Jonah Coleman,23,0,73,,2026-4-108,,,,
 53,WR,Courtland Sutton,30,8,85,,2018-2-40,23,4,2025,20
 53,WR,Jaylen Waddle,27,5,85,,2021-1-6,28.3,3,2024,22
 53,WR,Marvin Mims Jr.,24,3,77,,2023-2-63,,,,
 53,WR,Troy Franklin,23,2,75,,2024-4-102,,,,
-53,WR,Pat Bryant,23,1,69,,2025-3-74,,,,
+53,WR,Pat Bryant,23,1,72,,2025-3-74,,,,
 53,WR,Lil'Jordan Humphrey,28,7,62,,2019-UDFA,,,,
 53,TE,Evan Engram,31,9,79,,2017-1-23,16.5,2,2025,10
 53,TE,Adam Trautman,29,6,69,,2020-3-105,,,,
 53,TE,Nate Adkins,27,3,65,,2023-UDFA,,,,
-53,TE,Dallen Bentley,25,0,57,,2026-7-256,,,,
+53,TE,Dallen Bentley,25,0,59,,2026-7-256,,,,
 53,LT,Garett Bolles,34,9,85,,2017-1-20,20,4,2024,16
 53,LT,Matt Peart,29,6,67,,2020-3-99,,,,
 53,LG,Ben Powers,29,7,84,,2019-4-123,13,4,2023,10
 53,C,Luke Wattenberg,28,4,79,,2020-5-171,,,,
 53,C,Alex Forsyth,27,3,63,,2023-7-257,,,,
 53,RG,Quinn Meinerz,27,5,91,S,2021-3-98,20,4,2024,20
-53,RG,Kage Casey,22,0,59,,2026-4-111,,,,
+53,RG,Kage Casey,22,0,62,,2026-4-111,,,,
 53,RT,Mike McGlinchey,31,8,83,,2018-1-9,17.5,5,2023,25
 53,RT,Alex Palczewski,27,3,65,,2023-UDFA,,,,
 53,LE,Zach Allen,29,7,89,,2019-3-65,25.5,4,2024,25
@@ -36,17 +36,17 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,RE,Jordan Jackson,28,4,66,,2022-7-194,,,,
 53,DT,D.J. Jones,31,9,80,,2016-6-198,,,,
 53,DT,Malcolm Roach,28,6,73,,2020-UDFA,,,,
-53,DT,Tyler Onyedim,23,0,62,,2026-3-66,,,,
+53,DT,Tyler Onyedim,23,0,66,,2026-3-66,,,,
 53,LOLB,Jonah Elliss,23,2,66,,2024-3-76,,,,
 53,MLB,Alex Singleton,32,11,79,,2015-UDFA,,,,
 53,MLB,Karene Reid,26,1,58,,2025-UDFA,,,,
 53,MLB,Jordan Turner,24,1,58,,2025-UDFA,,,,
 53,ROLB,Justin Strnad,30,6,71,,2020-5-178,,,,
 53,ROLB,Que Robinson,25,1,61,,2025-5-134,,,,
-53,CB,Pat Surtain II,26,5,83,,2021-1-9,,,,
-53,CB,Riley Moss,26,3,80,,2023-3-83,,,,
+53,CB,Pat Surtain II,26,5,97,,2021-1-9,,,,
+53,CB,Riley Moss,26,3,77,,2023-3-83,,,,
 53,CB,Ja'Quan McMillian,26,4,77,,2022-UDFA,,,,
-53,CB,Jahdae Barron,24,1,77,,2025-1-20,,,,
+53,CB,Jahdae Barron,24,1,75,,2025-1-20,,,,
 53,CB,Kris Abrams-Draine,24,2,65,,2024-5-145,,,,
 53,FS,Brandon Jones,28,6,77,,2020-3-70,,,,
 53,FS,Devon Key,28,5,67,,2021-UDFA,,,,

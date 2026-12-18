@@ -72,8 +72,9 @@ export function isNflverseRoster(header: string[]): boolean {
 
 /** Rough OVR for a real player with no ratings in the file: draft slot, years in the league, age. */
 export function estimateOvr(pick: number | undefined, exp: number, age: number, pos: Pos): number {
-  const start = pick === undefined ? 56 : pick <= 10 ? 72 : pick <= 32 ? 69 : pick <= 64 ? 65 : pick <= 100 ? 62 : pick <= 160 ? 59 : 57;
-  let ovr = start + Math.min(exp, 5) * 2.2;
+  // Calibrated to Madden 27 rookie ratings: top-10 picks ~78-82, late firsts ~75, QBs a few lower.
+  const start = (pick === undefined ? 56 : pick <= 10 ? 78 : pick <= 32 ? 75 : pick <= 64 ? 70 : pick <= 100 ? 66 : pick <= 160 ? 62 : 59) - (pos === 'QB' && pick !== undefined && pick <= 64 ? 4 : 0);
+  let ovr = start + Math.min(exp, 5) * 1.8;
   if (exp >= 3) ovr = Math.max(ovr, 64); // still in the league after three years
   if (age > 31 && pos !== 'K' && pos !== 'P' && pos !== 'LS') ovr -= (age - 31) * 1.5;
   return Math.round(Math.max(50, Math.min(84, ovr)));

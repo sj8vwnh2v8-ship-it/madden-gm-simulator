@@ -2,33 +2,33 @@
 # status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Jalen Hurts,28,6,89,S,2020-2-53,51,5,2023,23.3
+53,QB,Jalen Hurts,28,6,82,S,2020-2-53,51,5,2023,23.3
 53,QB,Tanner McKee,26,3,70,,2023-6-188,,,,
 53,QB,Andy Dalton,38,15,65,,2011-2-35,,,,
-53,QB,Cole Payton,23,0,57,,2026-6-178,,,,
-53,HB,Saquon Barkley,29,8,95,X,2018-1-2,20.6,4,2025,36
+53,QB,Cole Payton,23,0,59,,2026-6-178,,,,
+53,HB,Saquon Barkley,29,8,92,X,2018-1-2,20.6,4,2025,36
 53,HB,Will Shipley,24,2,72,,2024-4-127,,,,
 53,HB,Tank Bigsby,24,3,69,,2023-3-88,,,,
 53,WR,DeVonta Smith,27,5,89,,2021-1-10,25,4,2024,20
 53,WR,Marquise Brown,29,7,80,,2019-1-25,,,,
 53,WR,Elijah Moore,26,5,73,,2021-2-34,,,,
 53,WR,Dontayvion Wicks,25,3,73,,2023-5-159,,,,
-53,WR,Makai Lemon,22,0,69,,2026-1-20,,,,
+53,WR,Makai Lemon,22,0,75,,2026-1-20,,,,
 53,WR,Darius Cooper,24,1,64,,2025-UDFA,,,,
-53,TE,Dallas Goedert,31,8,82,,2018-2-49,,,,
-53,TE,Eli Stowers,23,0,65,,2026-2-54,,,,
+53,TE,Dallas Goedert,31,8,89,,2018-2-49,,,,
+53,TE,Eli Stowers,23,0,70,,2026-2-54,,,,
 53,TE,E.J. Jenkins,27,3,64,,2023-UDFA,,,,
 53,TE,Johnny Mundt,31,9,61,,2017-UDFA,,,,
 53,LT,Jordan Mailata,29,8,94,S,2018-7-233,22,4,2024,25
 53,LG,Landon Dickerson,27,5,91,,2021-2-37,21,4,2024,20
-53,LG,Micah Morris,23,0,57,,2026-7-207,,,,
+53,LG,Micah Morris,23,0,59,,2026-7-207,,,,
 53,C,Cam Jurgens,27,4,86,,2022-2-51,18,4,2025,15
 53,C,Drew Kendall,24,1,66,,2025-5-168,,,,
 53,C,Willie Lampkin,24,1,58,,2025-UDFA,,,,
 53,RG,Tyler Steen,26,3,79,,2023-3-65,,,,
-53,RT,Lane Johnson,36,13,92,,2013-1-4,,,,
+53,RT,Lane Johnson,36,13,97,,2013-1-4,,,,
 53,RT,Fred Johnson,29,7,72,,2019-UDFA,,,,
-53,RT,Markel Bell,22,0,62,,2026-3-68,,,,
+53,RT,Markel Bell,22,0,66,,2026-3-68,,,,
 53,LE,Nolan Smith,25,3,82,,2023-1-30,,,,
 53,LE,Arnold Ebiketie,27,4,70,,2022-2-38,,,,
 53,RE,Jonathan Greenard,29,6,86,,2019-3-90,19,4,2024,20
@@ -38,7 +38,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,DT,Byron Young,25,3,84,,2023-3-77,,,,
 53,DT,Moro Ojomo,25,3,76,,2023-7-249,,,,
 53,DT,Ty Robinson,25,1,68,,2025-4-111,,,,
-53,LOLB,Zack Baun,29,6,90,,2020-3-74,17,3,2025,17
+53,LOLB,Zack Baun,29,6,92,,2020-3-74,17,3,2025,17
 53,MLB,Jihaad Campbell,22,1,78,,2025-1-31,,,,
 53,MLB,Jeremiah Trotter Jr.,23,2,70,,2024-5-155,,,,
 53,MLB,Smael Mondon Jr.,23,1,59,,2025-6-161,,,,

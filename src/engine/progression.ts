@@ -128,7 +128,7 @@ const OFFENSE = new Set(['QB', 'HB', 'FB', 'WR', 'TE', 'LT', 'LG', 'C', 'RG', 'R
  * past his prime gains a small step on his position's key ratings.
  * Returns players who improved this week.
  */
-export function weeklyXp(players: Player[], lines: Record<number, { gp?: number; gs?: number }>, focus: string, rng: Rng): Player[] {
+export function weeklyXp(players: Player[], lines: Record<number, { gp?: number; gs?: number }>, focus: string, rng: Rng, mult: (p: Player) => number = () => 1): Player[] {
   const c = CONFIG.xp;
   const out: Player[] = [];
   for (const p of players) {
@@ -136,7 +136,7 @@ export function weeklyXp(players: Player[], lines: Record<number, { gp?: number;
     let xp = (line?.gp ? c.perGame : 0) + (line?.gs ? c.perStart : 0) + (c.training[focus] ?? 0);
     const covered = focus === 'Offense' ? OFFENSE.has(p.pos) : focus === 'Defense' ? !OFFENSE.has(p.pos) && !['K', 'P', 'LS'].includes(p.pos) : focus === 'Young Players' ? p.age <= 25 : false;
     if (covered) xp += c.focusBonus;
-    p.xp = (p.xp ?? 0) + xp * (c.devMult[p.dev] ?? 1);
+    p.xp = (p.xp ?? 0) + xp * (c.devMult[p.dev] ?? 1) * mult(p);
     if (p.xp < c.threshold) continue;
     p.xp -= c.threshold;
     const peak = CONFIG.progression.peakAge[p.pos];

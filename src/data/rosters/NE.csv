@@ -2,9 +2,9 @@
 # status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Drake Maye,24,2,88,SS,2024-1-3,,,,
+53,QB,Drake Maye,24,2,92,SS,2024-1-3,,,,
 53,QB,Tommy DeVito,28,3,64,,2023-UDFA,,,,
-53,QB,Behren Morton,24,0,57,,2026-7-234,,,,
+53,QB,Behren Morton,24,0,59,,2026-7-234,,,,
 53,HB,TreVeyon Henderson,23,1,80,S,2025-2-38,,,,
 53,HB,Rhamondre Stevenson,28,5,77,,2021-4-120,9,4,2024,6
 53,HB,Corey Kiner,24,1,58,,2025-UDFA,,,,
@@ -15,18 +15,18 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,WR,Kyle Williams,23,1,72,,2025-3-69,,,,
 53,WR,Mack Hollins,32,9,70,,2017-4-118,,,,
 53,WR,Efton Chism III,24,1,64,,2025-UDFA,,,,
-53,TE,Hunter Henry,31,10,80,,2016-2-35,,,,
-53,TE,Eli Raridon,22,0,62,,2026-3-95,,,,
+53,TE,Hunter Henry,31,10,86,,2016-2-35,,,,
+53,TE,Eli Raridon,22,0,66,,2026-3-95,,,,
 53,TE,Tanner Arkin,23,0,56,,2026-UDFA,,,,
 53,LT,Will Campbell,22,1,78,S,2025-1-4,,,,
-53,LT,Dametrious Crownover,24,0,57,,2026-7-196,,,,
+53,LT,Dametrious Crownover,24,0,59,,2026-7-196,,,,
 53,C,Jared Wilson,23,1,72,,2025-3-95,,,,
 53,C,Ben Brown,28,4,64,,2022-UDFA,,,,
 53,RG,Mike Onwenu,28,6,82,,2020-6-182,19,3,2024,15
 53,RG,Alijah Vera-Tucker,27,5,79,,2021-1-14,,,,
 53,RG,Greg Van Roten,36,14,70,,2012-UDFA,,,,
 53,RT,Morgan Moses,35,12,77,,2014-3-66,8,3,2025,6
-53,RT,Caleb Lomu,21,0,69,,2026-1-28,,,,
+53,RT,Caleb Lomu,21,0,75,,2026-1-28,,,,
 53,RT,Walter Rouse,25,2,61,,2024-6-177,,,,
 53,LE,Dre'Mont Jones,29,7,75,,2019-3-71,,,,
 53,DT,Milton Williams,27,5,85,,2021-3-73,26,4,2025,30
@@ -34,19 +34,19 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,DT,Joshua Farmer,23,1,66,,2025-4-137,,,,
 53,DT,Cory Durden,27,3,64,,2023-UDFA,,,,
 53,DT,Leonard Taylor III,24,2,60,,2024-UDFA,,,,
-53,LOLB,Gabe Jacas,22,0,65,,2026-2-55,,,,
+53,LOLB,Gabe Jacas,22,0,70,,2026-2-55,,,,
 53,LOLB,Elijah Ponder,24,1,58,,2025-UDFA,,,,
 53,MLB,Robert Spillane,30,8,81,,2018-UDFA,11,3,2025,7
 53,MLB,Christian Elliss,27,5,72,,2021-UDFA,,,,
 53,MLB,K.J. Britt,27,5,67,,2021-5-176,,,,
-53,MLB,Namdi Obiazor,24,0,57,,2026-7-212,,,,
+53,MLB,Namdi Obiazor,24,0,59,,2026-7-212,,,,
 53,MLB,Khalil Jacobs,22,0,56,,2026-UDFA,,,,
-53,ROLB,Quintayvious Hutchins,23,0,57,,2026-7-247,,,,
-53,CB,Christian Gonzalez,24,3,90,SS,2023-1-17,,,,
+53,ROLB,Quintayvious Hutchins,23,0,59,,2026-7-247,,,,
+53,CB,Christian Gonzalez,24,3,98,SS,2023-1-17,,,,
 53,CB,Carlton Davis,29,8,80,,2018-2-63,18,3,2025,13
 53,CB,Marcus Jones,27,4,76,,2022-3-85,,,,
 53,CB,Charles Woods,26,2,63,,2024-UDFA,,,,
-53,CB,Karon Prunty,24,0,57,,2026-6-171,,,,
+53,CB,Karon Prunty,24,0,59,,2026-6-171,,,,
 53,CB,Channing Canada,24,0,56,,2026-UDFA,,,,
 53,FS,Kevin Byard,33,10,82,,2016-3-64,,,,
 53,FS,Jaylen Reed,23,1,72,,2025-6-187,,,,

@@ -1,4 +1,5 @@
 import { CONFIG, capForSeason } from '../config';
+import { coachDevMult } from './coaches';
 import type { Rng } from './rng';
 import {
   buildContract,
@@ -502,7 +503,7 @@ export function finishOffseason(league: League, rng: Rng) {
   for (const p of Object.values(league.players)) {
     if (p.retired || p.yearsPro === 0) continue;
     devTraitChange(p, season - 1, rng);
-    const delta = progressPlayer(p, rng, league.settings.progressionSpeed * CONFIG.progression.speed, season - 1);
+    const delta = progressPlayer(p, rng, league.settings.progressionSpeed * CONFIG.progression.speed * (p.age < CONFIG.progression.peakAge[p.pos] ? coachDevMult(league, p) : 1), season - 1);
     p.age++;
     if (p.teamId === user && Math.abs(delta) >= 4) news(league, `${p.pos} ${p.first} ${p.last} ${delta > 0 ? 'improved' : 'declined'} to ${p.ovr} OVR (${delta > 0 ? '+' : ''}${delta}).`);
   }

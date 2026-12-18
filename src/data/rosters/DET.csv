@@ -4,7 +4,7 @@
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,QB,Jared Goff,31,10,88,,2016-1-1,53,4,2024,73
 53,QB,Joshua Dobbs,31,9,66,,2017-4-135,,,,
-53,HB,Jahmyr Gibbs,24,3,95,X,2023-1-12,,,,
+53,HB,Jahmyr Gibbs,24,3,98,X,2023-1-12,,,,
 53,HB,Isiah Pacheco,27,4,78,,2022-7-251,,,,
 53,HB,Sione Vaki,25,2,65,,2024-4-132,,,,
 53,HB,Jacob Saylors,26,3,64,,2023-UDFA,,,,
@@ -24,7 +24,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,RG,Miles Frazier,24,1,59,,2025-6-171,,,,
 53,RT,Penei Sewell,25,5,98,X,2021-1-7,28,4,2024,25
 53,RT,Larry Borom,27,5,70,,2021-5-151,,,,
-53,RT,Blake Miller,22,0,69,,2026-1-17,,,,
+53,RT,Blake Miller,22,0,75,,2026-1-17,,,,
 53,LE,Ahmed Hassanein,24,1,59,,2025-7-196,,,,
 53,RE,Aidan Hutchinson,26,4,95,X,2022-1-2,45,4,2025,45
 53,RE,Levi Onwuzurike,28,5,76,,2021-2-41,,,,
@@ -34,12 +34,12 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,DT,Alim McNeill,26,5,81,,2022-3-97,24.25,4,2024,20
 53,DT,Tyleik Williams,23,1,75,,2025-1-28,,,,
 53,DT,Mekhi Wingo,23,2,61,,2024-6-189,,,,
-53,DT,Skyler Gill-Howard,23,0,57,,2026-7-205,,,,
+53,DT,Skyler Gill-Howard,23,0,59,,2026-7-205,,,,
 53,LOLB,Devin White,28,7,71,,2019-1-5,,,,
-53,LOLB,Derrick Moore,23,0,65,,2026-2-44,,,,
+53,LOLB,Derrick Moore,23,0,70,,2026-2-44,,,,
 53,MLB,Jack Campbell,26,3,89,S,2023-1-18,,,,
 53,MLB,Malcolm Rodriguez,27,4,69,,2022-6-188,,,,
-53,MLB,Jimmy Rolder,22,0,59,,2026-4-118,,,,
+53,MLB,Jimmy Rolder,22,0,62,,2026-4-118,,,,
 53,ROLB,Derrick Barnes,27,5,79,,2021-4-113,10,3,2025,10
 53,ROLB,Trevor Nowaske,27,3,64,,2023-UDFA,,,,
 53,CB,D.J. Reed,29,8,83,,2017-5-142,16,3,2025,14
@@ -47,7 +47,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,CB,Khalil Dorsey,28,6,67,,2020-UDFA,,,,
 53,CB,Ennis Rakestraw Jr.,24,2,67,,2024-2-61,,,,
 53,CB,Rock Ya-Sin,30,7,65,,2019-2-34,,,,
-53,CB,Keith Abney II,21,0,59,,2026-5-157,,,,
+53,CB,Keith Abney II,21,0,62,,2026-5-157,,,,
 53,FS,Thomas Harper,25,2,60,,2024-UDFA,,,,
 53,SS,Chuck Clark,31,9,71,,2017-6-186,,,,
 53,SS,Christian Izien,26,3,70,,2023-UDFA,,,,
@@ -55,7 +55,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,K,Jake Bates,27,3,83,,2023-UDFA,,,,
 53,P,Jack Fox,30,7,83,,2019-UDFA,,,,
 53,LS,Hogan Hatten,26,2,65,,2024-UDFA,,,,
-IR,WR,Kendrick Law,22,0,57,,2026-6-168,,,,
+IR,WR,Kendrick Law,22,0,59,,2026-6-168,,,,
 IR,LT,Giovanni Manu,25,2,65,,2024-4-126,,,,
 IR,C,Cade Mays,27,4,69,,2022-6-199,,,,
 IR,LE,Payton Turner,27,5,80,,2021-1-28,,,,

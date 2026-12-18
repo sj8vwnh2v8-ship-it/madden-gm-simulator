@@ -2,42 +2,42 @@
 # status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).
 # draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
-53,QB,Joe Burrow,29,6,93,X,2020-1-1,55,5,2023,40
+53,QB,Joe Burrow,29,6,97,X,2020-1-1,55,5,2023,40
 53,QB,Joe Flacco,41,18,65,,2008-1-18,,,,
 53,HB,Chase Brown,26,3,83,,2023-5-163,,,,
 53,HB,Samaje Perine,30,9,70,,2017-4-114,,,,
 53,HB,Tahj Brooks,24,1,66,,2025-6-193,,,,
-53,WR,Ja'Marr Chase,26,5,97,X,2021-1-5,40.25,4,2025,47.5
+53,WR,Ja'Marr Chase,26,5,99,X,2021-1-5,40.25,4,2025,47.5
 53,WR,Tee Higgins,27,6,88,,2020-2-33,28.75,4,2025,26
 53,WR,Andrei Iosivas,26,3,74,,2023-6-206,,,,
-53,WR,Colbie Young,24,0,59,,2026-5-140,,,,
+53,WR,Colbie Young,24,0,62,,2026-5-140,,,,
 53,WR,Ke'Shawn Williams,24,1,58,,2025-UDFA,,,,
 53,WR,Dohnte Meyers,26,0,56,,2026-UDFA,,,,
 53,TE,Mike Gesicki,30,8,74,,2018-2-42,,,,
 53,TE,Drew Sample,30,7,68,,2019-2-52,,,,
 53,TE,Erick All Jr.,25,2,68,,2024-4-115,,,,
 53,TE,Tanner Hudson,31,8,67,,2018-UDFA,,,,
-53,TE,Jack Endries,22,0,57,,2026-7-221,,,,
+53,TE,Jack Endries,22,0,59,,2026-7-221,,,,
 53,LT,Orlando Brown Jr.,30,8,79,,2018-3-83,16,4,2023,31
 53,LG,Dalton Risner,31,7,76,,2019-2-41,,,,
 53,LG,Dylan Fairchild,23,1,70,,2025-3-81,,,,
 53,LG,Jalen Rivers,23,1,62,,2025-5-153,,,,
 53,C,Ted Karras,33,10,77,,2015-6-221,,,,
-53,C,Connor Lew,21,0,59,,2026-4-128,,,,
+53,C,Connor Lew,21,0,62,,2026-4-128,,,,
 53,C,Jacob Bayer,23,1,58,,2025-UDFA,,,,
 53,RT,Amarius Mims,23,2,78,,2024-1-18,,,,
 53,RT,Javon Foster,26,2,63,,2024-4-114,,,,
 53,LE,Boye Mafe,27,4,78,,2022-2-40,,,,
 53,LE,Myles Murphy,24,3,74,,2023-1-28,,,,
 53,LE,Shemar Stewart,22,1,73,,2025-1-17,,,,
-53,LE,Cashius Howell,23,0,65,,2026-2-41,,,,
+53,LE,Cashius Howell,23,0,70,,2026-2-41,,,,
 53,LE,Cedric Johnson,23,2,61,,2024-7-214,,,,
 53,DT,Dexter Lawrence,28,7,93,S,2019-1-17,22.5,4,2024,30
 53,DT,Jonathan Allen,31,9,80,,2017-1-17,17,3,2025,15
 53,DT,B.J. Hill,31,8,78,,2018-3-69,11,3,2024,8
 53,DT,Kris Jenkins Jr.,24,2,70,,2024-2-49,,,,
 53,DT,Tedarrell Slaton,28,5,68,,2021-6-173,,,,
-53,DT,Landon Robinson,23,0,57,,2026-7-226,,,,
+53,DT,Landon Robinson,23,0,59,,2026-7-226,,,,
 53,MLB,Oren Burks,31,8,73,,2018-3-88,,,,
 53,MLB,Barrett Carter,23,1,66,,2025-4-119,,,,
 53,MLB,Swayze Bozeman,27,2,60,,2024-UDFA,,,,
@@ -47,7 +47,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,CB,Josh Newton,25,2,66,,2024-5-149,,,,
 53,CB,D.J. Ivey,26,3,64,,2023-7-246,,,,
 53,CB,Jalen Davis,30,8,62,,2018-UDFA,,,,
-53,CB,Tacario Davis,22,0,62,,2026-3-72,,,,
+53,CB,Tacario Davis,22,0,66,,2026-3-72,,,,
 53,SS,Bryan Cook,26,4,79,,2022-2-62,,,,
 53,SS,Kyle Dugger,30,6,77,,2020-2-37,,,,
 53,SS,Jordan Battle,25,3,74,,2023-3-95,,,,
@@ -55,5 +55,5 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,K,Evan McPherson,27,5,82,,2021-5-149,,,,
 53,P,Ryan Rehkow,27,2,72,,2024-UDFA,,,,
 53,LS,William Wagner,25,1,58,,2025-UDFA,,,,
-IR,RG,Brian Parker II,22,0,57,,2026-6-189,,,,
+IR,RG,Brian Parker II,22,0,59,,2026-6-189,,,,
 IR,CB,Ja'Sir Taylor,27,4,66,,2022-7-214,,,,

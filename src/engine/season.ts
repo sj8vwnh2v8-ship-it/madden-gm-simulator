@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { coachDevMult, fillVacancies, openJobs, seasonEndCoaching, setExpectations } from './coaches';
 import { Rng } from './rng';
 import { simulateGame, type WatchPlay } from './sim';
 import { syncDepth } from './depth';
@@ -104,7 +105,7 @@ function playWeek(league: League, rng: Rng, week: number, preseason = false, opt
     for (const g of games) Object.assign(lines, league.boxScores[g.id]?.players ?? {});
     for (const team of league.teams) {
       const focus = team.id === league.userTeamId ? league.training : 'Balanced';
-      const up = weeklyXp(teamPlayers(league, team.id), lines, focus, rng);
+      const up = weeklyXp(teamPlayers(league, team.id), lines, focus, rng, (p) => coachDevMult(league, p));
       if (team.id === league.userTeamId && up.length)
         addNews(league, `Training: ${up.slice(0, 4).map((p) => `${p.pos} ${p.last} (${p.ovr})`).join(', ')}${up.length > 4 ? ` and ${up.length - 4} more` : ''} improved.`);
     }
@@ -184,7 +185,10 @@ export function attentionItems(league: League): Attention[] {
   }
   if (league.phase === 'preseason' && preseasonGamesLeft(league))
     items.push({ level: 'info', text: `Preseason: starters play about the first quarter, backups and rookies the rest. Results don't count.` });
+  if (league.fired) items.push({ level: 'block', text: `You were fired (approval ${league.approval}). Pick one of your job offers on the Coaches screen.` });
   if (league.phase === 'seasonEnd') {
+    const open = openJobs(league, team.id);
+    if (open.length) items.push({ level: 'info', text: `Open coaching job${open.length > 1 ? 's' : ''}: ${open.join(', ')}. Hire on the Coaches screen, or the best available will be hired for you.` });
     const expiring = roster.filter((p) => p.contract && contractEndSeason(p.contract) <= league.season);
     if (expiring.length) items.push({ level: 'info', text: `${expiring.length} contracts expire. You'll decide on them in the Re-Sign Players stage.` });
   }
@@ -249,6 +253,7 @@ export function advanceLabel(league: League): string {
 /** "Offseason Stage 2 of 7: Free Agency: Day 1 (Frenzy)" (empty outside the offseason). */
 export function stageLabel(league: League): string {
   const n = offseasonStage(league);
+  if (league.phase === 'seasonEnd') return 'Season Over: Awards and Coaching Changes';
   return n ? `Offseason Stage ${n} of ${OFFSEASON_STAGES.length}: ${OFFSEASON_STAGES[n - 1].name}` : '';
 }
 
@@ -284,6 +289,7 @@ export function advance(league: League, opts: AdvanceOptions = {}): void {
         cpuManageIr(league, (p) => keepScore(league, p), (p) => releasePlayer(league, p));
         cpuCutdown(league);
         weeklyTrades(league, rng);
+        setExpectations(league);
         league.phase = 'regular';
         league.week = 1;
         addNews(league, `The ${league.season} regular season is underway.`);
@@ -298,8 +304,10 @@ export function advance(league: League, opts: AdvanceOptions = {}): void {
       case 'playoffs':
         playWeek(league, rng, league.week, false, opts);
         nextPlayoffRound(league);
+        if ((league.phase as string) === 'seasonEnd') afterSuperBowl(league, rng);
         break;
       case 'seasonEnd':
+        fillVacancies(league, rng);
         beginLeagueYear(league, rng);
         break;
       case 'resign':
@@ -439,6 +447,18 @@ export function simToEndOfRegularSeason(league: League) {
 
 function newGame(league: League, home: number, away: number, week: number, round: PlayoffRound): Game {
   return { id: league.nextGameId++, season: league.season, week, home, away, played: false, round, neutral: round === 'Super Bowl' };
+}
+
+/** After the Super Bowl: coach records and levels, the owner's verdict, Black Monday. */
+function afterSuperBowl(league: League, rng: Rng) {
+  const a = seasonEndCoaching(league, rng);
+  league.news.push({
+    season: league.season,
+    week: league.week,
+    kind: 'coach',
+    team: league.userTeamId,
+    text: `Owner approval: ${a.before} → ${a.after}. ${a.reasons.join('; ')}.`,
+  });
 }
 
 function startPlayoffs(league: League) {

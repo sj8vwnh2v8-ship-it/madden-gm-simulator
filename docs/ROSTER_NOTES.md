@@ -53,7 +53,7 @@ League total: 1910 real players and 521 generated (including 512 generated pract
 
 ## Known gaps and approximations
 
-- Ratings are my estimates in the spirit of Madden-style overalls, not official numbers.
+- Ratings: about 60 star and rookie overalls match the published Madden NFL 27 launch ratings (docs/ratings/madden27-confirmed.txt, applied with `python3 src/dev/applyRatings.py docs/ratings/madden27-confirmed.txt`). The rest are estimates in the same spirit; rookies are estimated from draft slot on the Madden 27 rookie scale.
 - Contracts: salary per year, length, first season and signing bonus are approximate. Rows without a contract use the rookie scale (if drafted in the last 4 years) or an estimated market deal.
 - Draft slot numbers are approximate and only used for rookie-scale salaries.
 - The file lists 3-4 edge rushers as OLB and generic DE/T/G/S spots; the game moves them to LE/RE, LT/RT, LG/RG and FS/SS to fill both sides.

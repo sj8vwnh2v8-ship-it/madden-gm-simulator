@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { coachInjuryMult, coachUnitBonus } from './coaches';
 import { buildLineup, type Lineup } from './depth';
 import type { Rng } from './rng';
 import { attr } from './ratings';
@@ -68,9 +69,9 @@ export function qbStyle(qb: Player): QbStyle {
   };
 }
 
-function computeUnits(l: Lineup, form: number): Units {
+function computeUnits(l: Lineup, form: number, bonus: Partial<Record<string, number>> = {}): Units {
   const qb = l.QB;
-  return {
+  const u: Units = {
     qbAcc: (A(qb, 'SAC') + A(qb, 'MAC') + A(qb, 'DAC')) / 3 + form,
     qbAwr: A(qb, 'AWR') + form,
     qbSpd: A(qb, 'SPD'),
@@ -81,6 +82,8 @@ function computeUnits(l: Lineup, form: number): Units {
     runDef: avg([...l.DE, ...l.DT, ...l.LB].map(runStopper)) * 0.85 + avg(l.S.map(runStopper)) * 0.15 + form,
     coverage: avg(l.CB.map(cover)) * 0.55 + avg(l.S.map(cover)) * 0.3 + avg(l.LB.map(cover)) * 0.15 + form,
   };
+  for (const k in bonus) (u as unknown as Record<string, number>)[k] += bonus[k] ?? 0;
+  return u;
 }
 
 // ---------------------------------------------------------------------------
@@ -91,6 +94,8 @@ interface SideState {
   team: Team;
   lineup: Lineup;
   units: Units;
+  coach: Partial<Record<string, number>>;
+  injMult: number;
   form: number;
   stats: TeamGameStats;
   quarters: number[];
@@ -185,7 +190,8 @@ class GameSim {
       const team = league.teams[teamId];
       const lineup = buildLineup(league, team);
       const form = rng.normal(0, 2.2 * this.noise);
-      return { team, lineup, units: computeUnits(lineup, form), form, stats: emptyTeamStats(), quarters: [0, 0, 0, 0] };
+      const coach = coachUnitBonus(league, teamId);
+      return { team, lineup, units: computeUnits(lineup, form, coach), coach, injMult: coachInjuryMult(league, teamId), form, stats: emptyTeamStats(), quarters: [0, 0, 0, 0] };
     };
     this.sides = [mk(game.home), mk(game.away)];
     // Home-field edge.
@@ -292,7 +298,7 @@ class GameSim {
   // -- injuries ------------------------------------------------------------------
   maybeInjure(sideIdx: number, candidates: (Player | null | undefined)[]) {
     if (!this.injuryRate) return;
-    if (!this.rng.chance(this.injuryRate)) return;
+    if (!this.rng.chance(this.injuryRate * this.sides[sideIdx].injMult)) return;
     const ps = candidates.filter((p): p is Player => !!p && !p.injury);
     if (!ps.length) return;
     const p = this.rng.weighted(ps, ps.map((x) => (1.6 - A(x, 'INJ') / 100) * (1 + (CONFIG.injury.wearInjury * (x.wear ?? 0)) / 100)));
@@ -309,7 +315,7 @@ class GameSim {
   rebuildLineup(sideIdx: number) {
     const side = this.sides[sideIdx];
     side.lineup = buildLineup(this.league, side.team, this.benched ?? undefined);
-    side.units = computeUnits(side.lineup, side.form);
+    side.units = computeUnits(side.lineup, side.form, side.coach);
     if (sideIdx === 0) for (const k of Object.keys(side.units) as (keyof Units)[]) if (k !== 'qbSpd') side.units[k] += 0.8;
     for (const np of side.lineup.all) if (!this.players[np.id]?.gp) this.stat(np, 'gp', 1);
   }

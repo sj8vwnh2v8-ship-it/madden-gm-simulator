@@ -4,17 +4,17 @@
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,QB,Jayden Daniels,25,2,89,X,2024-1-2,,,,
 53,QB,Marcus Mariota,32,11,70,,2015-1-2,,,,
-53,QB,Athan Kaliakmanis,23,0,57,,2026-7-223,,,,
+53,QB,Athan Kaliakmanis,23,0,59,,2026-7-223,,,,
 53,HB,Rachaad White,27,4,76,,2022-3-91,,,,
 53,HB,Jacory Croskey-Merritt,25,1,76,,2025-7-245,,,,
-53,HB,Kaytron Allen,23,0,57,,2026-6-187,,,,
+53,HB,Kaytron Allen,23,0,59,,2026-6-187,,,,
 53,WR,Terry McLaurin,30,7,87,,2019-3-76,29,3,2025,20
 53,WR,Stefon Diggs,32,11,82,,2015-5-146,23,3,2025,16
 53,WR,Treylon Burks,26,4,78,,2022-1-18,,,,
 53,WR,Dyami Brown,26,5,71,,2021-3-82,,,,
 53,WR,Luke McCaffrey,25,2,68,,2024-3-100,,,,
 53,WR,Jaylin Lane,24,1,66,,2025-4-128,,,,
-53,WR,Antonio Williams,22,0,62,,2026-3-71,,,,
+53,WR,Antonio Williams,22,0,66,,2026-3-71,,,,
 53,TE,Chig Okonkwo,26,4,73,,2021-4-135,,,,
 53,TE,John Bates,28,5,66,,2021-4-124,,,,
 53,TE,Ben Sinnott,24,2,66,,2024-2-53,,,,
@@ -24,7 +24,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,LT,Andrew Wylie,32,9,66,,2017-UDFA,,,,
 53,LG,Nick Allegretti,30,7,68,,2019-7-216,,,,
 53,LG,Chris Paul,27,4,68,,2022-7-230,,,,
-53,C,Matt Gulbin,23,0,57,,2026-7-209,,,,
+53,C,Matt Gulbin,23,0,59,,2026-7-209,,,,
 53,RG,Sam Cosmi,27,5,82,,2021-2-51,18.5,4,2024,15
 53,RG,Tanoa Togiai,25,0,56,,2026-UDFA,,,,
 53,RT,Brandon Coleman,25,2,75,,2024-3-67,,,,
@@ -40,10 +40,10 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,LOLB,Leo Chenal,25,4,77,,2022-3-103,,,,
 53,LOLB,Javontae Jean-Baptiste,26,2,61,,2024-7-222,,,,
 53,MLB,Frankie Luvu,29,8,84,,2018-UDFA,11,3,2024,8
-53,MLB,Sonny Styles,21,0,72,,2026-1-7,,,,
+53,MLB,Sonny Styles,21,0,78,,2026-1-7,,,,
 53,MLB,Kain Medrano,25,1,59,,2025-7-205,,,,
 53,ROLB,Jordan Magee,25,2,66,,2024-5-139,,,,
-53,ROLB,Joshua Josephs,22,0,59,,2026-5-147,,,,
+53,ROLB,Joshua Josephs,22,0,62,,2026-5-147,,,,
 53,CB,Mike Sainristil,25,2,79,,2024-2-50,,,,
 53,CB,Amik Robertson,28,6,75,,2020-4-139,,,,
 53,CB,Rasul Douglas,32,9,72,,2017-4-99,,,,

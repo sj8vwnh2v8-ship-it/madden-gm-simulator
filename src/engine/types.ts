@@ -135,6 +135,8 @@ export interface Coach {
   playoffW: number;
   titles: number;
   since: number; // season hired by the current team
+  real?: boolean;
+  retired?: boolean;
 }
 
 export type NewsKind = 'trade' | 'signing' | 'release' | 'injury' | 'coach' | 'award' | 'record' | 'draft' | 'contract' | 'morale' | 'game' | 'general';
@@ -435,4 +437,5 @@ export interface League {
   records: LeagueRecords;
   negotiations: Record<number, Negotiation>;
   fantasy: FantasyDraft | null;
+  expectedWins?: Record<number, number>; // owner's expectation this season, set at Week 1
 }

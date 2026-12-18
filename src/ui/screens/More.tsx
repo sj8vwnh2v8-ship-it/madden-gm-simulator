@@ -8,6 +8,7 @@ export function MoreScreen() {
   const closeGame = useGame((s) => s.closeGame);
   const saveNow = useGame((s) => s.saveNow);
   const items: { label: string; sub: string; route: Route }[] = [
+    { label: 'Coaches', sub: 'Your staff, owner approval, hiring and firing', route: { name: 'coaches' } },
     { label: 'Cap Sheet', sub: 'This year and the next four', route: { name: 'cap' } },
     { label: 'Scouting', sub: 'Scouts, regions, focus prospects and your board', route: { name: 'scouting' } },
     { label: 'Draft Room', sub: 'The live draft and your picks', route: { name: 'draftRoom' } },

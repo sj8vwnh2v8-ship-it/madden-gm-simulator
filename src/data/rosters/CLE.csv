@@ -4,30 +4,30 @@
 status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,QB,Shedeur Sanders,24,1,70,,2025-5-144,,,,
 53,QB,Deshaun Watson,30,9,63,,2017-1-12,46,5,2022,44.97
-53,QB,Taylen Green,23,0,57,,2026-6-182,,,,
+53,QB,Taylen Green,23,0,59,,2026-6-182,,,,
 53,HB,Quinshon Judkins,22,1,78,,2025-2-36,,,,
 53,HB,Dylan Sampson,21,1,69,,2025-4-126,,,,
 53,HB,Raheim Sanders,24,1,58,,2025-UDFA,,,,
 53,FB,Michael Burton,34,11,64,,2015-6-168,,,,
 53,WR,Jerry Jeudy,27,6,79,,2020-1-15,17.5,3,2025,15
-53,WR,KC Concepcion,21,0,69,,2026-1-24,,,,
+53,WR,KC Concepcion,21,0,75,,2026-1-24,,,,
 53,WR,Isaiah Bond,22,1,67,,2025-UDFA,,,,
 53,WR,Malachi Corley,24,2,66,,2024-3-65,,,,
 53,WR,Tylan Wallace,27,5,65,,2021-4-131,,,,
-53,WR,Denzel Boston,22,0,65,,2026-2-39,,,,
+53,WR,Denzel Boston,22,0,70,,2026-2-39,,,,
 53,TE,Harold Fannin Jr.,22,1,75,,2025-3-67,,,,
 53,TE,Blake Whiteheart,26,3,61,,2023-UDFA,,,,
-53,TE,Carsen Ryan,23,0,57,,2026-7-248,,,,
-53,LT,Spencer Fano,21,0,72,,2026-1-9,,,,
+53,TE,Carsen Ryan,23,0,59,,2026-7-248,,,,
+53,LT,Spencer Fano,21,0,79,,2026-1-9,,,,
 53,LT,Dawand Jones,25,3,71,,2023-4-111,,,,
 53,LG,Zion Johnson,26,4,74,,2022-1-17,,,,
 53,LG,Zak Zinter,25,2,66,,2024-3-85,,,,
 53,C,Elgton Jenkins,30,7,83,,2017-2-44,17,4,2022,15
 53,C,Luke Wypler,25,3,61,,2023-6-190,,,,
-53,C,Parker Brailsford,22,0,59,,2026-5-146,,,,
+53,C,Parker Brailsford,22,0,62,,2026-5-146,,,,
 53,RG,Teven Jenkins,28,5,69,,2021-2-39,,,,
 53,RT,Tytus Howard,30,7,78,,2019-1-23,18.7,3,2023,20
-53,RT,Austin Barber,23,0,62,,2026-3-86,,,,
+53,RT,Austin Barber,23,0,66,,2026-3-86,,,,
 53,LE,Isaiah McGuire,25,3,71,,2023-4-126,,,,
 53,LE,Derek Barnett,30,9,70,,2017-1-14,,,,
 53,RE,Jared Verse,25,2,88,S,2024-1-19,,,,
@@ -42,13 +42,13 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,MLB,Justin Jefferson,23,0,97,X,2020-1-22,35,4,2024,40
 53,MLB,Carson Schwesinger,23,1,77,,2025-2-33,,,,
 53,ROLB,Easton Mascarenas-Arnold,23,1,58,,2025-UDFA,,,,
-53,CB,Denzel Ward,29,8,87,,2018-1-4,20.1,5,2022,22.6
+53,CB,Denzel Ward,29,8,93,,2018-1-4,20.1,5,2022,22.6
 53,CB,Tyson Campbell,26,5,79,,2021-2-33,19,4,2024,15
 53,CB,Mekhi Blackmon,27,3,70,,2023-3-102,,,,
 53,CB,Myles Harden,24,2,63,,2024-7-227,,,,
 53,CB,Michael Coats Jr.,25,0,56,,2026-UDFA,,,,
 53,FS,Ronnie Hickman,24,3,71,,2023-UDFA,,,,
-53,FS,Emmanuel McNeil-Warren,22,0,65,,2026-2-58,,,,
+53,FS,Emmanuel McNeil-Warren,22,0,70,,2026-2-58,,,,
 53,FS,Donovan McMillon,24,1,58,,2025-UDFA,,,,
 53,SS,Grant Delpit,27,6,79,,2020-2-44,,,,
 53,SS,Daniel Thomas,28,6,70,,2020-5-157,,,,
@@ -57,7 +57,7 @@ status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus
 53,LS,Rex Sunahara,29,6,67,,2020-UDFA,,,,
 IR,QB,Dillon Gabriel,25,1,65,,2025-3-94,,,,
 IR,WR,Jamari Thrash,25,2,63,,2024-5-156,,,,
-IR,TE,Joe Royer,24,0,57,,2026-6-170,,,,
+IR,TE,Joe Royer,24,0,59,,2026-6-170,,,,
 IR,C,Kendrick Green,27,5,73,,2021-3-87,,,,
 IR,LE,Alex Wright,25,4,73,,2022-3-78,,,,
 IR,ROLB,Jeremiah Owusu-Koramoah,26,5,76,,2021-2-52,,,,

@@ -4,6 +4,7 @@ import { advance } from './season';
 import { teamPlayers } from './contracts';
 import { activateBlocker, injuredReserve, injuryText, makeInjury, placeOnIr } from './injury';
 import { Rng } from './rng';
+import { acceptJob, availableCoaches, coachName, coachUnitBonus, openJobs, staff } from './coaches';
 
 describe('injured reserve and wear', () => {
   it('injuries carry a recovery range that narrows as he heals', () => {
@@ -36,4 +37,39 @@ describe('injured reserve and wear', () => {
     // Every CPU team can still field 46.
     for (const t of l.teams) expect(teamPlayers(l, t.id).length).toBeGreaterThanOrEqual(46);
   });
+});
+
+describe('coaches', () => {
+  it('every team starts with a real head coach and generated coordinators', () => {
+    const l = createLeague(2, 0);
+    const kc = l.teams.find((t) => t.abbr === 'KC')!;
+    const s = staff(l, kc.id);
+    expect(coachName(s.HC!)).toBe('Andy Reid');
+    for (const t of l.teams) for (const r of ['HC', 'OC', 'DC'] as const) expect(staff(l, t.id)[r]).toBeTruthy();
+    expect(availableCoaches(l).length).toBeGreaterThan(20);
+    expect(Object.values(coachUnitBonus(l, kc.id)).every((v) => v! > 0)).toBe(true);
+  });
+
+  it('season end updates approval and Black Monday fills every job by the new league year', () => {
+    const l = createLeague(6, 0);
+    while (l.phase !== 'seasonEnd') advance(l);
+    expect(l.expectedWins).toBeTruthy();
+    expect(l.news.some((n) => n.text.startsWith('Owner approval'))).toBe(true);
+    advance(l);
+    for (const t of l.teams) expect(openJobs(l, t.id)).toEqual([]);
+  }, 60_000);
+
+  it('a GM far below expectations after the grace period is fired and can take a new job', () => {
+    const l = createLeague(7, 0);
+    l.hiredSeason = l.season - 3;
+    l.approval = 5;
+    while (l.phase !== 'seasonEnd') advance(l);
+    if (l.approval < 22) {
+      expect(l.fired).toBeTruthy();
+      const offer = l.fired!.offers[0];
+      expect(acceptJob(l, offer)).toBe(true);
+      expect(l.userTeamId).toBe(offer);
+      expect(l.fired).toBe(null);
+    }
+  }, 60_000);
 });

@@ -20,6 +20,7 @@ import { WatchScreen } from "./screens/Watch";
 import { ResignScreen } from "./screens/Resign";
 import { FreeAgencyScreen } from "./screens/FreeAgency";
 import { ScoutingScreen } from "./screens/Scouting";
+import { CoachesScreen } from "./screens/Coaches";
 import { DraftRoomScreen } from "./screens/DraftRoom";
 import { UpdateBanner } from "./UpdateBanner";
 
@@ -105,6 +106,9 @@ export default function App() {
       break;
     case "freeAgency":
       screen = <FreeAgencyScreen focusId={route.id} />;
+      break;
+    case "coaches":
+      screen = <CoachesScreen />;
       break;
     case "scouting":
       screen = <ScoutingScreen />;

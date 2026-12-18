@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { coachScoutMult } from './coaches';
 import { collegeRegion } from '../data/teams';
 import { estimatedPotential, potentialGrade } from './progression';
 import { ATTR_INDEX, type Attr, type League, type Player, type Scout, type ScoutingState, type ScoutRegion } from './types';
@@ -34,7 +35,7 @@ function scoutFor(league: League, region: ScoutRegion): Scout | undefined {
   return league.scouting.scouts.find((s) => s.region === region);
 }
 
-const bonus = (s: Scout | undefined) => 1 + (s ? CONFIG.scouting.tierBonus[s.tier] : 0);
+const bonus = (s: Scout | undefined, league: League) => (1 + (s ? CONFIG.scouting.tierBonus[s.tier] : 0)) * coachScoutMult(league);
 
 /** Week 3: each regional scout covers the prospects in his region; the national scout skims everyone. */
 export function regionalPass(league: League) {
@@ -42,8 +43,8 @@ export function regionalPass(league: League) {
   const nat = scoutFor(league, 'National');
   for (const p of league.draftClass) {
     const s = scoutFor(league, prospectRegion(p));
-    if (s) addProgress(p, c.regional * bonus(s));
-    if (nat) addProgress(p, c.nationalOnAll * bonus(nat));
+    if (s) addProgress(p, c.regional * bonus(s, league));
+    if (nat) addProgress(p, c.nationalOnAll * bonus(nat, league));
   }
   league.scouting.regional = true;
 }
@@ -56,8 +57,8 @@ export function nationalPass(league: League) {
   const top = new Set(board.slice(0, 100));
   for (const p of league.draftClass) {
     const s = scoutFor(league, prospectRegion(p));
-    if (s) addProgress(p, c.nationalPass * bonus(s));
-    if (nat && top.has(p)) addProgress(p, c.nationalPass * bonus(nat));
+    if (s) addProgress(p, c.nationalPass * bonus(s, league));
+    if (nat && top.has(p)) addProgress(p, c.nationalPass * bonus(nat, league));
   }
   league.scouting.national = true;
 }
@@ -74,7 +75,7 @@ export function focusPass(league: League) {
   const nat = scoutFor(league, 'National');
   for (const id of league.scouting.focus) {
     const p = league.draftClass.find((x) => x.id === id);
-    if (p) addProgress(p, c.focus * bonus(nat));
+    if (p) addProgress(p, c.focus * bonus(nat, league));
   }
   league.scouting.focusDone = true;
 }

@@ -1,4 +1,5 @@
 import { CONFIG, capForSeason } from '../config';
+import { seedCoaches } from './coaches';
 import { TEAMS } from '../data/teams';
 import { TEAM_ROSTER_CSV } from '../data/rosters';
 import { Rng } from './rng';
@@ -214,6 +215,7 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
     fitCap(league, rng, team);
     autoDepth(league, team);
   }
+  seedCoaches(league, rng);
   league.draftClass = buildDraftClass(league, rng, league.draftYear);
   ensurePicks(league);
 

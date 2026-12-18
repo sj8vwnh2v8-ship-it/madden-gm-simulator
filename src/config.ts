@@ -63,7 +63,7 @@ export const CONFIG = {
   sim: {
     randomness: 1.0, // multiplier on noise; settings can change it
     // Scales every rating-difference effect. Tuned so a ~6-point starter OVR edge wins ~70%.
-    ratingImpact: 0.5,
+    ratingImpact: 0.57,
     passRateBase: 0.56,
     sackBase: 0.054,
     sackPerRushDiff: 0.0035,

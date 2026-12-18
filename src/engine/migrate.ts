@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { seedCoaches } from './coaches';
 import { Rng } from './rng';
 import { initialPotential } from './progression';
 import { buildDraftClass } from './draft';
@@ -57,6 +58,7 @@ export function migrateLeague(league: League): League {
     league.records ??= { single: {}, career: {}, team: {} };
     league.negotiations ??= {};
     league.fantasy ??= null;
+    if (!Object.keys(league.coaches).length) seedCoaches(league, Rng.fromSeed((league.seed ^ 0xc0ac4) >>> 0));
     for (const p of Object.values(league.players)) {
       p.ir ??= null;
       p.wear ??= 0;

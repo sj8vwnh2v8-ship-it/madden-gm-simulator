@@ -25,6 +25,7 @@ export type Route =
   | { name: 'resign'; id?: number }
   | { name: 'freeAgency'; id?: number }
   | { name: 'scouting' }
+  | { name: 'coaches' }
   | { name: 'draftRoom' }
   | { name: 'trades'; with?: number; give?: number; get?: number };
 

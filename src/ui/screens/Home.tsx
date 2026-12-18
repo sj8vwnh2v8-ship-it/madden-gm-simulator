@@ -80,6 +80,13 @@ export function HomeScreen() {
                 {i.text}
               </div>
             ))}
+            {(league.fired || league.phase === "seasonEnd") && (
+              <div className="row wrap" style={{ marginBottom: 8 }}>
+                <button className="btn small primary" onClick={() => navigate({ name: "coaches" })}>
+                  {league.fired ? "See job offers" : "Coaches"}
+                </button>
+              </div>
+            )}
             {league.settings.salaryCap && teamCapSpace(league, team) < 0 && (
               <div className="row wrap" style={{ marginBottom: 8 }}>
                 <button className="btn small" onClick={() => navigate({ name: "cap" })}>
@@ -276,6 +283,11 @@ export function HomeScreen() {
                   {money(teamCapSpace(league, team))}
                 </b>
               </div>
+              <button className="list-btn" style={{ gridColumn: "1 / -1" }} onClick={() => navigate({ name: "coaches" })}>
+                <span className="small muted">Owner approval</span>{" "}
+                <b className={league.approval < CONFIG.coaches.approval.fireBelow + 10 ? "bad" : league.approval >= 60 ? "good" : ""}>{league.approval}</b>
+                <span className="small muted"> · Coaches ›</span>
+              </button>
             </div>
           </Card>
 

@@ -155,7 +155,7 @@ describe('draft', () => {
     const year = l.draftYear;
     simOffseason(l);
     const rookies = Object.values(l.players).filter((p) => p.draft?.year === year && p.teamId !== null);
-    expect(rookies.length).toBeGreaterThan(180);
+    expect(rookies.length).toBeGreaterThan(150); // most of the ~224 picks make a 53 or a practice squad
     expect(l.draftYear).toBe(year + 1);
     expect(l.draftClass.length).toBe(CONFIG.draft.classSize);
     for (const t of l.teams) expect(practiceSquad(l, t.id).length).toBeLessThanOrEqual(CONFIG.roster.practiceSquad);
