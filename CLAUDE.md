@@ -20,7 +20,7 @@ A single-player NFL general manager game modeled on Madden NFL's Franchise mode,
 - Keep save files small: store season stat lines per player, not every play.
 
 ## Phone-first UI
-- Design for a ~390px-wide iPhone screen first. It must also work on desktop.
+- Design for a ~390px-wide iPhone screen first. It must also be fully playable on a laptop: from 1024px wide, use a left sidebar instead of the bottom tab bar, wider content, hover states and keyboard shortcuts (Escape = back).
 - Bottom tab bar: Home, Roster, Trades, League, More.
 - Tap targets at least 44px, no hover-only actions.
 - Big tables (rosters, free agents, draft board) are sortable and filterable with sticky headers, and scroll sideways inside the table only.
@@ -91,6 +91,10 @@ Trade difficulty, salary cap on/off, injuries on/off and rate, trade deadline on
 - CPU rosters keep minimum counts at every position.
 - No long, heavily guaranteed deals for backups, and no 4+ year deals for players 32 or older.
 - CPU teams trade with each other and with me, more often near the deadline and during the draft.
+
+## Watch Game
+- Before a game, I can choose Watch Game instead of a plain Advance. My game is shown play by play on a field: a line from the snap spot to where each play ended, green for rushes, blue for passes, red for negative plays and turnovers, yellow for punts and kickoffs, with the play text (e.g. "J.Allen 12 yd rush"). The field clears after each drive. There are controls to pause, step, skip a drive, skip to the final and change speed.
+- Watching never changes the result. The play feed isn't saved.
 
 ## Sim targets
 - Drive-by-drive sim from ratings. League averages: about 21-24 points per team per game, ~330 total yards, a realistic pass/run split, sacks, turnovers and injuries.

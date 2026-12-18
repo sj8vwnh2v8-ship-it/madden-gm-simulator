@@ -103,6 +103,8 @@ function emptyTeamStats(): TeamGameStats {
 
 export interface SimOptions {
   keepPbp?: boolean;
+  /** Collect a structured play feed for the Watch Game view (not saved). */
+  watch?: boolean;
   playoff?: boolean;
   /** Preseason: starters play the first quarter, backups the rest; no overtime. */
   preseason?: boolean;
@@ -111,11 +113,34 @@ export interface SimOptions {
 export interface SimResult {
   box: BoxScore;
   injured: Player[];
+  plays?: WatchPlay[];
 }
 
 const K = () => CONFIG.sim.ratingImpact;
 const name = (p: Player) => `${p.first[0]}.${p.last}`;
 const fmtClock = (sec: number) => `${Math.floor(sec / 60)}:${String(Math.floor(sec % 60)).padStart(2, '0')}`;
+
+/**
+ * One event in the Watch Game feed. Field spots are absolute: yards from the home team's goal
+ * line (0) to the away team's (100).
+ */
+export type WatchKind = 'run' | 'pass' | 'incomplete' | 'loss' | 'turnover' | 'punt' | 'kick' | 'fg' | 'info';
+export interface WatchPlay {
+  drive: number; // plays with the same number belong to one possession
+  off: 0 | 1; // side with the ball at the snap: 0 home, 1 away
+  q: number; // period (5+ = overtime)
+  clock: number; // seconds left in the period at the snap
+  down: number;
+  dist: number;
+  yard: number; // offense's distance from its own goal at the snap
+  text: string;
+  kind: WatchKind;
+  from?: number;
+  to?: number;
+  good?: boolean; // field goal result
+  score: [number, number]; // home, away after the play
+  scored?: string; // scoring summary when the play put points up
+}
 
 class GameSim {
   sides: [SideState, SideState];
@@ -124,6 +149,9 @@ class GameSim {
   injuries: string[] = [];
   injured: Player[] = [];
   pbp: string[] | null;
+  plays: WatchPlay[] | null = null;
+  drive = 0;
+  snapAt: Pick<WatchPlay, 'off' | 'q' | 'clock' | 'down' | 'dist' | 'yard'> | null = null;
   score: [number, number] = [0, 0];
   // Clock: seconds left in the current period, period number (5+ = overtime)
   period = 1;
@@ -158,6 +186,7 @@ class GameSim {
     const h = this.sides[0].units;
     for (const k of Object.keys(h) as (keyof Units)[]) if (k !== 'qbSpd') h[k] += 0.8;
     this.pbp = opts.keepPbp ? [] : null;
+    if (opts.watch) this.plays = [];
     for (const side of this.sides) for (const p of side.lineup.all) this.stat(p, 'gp', 1), this.stat(p, 'gs', 1);
   }
 
@@ -188,6 +217,31 @@ class GameSim {
     if (!this.pbp) return;
     this.pbp.push(`${this.prefix || this.situation()} | ${text}`);
   }
+  /** Absolute field spot for a distance from the given side's own goal line. */
+  abs(side: number, yard: number) {
+    const y = Math.max(-10, Math.min(110, yard));
+    return side === 0 ? y : 100 - y;
+  }
+  /** Adds a Watch Game event. from/to are distances from the snapping offense's own goal. */
+  feed(text: string, kind: WatchKind, from?: number, to?: number, extra: Partial<WatchPlay> = {}) {
+    if (!this.plays) return;
+    const at = this.snapAt ?? { off: this.poss as 0 | 1, q: this.period, clock: this.clock, down: this.down, dist: this.dist, yard: this.yard };
+    this.plays.push({
+      drive: this.drive,
+      ...at,
+      text,
+      kind,
+      from: from === undefined ? undefined : this.abs(at.off, from),
+      to: to === undefined ? undefined : this.abs(at.off, to),
+      score: [this.score[0], this.score[1]],
+      ...extra,
+    });
+  }
+  /** Scrimmage play from the snap spot: green run, blue pass, red loss. */
+  feedGain(text: string, kind: 'run' | 'pass', gain: number) {
+    const y = this.snapAt?.yard ?? this.yard;
+    this.feed(text, gain < 0 ? 'loss' : kind, y, y + gain);
+  }
   periodLabel() {
     return this.period <= 4 ? `Q${this.period}` : 'OT';
   }
@@ -202,6 +256,11 @@ class GameSim {
     const line = `${this.periodLabel()} ${fmtClock(this.clock)} ${this.sides[sideIdx].team.abbr} ${desc} (${this.sides[0].team.abbr} ${this.score[0]}-${this.score[1]} ${this.sides[1].team.abbr})`;
     this.scoring.push(line);
     if (this.pbp) this.pbp.push(`*** ${line}`);
+    const last = this.plays?.at(-1);
+    if (last) {
+      last.score = [this.score[0], this.score[1]];
+      last.scored = `${this.sides[sideIdx].team.abbr} ${desc}`;
+    }
   }
   useClock(sec: number) {
     const used = Math.min(sec, this.clock);
@@ -259,7 +318,10 @@ class GameSim {
 
   // -- kicking -----------------------------------------------------------------
   kickoff(kickingSide: number) {
+    this.drive++;
+    this.snapAt = null;
     this.poss = 1 - kickingSide;
+    const kickName = this.sides[kickingSide].team.abbr;
     const late = this.period >= 4 && this.clock < 150;
     const kickDiff = this.score[kickingSide] - this.score[1 - kickingSide];
     if (late && kickDiff < 0 && kickDiff >= -16) {
@@ -268,19 +330,24 @@ class GameSim {
         this.poss = kickingSide;
         this.yard = 52;
         this.log(`${this.sides[kickingSide].team.abbr} recover the onside kick!`);
+        this.feed(`${kickName} onside kick... RECOVERED by ${kickName}!`, 'kick', 35, 48);
       } else {
         this.yard = 52;
         this.log(`Onside kick recovered by ${this.off.team.abbr}`);
+        this.feed(`${kickName} onside kick, recovered by ${this.off.team.abbr}`, 'kick', 65, 52);
       }
     } else if (this.rng.chance(0.003)) {
       this.yard = 100;
+      this.feed(`${kickName} kick off. ${this.off.team.abbr} return it all the way, TOUCHDOWN!`, 'kick', -5, 100);
       this.addPoints(this.poss, 6, `kickoff return TD`);
       this.afterTouchdown(null);
       return;
     } else if (this.rng.chance(CONFIG.sim.kickoffTouchbackRate)) {
       this.yard = 35;
+      this.feed(`${kickName} kick off, touchback. ${this.off.team.abbr} ball at the 35`, 'kick', 65, -3);
     } else {
       this.yard = Math.round(Math.max(8, Math.min(55, this.rng.normal(28, 7 * this.noise))));
+      this.feed(`${kickName} kick off. ${this.off.team.abbr} return to the ${this.yard < 50 ? `${this.off.team.abbr} ${this.yard}` : this.yard}`, 'kick', 65, this.yard);
     }
     this.down = 1;
     this.dist = 10;
@@ -309,10 +376,12 @@ class GameSim {
       this.stat(k, 'fgm', 1);
       this.statMax(k, 'fglng', dist);
       this.log(`${name(k)} ${dist} yd field goal is GOOD`);
+      this.feed(`${name(k)} ${dist} yd field goal is GOOD`, 'fg', this.yard - 7, 110, { good: true });
       this.addPoints(this.poss, 3, `FG ${name(k)} ${dist} yd`);
       this.kickoff(this.poss);
     } else {
       this.log(`${name(k)} ${dist} yd field goal is NO GOOD`);
+      this.feed(`${name(k)} ${dist} yd field goal is NO GOOD`, 'fg', this.yard - 7, 110, { good: false });
       this.changePossession(Math.max(20, 100 - (this.yard - 7)));
     }
   }
@@ -328,15 +397,18 @@ class GameSim {
     if (land >= 100) {
       newYard = 20;
       this.log(`${name(p)} punts ${gross} yds, touchback`);
+      this.feed(`${name(p)} punts ${gross} yds, touchback`, 'punt', this.yard, 100 - newYard);
     } else {
       const ret = this.rng.chance(0.45) ? 0 : Math.max(0, Math.round(this.rng.normal(9, 6)));
       newYard = Math.max(1, 100 - land + ret);
       this.log(`${name(p)} punts ${gross} yds${ret ? `, returned ${ret}` : ', fair catch'}`);
+      this.feed(`${name(p)} punts ${gross} yds${ret ? `, returned ${ret}` : ', fair catch'}`, 'punt', this.yard, 100 - newYard);
     }
     this.changePossession(newYard);
   }
 
   changePossession(newYard: number) {
+    this.drive++;
     this.poss = 1 - this.poss;
     this.yard = Math.max(1, Math.min(99, newYard));
     this.down = 1;
@@ -351,6 +423,8 @@ class GameSim {
     if (goForTwo) {
       const ok = this.rng.chance(0.47);
       this.log(`Two-point try ${ok ? 'GOOD' : 'fails'}`);
+      this.snapAt = null;
+      this.feed(`Two-point try ${ok ? 'GOOD' : 'fails'}`, 'info');
       if (ok) this.addPoints(this.poss, 2, `two-point conversion`);
     } else {
       const k = off.lineup.K;
@@ -359,7 +433,13 @@ class GameSim {
         this.stat(k, 'xpm', 1);
         this.score[this.poss] += 1;
         this.addKickPoint();
-      } else this.log(`Extra point missed`);
+        this.snapAt = null;
+        this.feed(`${name(k)} extra point is GOOD`, 'info');
+      } else {
+        this.log(`Extra point missed`);
+        this.snapAt = null;
+        this.feed(`${name(k)} extra point is NO GOOD`, 'info');
+      }
     }
     void scorer;
     this.kickoff(this.poss);
@@ -395,11 +475,14 @@ class GameSim {
     this.log('SAFETY');
     const defIdx = 1 - this.poss;
     this.addPoints(defIdx, 2, 'safety');
+    this.drive++;
+    this.snapAt = null;
     // Free kick: the scoring team receives.
     this.poss = defIdx;
     this.yard = Math.round(this.rng.normal(38, 6));
     this.down = 1;
     this.dist = 10;
+    this.feed(`Free kick after the safety, ${this.off.team.abbr} ball`, 'kick', 80, this.yard);
   }
 
   tackler(kind: 'run' | 'short' | 'deep', target?: Player): Player {
@@ -469,6 +552,7 @@ class GameSim {
       this.tackle(tk, 'run');
       this.stat(tk, 'ff', 1);
       this.log(`${name(carrier)} runs for ${g} yds, FUMBLE recovered by ${def.team.abbr}`);
+      this.feed(`${name(carrier)} ${g} yd rush, FUMBLE recovered by ${def.team.abbr}`, 'turnover', this.yard, this.yard + g);
       off.stats.turnovers++;
       this.useClock(this.playClock(s.secondsPerRun, false));
       this.changePossession(100 - (this.yard + g));
@@ -485,10 +569,12 @@ class GameSim {
     if (r === 'td') {
       this.stat(carrier, 'rtd', 1);
       this.log(`${name(carrier)} runs for ${gain} yds, TOUCHDOWN`);
+      this.feedGain(`${name(carrier)} ${gain} yd rush, TOUCHDOWN`, 'run', gain);
       this.touchdown(carrier, `${name(carrier)} ${gain} yd run`);
       return;
     }
     this.tackle(tk, 'run');
+    this.feedGain(`${name(carrier)} ${gain} yd rush${r === 'safety' ? ', tackled in the end zone' : r === 'first' ? ', first down' : ''}`, 'run', gain);
     if (r === 'safety') return this.safety();
     this.log(`${name(carrier)} runs for ${gain} yds (${name(tk)})`);
   }
@@ -526,10 +612,12 @@ class GameSim {
         this.stat(qb, 'fum', 1);
         off.stats.turnovers++;
         this.log(`${name(qb)} sacked by ${name(sacker)}, FUMBLE recovered by ${def.team.abbr}`);
+        this.feed(`${name(qb)} sacked by ${name(sacker)}, FUMBLE recovered by ${def.team.abbr}`, 'turnover', this.yard, this.yard - loss);
         this.changePossession(100 - Math.max(1, this.yard - loss));
         return;
       }
       this.log(`${name(qb)} sacked by ${name(sacker)} for -${loss}`);
+      this.feed(`${name(qb)} sacked by ${name(sacker)} for a loss of ${loss}`, 'loss', this.yard, this.yard - loss);
       const r = this.advance(-loss);
       if (r === 'safety') this.safety();
       return;
@@ -552,8 +640,12 @@ class GameSim {
       if (r === 'td') {
         this.stat(qb, 'rtd', 1);
         this.log(`${name(qb)} scrambles for ${gain} yds, TOUCHDOWN`);
+        this.feedGain(`${name(qb)} scrambles, ${gain} yd rush, TOUCHDOWN`, 'run', gain);
         this.touchdown(qb, `${name(qb)} ${gain} yd run`);
-      } else this.log(`${name(qb)} scrambles for ${gain} yds`);
+      } else {
+        this.log(`${name(qb)} scrambles for ${gain} yds`);
+        this.feedGain(`${name(qb)} scrambles, ${gain} yd rush${r === 'first' ? ', first down' : ''}`, 'run', gain);
+      }
       return;
     }
 
@@ -609,6 +701,7 @@ class GameSim {
       const ret = Math.max(0, Math.round(this.rng.normal(9, 11)));
       this.useClock(this.playClock(s.secondsPerPassComplete, false));
       this.log(`${name(qb)} pass ${depth} intended for ${name(target)} INTERCEPTED by ${name(picker)}`);
+      this.feed(`${name(qb)} pass ${depth} INTERCEPTED by ${name(picker)}${ret ? `, returned ${ret}` : ''}`, 'turnover', this.yard, spot - ret);
       this.changePossession(100 - spot + ret);
       if (this.yard >= 100 || this.rng.chance(0.04)) {
         this.stat(picker, 'dtd', 1);
@@ -643,6 +736,7 @@ class GameSim {
         off.stats.turnovers++;
         this.useClock(this.playClock(s.secondsPerPassComplete, false));
         this.log(`${name(qb)} pass to ${name(target)} for ${gain}, FUMBLE recovered by ${def.team.abbr}`);
+        this.feed(`${name(qb)} pass to ${name(target)} for ${gain}, FUMBLE recovered by ${def.team.abbr}`, 'turnover', this.yard, this.yard + gain);
         this.changePossession(100 - (this.yard + gain));
         return;
       }
@@ -654,11 +748,13 @@ class GameSim {
         this.stat(qb, 'ptd', 1);
         this.stat(target, 'rectd', 1);
         this.log(`${name(qb)} pass ${depth} to ${name(target)} for ${gain} yds, TOUCHDOWN`);
+        this.feedGain(`${name(qb)} ${gain} yd pass to ${name(target)}, TOUCHDOWN`, 'pass', gain);
         this.touchdown(target, `${name(target)} ${gain} yd pass from ${name(qb)}`);
         return;
       }
       this.tackle(tk, depth === 'deep' ? 'deep' : 'short');
       this.log(`${name(qb)} pass ${depth} to ${name(target)} for ${gain} yds (${name(tk)})`);
+      this.feedGain(`${name(qb)} ${gain} yd pass to ${name(target)}${r === 'first' ? ', first down' : ''}`, 'pass', gain);
       return;
     }
     // Incomplete
@@ -668,6 +764,10 @@ class GameSim {
     }
     this.useClock(this.playClock(0, true));
     this.log(`${name(qb)} pass ${depth} intended for ${name(target)} incomplete`);
+    {
+      const air = depth === 'deep' ? 28 : depth === 'mid' ? 13 : 5;
+      this.feed(`${name(qb)} pass ${depth} intended for ${name(target)}, incomplete`, 'incomplete', this.yard, Math.min(105, this.yard + air));
+    }
     this.down++;
   }
 
@@ -679,6 +779,7 @@ class GameSim {
     this.off.stats.rushYds -= 1;
     this.off.stats.yards -= 1;
     this.log(`${name(this.off.lineup.QB)} kneels`);
+    this.feed(`${name(this.off.lineup.QB)} kneels`, 'loss', this.yard, this.yard - 1);
     this.advance(-1);
     this.useClock(40);
   }
@@ -687,6 +788,7 @@ class GameSim {
   /** One snap, including 4th-down and end-of-half decisions. */
   snap(): void {
     if (this.pbp) this.prefix = this.situation();
+    if (this.plays) this.snapAt = { off: this.poss as 0 | 1, q: this.period, clock: this.clock, down: this.down, dist: this.dist, yard: this.yard };
     const diff = this.score[this.poss] - this.score[1 - this.poss];
     const late = this.period === 4 || this.period > 4;
     const endOfHalf = (this.period === 2 || this.period === 4 || this.period > 4) && this.clock <= 8;
@@ -719,6 +821,7 @@ class GameSim {
       else this.run();
       if (this.down > 4) {
         this.log(`Turnover on downs`);
+        this.feed(`Turnover on downs`, 'info');
         this.changePossession(100 - this.yard);
       }
       return;
@@ -736,6 +839,7 @@ class GameSim {
     else this.run();
     if (this.down > 4) {
       this.log(`Turnover on downs`);
+      this.feed(`Turnover on downs`, 'info');
       this.changePossession(100 - this.yard);
     }
   }
@@ -753,6 +857,8 @@ class GameSim {
         this.kickoff(firstReceiver);
       }
       while (this.clock > 0) this.snap();
+      this.snapAt = null;
+      this.feed(this.period === 2 ? 'Halftime' : this.period === 4 ? 'End of regulation' : `End of Q${this.period}`, 'info', undefined, undefined, { q: this.period, clock: 0 });
     }
   }
 
@@ -763,7 +869,11 @@ class GameSim {
     for (let ot = 0; ; ot++) {
       this.period = 5 + ot;
       this.clock = regSeason ? 600 : 900;
-      if (ot === 0) this.kickoff(this.rng.int(0, 1));
+      if (ot === 0) {
+        this.snapAt = null;
+        this.feed('Overtime', 'info');
+        this.kickoff(this.rng.int(0, 1));
+      }
       while (this.clock > 0) {
         this.snap();
         if (this.otPossessions >= 3 && this.score[0] !== this.score[1]) return;
@@ -791,7 +901,11 @@ class GameSim {
       injuries: this.injuries,
     };
     if (this.pbp) box.pbp = this.pbp;
-    return { box, injured: this.injured };
+    if (this.plays) {
+      this.snapAt = null;
+      this.feed('Final', 'info');
+    }
+    return { box, injured: this.injured, plays: this.plays ?? undefined };
   }
 }
 

@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
 import { Rng } from './rng';
-import { simulateGame } from './sim';
+import { simulateGame, type WatchPlay } from './sim';
 import { autoDepth, syncDepth } from './depth';
 import { computeRecords, conferenceSeeds, divisionRanks, fmtRecord } from './standings';
 import { buildPreseason, buildSchedule } from './schedule';
@@ -36,13 +36,15 @@ function mergeStats(target: StatLine, line: StatLine) {
 }
 
 /** Plays every unplayed game in the given week (regular season, playoffs or preseason). */
-function playWeek(league: League, rng: Rng, week: number, preseason = false) {
+function playWeek(league: League, rng: Rng, week: number, preseason = false, opts: AdvanceOptions = {}) {
   for (const team of league.teams) syncDepth(league, team);
   const pool = preseason ? (league.preGames ?? []) : league.games;
   const games = pool.filter((g) => g.week === week && !g.played);
   for (const g of games) {
     const userGame = g.home === league.userTeamId || g.away === league.userTeamId;
-    const { box, injured } = simulateGame(league, g, rng, { keepPbp: userGame, playoff: !!g.round, preseason });
+    const watch = userGame && !!opts.onWatch;
+    const { box, injured, plays } = simulateGame(league, g, rng, { keepPbp: userGame, playoff: !!g.round, preseason, watch });
+    if (watch && plays) opts.onWatch!(g.id, plays);
     league.boxScores[g.id] = box;
     if (!g.round) {
       for (const [pid, line] of Object.entries(box.players)) {
@@ -159,13 +161,18 @@ export function canAdvance(league: League): boolean {
   return !attentionItems(league).some((i) => i.level === 'block');
 }
 
+export interface AdvanceOptions {
+  /** Receives the play feed of the user's game this week (Watch Game). */
+  onWatch?: (gameId: number, plays: WatchPlay[]) => void;
+}
+
 /** Moves to the next week or stage. */
-export function advance(league: League): void {
+export function advance(league: League, opts: AdvanceOptions = {}): void {
   withRng(league, (rng) => {
     switch (league.phase) {
       case 'preseason':
         if (preseasonGamesLeft(league)) {
-          playWeek(league, rng, league.week, true);
+          playWeek(league, rng, league.week, true, opts);
           league.week++;
           break;
         }
@@ -175,12 +182,12 @@ export function advance(league: League): void {
         addNews(league, `The ${league.season} regular season is underway.`);
         break;
       case 'regular':
-        playWeek(league, rng, league.week);
+        playWeek(league, rng, league.week, false, opts);
         league.week++;
         if (league.week > REGULAR_WEEKS) startPlayoffs(league);
         break;
       case 'playoffs':
-        playWeek(league, rng, league.week);
+        playWeek(league, rng, league.week, false, opts);
         nextPlayoffRound(league);
         break;
       case 'seasonEnd':

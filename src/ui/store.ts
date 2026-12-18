@@ -1,5 +1,7 @@
 import { create } from 'zustand';
 import type { League } from '../engine/types';
+import type { WatchPlay } from '../engine/sim';
+import { advance } from '../engine/season';
 import { createLeague } from '../engine/league';
 import { newSlotId, readSave, writeSave } from './storage';
 
@@ -19,13 +21,15 @@ export type Route =
   | { name: 'history' }
   | { name: 'editPlayer'; id: number }
   | { name: 'editPlayers' }
-  | { name: 'draftClass' };
+  | { name: 'draftClass' }
+  | { name: 'watch' };
 
 export type Tab = 'home' | 'roster' | 'trades' | 'league' | 'more';
 
 export function tabOf(r: Route): Tab {
   switch (r.name) {
     case 'home':
+    case 'watch':
       return 'home';
     case 'roster':
     case 'depth':
@@ -50,6 +54,9 @@ interface GameState {
   route: Route;
   stack: Route[];
   saveError: string | null;
+  /** The last watched game's play feed (kept in memory only, not saved). */
+  watch: { gameId: number; plays: WatchPlay[] } | null;
+  watchNextGame: () => void;
   newGame: (teamId: number, name: string) => void;
   loadSlot: (slot: string) => Promise<boolean>;
   setLeague: (league: League, slot?: string) => void;
@@ -77,6 +84,23 @@ export const useGame = create<GameState>((set, get) => {
     route: { name: 'home' },
     stack: [],
     saveError: null,
+    watch: null,
+
+    watchNextGame() {
+      set({ busy: 'Kickoff…' });
+      setTimeout(() => {
+        try {
+          let feed: { gameId: number; plays: WatchPlay[] } | null = null;
+          get().mutate((l) => advance(l, { onWatch: (gameId, plays) => (feed = { gameId, plays }) }));
+          if (feed) {
+            set({ watch: feed });
+            get().navigate({ name: 'watch' });
+          }
+        } finally {
+          set({ busy: null });
+        }
+      }, 30);
+    },
 
     newGame(teamId, name) {
       const seed = Math.floor(Math.random() * 2 ** 31);
@@ -88,18 +112,18 @@ export const useGame = create<GameState>((set, get) => {
     async loadSlot(slot) {
       const league = await readSave(slot);
       if (!league) return false;
-      set({ league, slot, version: get().version + 1, route: { name: 'home' }, stack: [] });
+      set({ watch: null, league, slot, version: get().version + 1, route: { name: 'home' }, stack: [] });
       await writeSave(slot, league); // marks as last played
       return true;
     },
 
     setLeague(league, slot) {
-      set({ league, slot: slot ?? newSlotId(), version: get().version + 1, route: { name: 'home' }, stack: [] });
+      set({ watch: null, league, slot: slot ?? newSlotId(), version: get().version + 1, route: { name: 'home' }, stack: [] });
       scheduleSave();
     },
 
     closeGame() {
-      set({ league: null, slot: null, route: { name: 'home' }, stack: [] });
+      set({ watch: null, league: null, slot: null, route: { name: 'home' }, stack: [] });
     },
 
     mutate(fn) {

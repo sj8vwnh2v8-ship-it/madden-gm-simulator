@@ -44,6 +44,10 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Save format v3 with migration
 - [ ] Known issue: over many seasons team ratings converge (rating spread shrinks after ~5 seasons). The placeholder re-sign logic is the main cause; the Phase 2 re-sign, free agency and trade AI should fix it.
 
+## Phase 1.3: Laptop and Watch Game
+- [x] Laptop layout: left sidebar instead of the bottom tab bar from 1024px, wider content, two-column Home, hover states, Escape to go back
+- [x] Watch Game: replay your game play by play on a field (rush green, pass blue, loss/turnover red, punt/kick yellow), cleared after each drive; pause, step, next drive, skip to final, 1x/2x/4x; replay from the box score
+
 ## Phase 2: Rebuild loop
 - [ ] Trades: one value function, value meter, trade block, Get Offers, counters, deadline
 - [ ] CPU-to-CPU trades

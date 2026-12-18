@@ -2,6 +2,14 @@
 
 Where a rule was unclear, the more NFL-realistic option was chosen. Newest first within each phase.
 
+## Phase 1.3 (laptop and Watch Game)
+
+**Watch Game is a replay of a finished sim.** Pressing Watch plays the week exactly as Advance would, and the user's game also records a play feed that is then shown play by play. Watching never changes a result: the feed uses no randomness, and a test checks this. To keep saves small, the feed lives only in memory. The last watched game can be replayed from its box score until the app is closed.
+
+**Field drawing.** The home team's end zone is on the left. Each play of the current drive is a horizontal line on its own row, from the snap spot to where the play ended. Green is a rush (scrambles included), blue a completed pass, dashed blue an incompletion (drawn to its target depth), red a loss (sack, tackle for loss, kneel) or a turnover, yellow a punt or kickoff, and dashed white a field goal try (grey if missed). The field clears when possession changes. A kickoff opens the receiving team's drive, and a punt ends the punting team's drive. The blue and yellow vertical lines mark the next snap's line of scrimmage and the line to gain.
+
+**Laptop.** The same app runs on a laptop with no separate build. From 1024px wide the bottom tab bar becomes a left sidebar. Content widens to about 1100px, Home cards sit in two columns, and Watch Game puts the drive log beside the field. Keyboard: Escape goes back. In Watch Game, Space pauses and the right arrow steps one play. Chrome and Edge can install it as a desktop app from the address bar.
+
 ## Phase 1.2 (real rosters and data editing)
 
 **Roster data source.** Rosters come from my knowledge of NFL rosters through the end of the 2025 season, including the 2025 trades I know of. 2026 free agency and the April 2026 draft are not in the files because I don't know them reliably. Ratings, contracts and draft slots are estimates. No practice squad players are named; those spots are generated. Gaps are listed per team in docs/ROSTER_NOTES.md. Aaron Rodgers is left off Pittsburgh (assumed retired).

@@ -1,28 +1,29 @@
-import { useEffect, useLayoutEffect } from 'react';
-import { tabOf, useGame, type Tab } from './store';
-import { accentColor } from './format';
-import { StartScreen } from './screens/Start';
-import { HomeScreen } from './screens/Home';
-import { RosterScreen } from './screens/Roster';
-import { DepthScreen } from './screens/Depth';
-import { PlayerScreen } from './screens/Player';
-import { TradesScreen } from './screens/Trades';
-import { LeagueScreen } from './screens/League';
-import { BoxScoreScreen } from './screens/BoxScore';
-import { MoreScreen, NewsScreen, HistoryScreen } from './screens/More';
-import { CapScreen } from './screens/Cap';
-import { SettingsScreen } from './screens/Settings';
-import { SavesScreen } from './screens/Saves';
-import { EditPlayerScreen } from './screens/EditPlayer';
-import { DraftClassScreen } from './screens/DraftClass';
-import { FindPlayerScreen } from './screens/FindPlayer';
+import { useEffect, useLayoutEffect } from "react";
+import { tabOf, useGame, type Tab } from "./store";
+import { accentColor } from "./format";
+import { StartScreen } from "./screens/Start";
+import { HomeScreen } from "./screens/Home";
+import { RosterScreen } from "./screens/Roster";
+import { DepthScreen } from "./screens/Depth";
+import { PlayerScreen } from "./screens/Player";
+import { TradesScreen } from "./screens/Trades";
+import { LeagueScreen } from "./screens/League";
+import { BoxScoreScreen } from "./screens/BoxScore";
+import { MoreScreen, NewsScreen, HistoryScreen } from "./screens/More";
+import { CapScreen } from "./screens/Cap";
+import { SettingsScreen } from "./screens/Settings";
+import { SavesScreen } from "./screens/Saves";
+import { EditPlayerScreen } from "./screens/EditPlayer";
+import { DraftClassScreen } from "./screens/DraftClass";
+import { FindPlayerScreen } from "./screens/FindPlayer";
+import { WatchScreen } from "./screens/Watch";
 
 const TABS: { id: Tab; label: string; ico: string }[] = [
-  { id: 'home', label: 'Home', ico: '⌂' },
-  { id: 'roster', label: 'Roster', ico: '☰' },
-  { id: 'trades', label: 'Trades', ico: '⇄' },
-  { id: 'league', label: 'League', ico: '🏆' },
-  { id: 'more', label: 'More', ico: '⋯' },
+  { id: "home", label: "Home", ico: "⌂" },
+  { id: "roster", label: "Roster", ico: "☰" },
+  { id: "trades", label: "Trades", ico: "⇄" },
+  { id: "league", label: "League", ico: "🏆" },
+  { id: "more", label: "More", ico: "⋯" },
 ];
 
 export default function App() {
@@ -33,71 +34,91 @@ export default function App() {
   const saveNow = useGame((s) => s.saveNow);
 
   useLayoutEffect(() => {
-    const accent = league ? accentColor(league.teams[league.userTeamId]) : '#f0b429';
-    document.documentElement.style.setProperty('--accent', accent);
+    const accent = league
+      ? accentColor(league.teams[league.userTeamId])
+      : "#f0b429";
+    document.documentElement.style.setProperty("--accent", accent);
   }, [league]);
 
   // Save when the app goes to the background (iOS may kill it afterwards).
   useEffect(() => {
     const onHide = () => {
-      if (document.visibilityState === 'hidden') void saveNow();
+      if (document.visibilityState === "hidden") void saveNow();
     };
-    document.addEventListener('visibilitychange', onHide);
-    return () => document.removeEventListener('visibilitychange', onHide);
+    document.addEventListener("visibilitychange", onHide);
+    return () => document.removeEventListener("visibilitychange", onHide);
   }, [saveNow]);
+
+  // Laptop keyboard: Escape goes back.
+  useEffect(() => {
+    const onKey = (e: KeyboardEvent) => {
+      if (
+        e.key !== "Escape" ||
+        e.target instanceof HTMLInputElement ||
+        e.target instanceof HTMLTextAreaElement
+      )
+        return;
+      if (useGame.getState().stack.length) useGame.getState().back();
+    };
+    window.addEventListener("keydown", onKey);
+    return () => window.removeEventListener("keydown", onKey);
+  }, []);
 
   if (!league) return <StartScreen />;
 
   const tab = tabOf(route);
   let screen;
   switch (route.name) {
-    case 'home':
+    case "home":
       screen = <HomeScreen />;
       break;
-    case 'roster':
+    case "roster":
       screen = <RosterScreen teamId={route.teamId} />;
       break;
-    case 'depth':
+    case "depth":
       screen = <DepthScreen />;
       break;
-    case 'player':
+    case "player":
       screen = <PlayerScreen id={route.id} />;
       break;
-    case 'trades':
+    case "trades":
       screen = <TradesScreen />;
       break;
-    case 'league':
+    case "league":
       screen = <LeagueScreen tab={route.tab} />;
       break;
-    case 'box':
+    case "box":
       screen = <BoxScoreScreen gameId={route.gameId} />;
       break;
-    case 'more':
+    case "more":
       screen = <MoreScreen />;
       break;
-    case 'cap':
+    case "cap":
       screen = <CapScreen />;
       break;
-    case 'settings':
+    case "settings":
       screen = <SettingsScreen />;
       break;
-    case 'saves':
+    case "saves":
       screen = <SavesScreen />;
       break;
-    case 'news':
+    case "news":
       screen = <NewsScreen />;
       break;
-    case 'history':
+    case "history":
       screen = <HistoryScreen />;
       break;
-    case 'editPlayer':
+    case "editPlayer":
       screen = <EditPlayerScreen key={route.id} id={route.id} />;
       break;
-    case 'editPlayers':
+    case "editPlayers":
       screen = <FindPlayerScreen />;
       break;
-    case 'draftClass':
+    case "draftClass":
       screen = <DraftClassScreen />;
+      break;
+    case "watch":
+      screen = <WatchScreen key={useGame.getState().watch?.gameId} />;
       break;
   }
 
@@ -105,9 +126,21 @@ export default function App() {
     <div className="app">
       {screen}
       <nav className="tabbar">
+        <div className="sidebar-brand">
+          <b>GM Simulator</b>
+          <span>
+            {league.teams[league.userTeamId].city}{" "}
+            {league.teams[league.userTeamId].name} · {league.season}
+          </span>
+        </div>
         <div className="tabbar-inner">
           {TABS.map((t) => (
-            <button key={t.id} className={t.id === tab ? 'active' : ''} onClick={() => switchTab(t.id)} aria-current={t.id === tab ? 'page' : undefined}>
+            <button
+              key={t.id}
+              className={t.id === tab ? "active" : ""}
+              onClick={() => switchTab(t.id)}
+              aria-current={t.id === tab ? "page" : undefined}
+            >
               <span className="ico" aria-hidden>
                 {t.ico}
               </span>
