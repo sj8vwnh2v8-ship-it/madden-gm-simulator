@@ -163,6 +163,67 @@ export function capDelta(league: League, me: TradeSide, other: TradeSide): numbe
   return d;
 }
 
+export interface TradeCapLine {
+  playerId: number;
+  from: number;
+  to: number;
+  capHit: number; // this season's hit on the current team
+  base: number; // this season's base salary (what the new team takes)
+  dead: number; // remaining bonus left behind as dead money now
+  yearsLeft: number;
+  remaining: number; // base salary still owed, this season on
+}
+
+export interface TradeCapTeam {
+  teamId: number;
+  now: number;
+  after: number;
+  nextNow: number;
+  nextAfter: number;
+  dead: number;
+}
+
+/** What the trade does to both teams' cap: per player, and space this season and next. */
+export function tradeCapImpact(league: League, a: TradeSide, b: TradeSide): { players: TradeCapLine[]; teams: TradeCapTeam[] } {
+  const season = league.season;
+  const players: TradeCapLine[] = [];
+  for (const [side, other] of [[a, b], [b, a]] as const)
+    for (const id of side.players) {
+      const p = league.players[id];
+      const c = p.contract;
+      players.push({
+        playerId: id,
+        from: side.teamId,
+        to: other.teamId,
+        capHit: capHit(p, season),
+        base: contractYear(c, season)?.base ?? 0,
+        dead: c ? remainingProration(c, season) : 0,
+        yearsLeft: c ? yearsLeft(c, season) : 0,
+        remaining: c ? c.years.filter((y) => y.season >= season && !y.void).reduce((s, y) => s + y.base, 0) : 0,
+      });
+    }
+  const nextDelta = (me: TradeSide, other: TradeSide) => {
+    let d = 0;
+    for (const id of me.players) d += capHit(league.players[id], season + 1); // bonus is accelerated into this season
+    for (const id of other.players) d -= contractYear(league.players[id].contract, season + 1)?.base ?? 0;
+    return d;
+  };
+  const teams = ([[a, b], [b, a]] as const).map(([me, other]) => {
+    const team = league.teams[me.teamId];
+    const now = teamCapSpace(league, team);
+    const nextNow = teamCapSpace(league, team, season + 1);
+    return {
+      teamId: me.teamId,
+      now,
+      after: now + capDelta(league, me, other),
+      nextNow,
+      nextAfter: nextNow + nextDelta(me, other),
+      dead: players.filter((x) => x.from === me.teamId).reduce((s, x) => s + x.dead, 0),
+    };
+  });
+  return { players, teams };
+}
+
 export function validateTrade(league: League, a: TradeSide, b: TradeSide): string[] {
   const errs: string[] = [];
   const w = tradeWindowOpen(league);

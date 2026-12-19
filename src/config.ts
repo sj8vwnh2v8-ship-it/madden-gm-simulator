@@ -40,6 +40,10 @@ export const CONFIG = {
     // Positional need (0..2, used by the draft, free agency and the Team needs card): a weak or missing
     // starter counts (75 - starter OVR) / 10; each missing backup only this much.
     backupNeedWeight: 0.25,
+    // Pick grades: chart value of the prospect's board rank / chart value of the slot, plus need fit.
+    gradeScale: [[1.7, 'A+'], [1.35, 'A'], [1.15, 'A-'], [1.0, 'B+'], [0.88, 'B'], [0.76, 'B-'], [0.64, 'C+'], [0.52, 'C'], [0.4, 'D'], [0, 'F']] as [number, string][],
+    gradeNeedBonus: 0.12, // filling a Medium+ need adds this to the ratio
+    gradePoints: { 'A+': 4.3, A: 4, 'A-': 3.7, 'B+': 3.3, B: 3, 'B-': 2.7, 'C+': 2.3, C: 2, D: 1, F: 0 } as Record<string, number>,
     needScale: { FB: 0.3 } as Record<string, number>, // many NFL teams play without a fullback
     classSize: 256,
     // Generated prospects: OVR ~ normal(mean, sd), clamped.
@@ -67,6 +71,17 @@ export const CONFIG = {
     ageDiscountPerYear: 0.07,
   },
 
+  milestones: {
+    // Career totals since the league started (stats before 2026 aren't in the game).
+    career: { py: [10000, 20000, 30000, 40000, 50000, 60000], ptd: [100, 200, 300, 400], ry: [5000, 10000, 15000], rtd: [50, 100], recy: [5000, 10000, 15000], rec: [500, 750, 1000], rectd: [50, 100], sacks: [50, 75, 100], dint: [25, 50] } as Record<string, number[]>,
+    // Season totals reported for any team...
+    season: { py: [5000], ptd: [40, 50], ry: [1500, 2000], recy: [1500, 2000], rec: [120], sacks: [15, 20], dint: [8] } as Record<string, number[]>,
+    // ...and these lower ones for my team only.
+    seasonUser: { py: [4000], ptd: [30], ry: [1000], recy: [1000], sacks: [10], dint: [5] } as Record<string, number[]>,
+  },
+  balance: {
+    maxRatingDrift: 4.5, // long-run test: average team rating stays within this of the opening league (20-season run: +3.7 peak, -1.7 low)
+  },
   powerRankings: {
     ratingGames: 4, // results get half the weight after this many games, more after that
     pointsPerOvr: 2.5, // point differential per game worth one team-rating point
@@ -124,6 +139,23 @@ export const CONFIG = {
   },
 
   progression: {
+    archetypeGrowth: 1.6, // a growing player's archetype attributes improve this much faster than the rest
+    archetypeOtherGrowth: 0.75,
+    archetypeHold: 0.6, // ...and decline this much slower
+    // Speed-based archetypes a player loses once the attribute drops below the line (he becomes his best other style).
+    archetypeFallback: {
+      QB: { Scrambler: ['SPD', 76] },
+      HB: { 'Elusive Back': ['SPD', 84] },
+      WR: { 'Deep Threat': ['SPD', 86] },
+      TE: { 'Vertical Threat': ['SPD', 80] },
+      LE: { 'Speed Rusher': ['SPD', 74] },
+      RE: { 'Speed Rusher': ['SPD', 74] },
+      DT: { 'Speed Rusher': ['ACC', 68] },
+      LOLB: { 'Pass Coverage': ['SPD', 78] },
+      ROLB: { 'Pass Coverage': ['SPD', 78] },
+      MLB: { 'Pass Coverage': ['SPD', 76] },
+      CB: { Slot: ['AGI', 80] },
+    } as Record<string, Record<string, [string, number]>>,
     speed: 1.0,
     // Age at which each position stops improving; decline starts two seasons later.
     peakAge: {

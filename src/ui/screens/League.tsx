@@ -6,6 +6,7 @@ import type { Conference, Game, Player, StatKey } from '../../engine/types';
 import { ResultText } from './Home';
 import { statSeason } from '../../engine/season';
 import { powerRankings, type PowerRow } from '../../engine/powerRankings';
+import { teamSeasonStats, type TeamSeasonStats } from '../../engine/teamStats';
 
 type LTab = 'schedule' | 'standings' | 'power' | 'leaders';
 
@@ -251,6 +252,57 @@ const LEADER_CATS: { label: string; key: StatKey; min?: (league: number) => numb
 ];
 
 function Leaders() {
+  const league = useLeague();
+  const [who, setWho] = useState<'players' | 'teams'>('players');
+  return (
+    <>
+      <Segmented value={who} onChange={setWho} options={[{ value: 'players', label: 'Players' }, { value: 'teams', label: 'Team stats' }]} />
+      {who === 'players' ? <PlayerLeaders /> : <TeamStatsTable key={league.season} />}
+    </>
+  );
+}
+
+function TeamStatsTable() {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const rows = useMemo(() => teamSeasonStats(league).filter((r) => r.gp > 0), [league, league.week, league.phase]);
+  const pg = (n: number, r: TeamSeasonStats) => n / r.gp;
+  const num = (key: string, label: string, f: (r: TeamSeasonStats) => number, digits = 1, lowGood = false): Column<TeamSeasonStats> => ({
+    key,
+    label,
+    align: 'right',
+    sort: (r) => (lowGood ? -f(r) : f(r)),
+    render: (r) => {
+      const rank = [...rows].sort((a, b) => (lowGood ? f(a) - f(b) : f(b) - f(a))).indexOf(r) + 1;
+      return <span className={rank <= 5 ? 'good' : rank > rows.length - 5 ? 'bad' : ''}>{f(r).toFixed(digits)}</span>;
+    },
+  });
+  const columns: Column<TeamSeasonStats>[] = [
+    { key: 'team', label: 'Team', sticky: true, render: (r) => <TeamChip team={league.teams[r.teamId]} small /> },
+    num('ppg', 'PPG', (r) => pg(r.pf, r)),
+    num('oppg', 'Opp PPG', (r) => pg(r.pa, r), 1, true),
+    num('ypg', 'YPG', (r) => pg(r.yards, r)),
+    num('oypg', 'Opp YPG', (r) => pg(r.oppYards, r), 1, true),
+    num('pass', 'Pass YPG', (r) => pg(r.passYds, r)),
+    num('rush', 'Rush YPG', (r) => pg(r.rushYds, r)),
+    num('ypp', 'Yds/Play', (r) => r.yards / Math.max(1, r.plays), 2),
+    num('oypp', 'Opp Y/P', (r) => r.oppYards / Math.max(1, r.oppPlays), 2, true),
+    num('third', '3rd %', (r) => (100 * r.thirdConv) / Math.max(1, r.thirdAtt)),
+    num('to', 'TO', (r) => r.turnovers, 0, true),
+    num('take', 'Takeaways', (r) => r.takeaways, 0),
+    num('sacks', 'Sacks', (r) => r.sacks, 0),
+    num('sacked', 'Sacked', (r) => r.sacked, 0, true),
+  ];
+  if (!rows.length) return <p className="small muted">Team stats appear once regular-season games are played.</p>;
+  return (
+    <>
+      <DataTable rows={rows} columns={columns} rowKey={(r) => r.teamId} initialSort="ppg" maxHeight="none" onRowClick={(r) => navigate({ name: 'roster', teamId: r.teamId })} rowClass={(r) => (r.teamId === league.userTeamId ? 'user-row' : '')} />
+      <p className="small muted">{league.season} regular season. Green = top 5 in the league, red = bottom 5. Tap a column to sort.</p>
+    </>
+  );
+}
+
+function PlayerLeaders() {
   const league = useLeague();
   const navigate = useGame((s) => s.navigate);
   const [cat, setCat] = useState(LEADER_CATS[0].label);

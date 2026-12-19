@@ -25,7 +25,7 @@ import { autoDepth, syncDepth } from './depth';
 import { draftOrder, draftDone, finishDraft, simDraft, startDraft } from './draft';
 import { cpuLateSignings, cpuSignUdfas, faStatus, nextFaDay, preferredYears, startFreeAgency } from './freeAgency';
 import { ensurePicks } from './picks';
-import { devTraitChange, progressPlayer, retirementChance } from './progression';
+import { devTraitChange, progressPlayer, retirementChance, updateArchetype } from './progression';
 import { countByPos, cpuGetUnderCap, cutToMax, fillCost, getUnderCap, keepScore, makeRoom, refillRoster } from './roster';
 import { runCombine } from './scouting';
 import { buildPreseason, buildSchedule } from './schedule';
@@ -536,6 +536,8 @@ export function finishOffseason(league: League, rng: Rng) {
     devTraitChange(p, season - 1, rng);
     const delta = progressPlayer(p, rng, league.settings.progressionSpeed * CONFIG.progression.speed * (p.age < CONFIG.progression.peakAge[p.pos] ? coachDevMult(league, p) : 1), season - 1);
     p.age++;
+    const oldArch = updateArchetype(p);
+    if (oldArch && p.teamId === user) news(league, `${p.pos} ${p.first} ${p.last} is now a ${p.archetype} (was ${oldArch}).`);
     if (p.teamId === user && Math.abs(delta) >= 4) news(league, `${p.pos} ${p.first} ${p.last} ${delta > 0 ? 'improved' : 'declined'} to ${p.ovr} OVR (${delta > 0 ? '+' : ''}${delta}).`);
   }
 

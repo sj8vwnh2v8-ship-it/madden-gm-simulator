@@ -16,6 +16,7 @@ import {
   tradeContext,
   tradeWindowOpen,
   validateTrade,
+  tradeCapImpact,
   type TradeContext,
 } from '../../engine/trade';
 import { pickLabel, teamPicks } from '../../engine/picks';
@@ -171,11 +172,7 @@ function Propose({ mine, theirs, setMine, setTheirs }: { mine: TradeSide; theirs
         <div className="small muted" style={{ marginTop: 6 }}>
           {partner.abbr} values what they get at {ev.gets} and what they give at {ev.gives} (difficulty asks +{Math.round(ev.required)}).
         </div>
-        {myCap !== null && (
-          <div className="small" style={{ marginTop: 4 }}>
-            Your cap space after: <b className={myCap < 0 ? 'bad' : ''}>{money(myCap)}</b>
-          </div>
-        )}
+
         {ev.errors.length > 0 && !empty && <div className="small bad" style={{ marginTop: 4 }}>{ev.errors.join(' ')}</div>}
         {msg && <div className={`attn ${msg.kind === 'good' ? 'info' : msg.kind === 'bad' ? 'block' : 'warn'}`} style={{ marginTop: 8 }}>{msg.text}</div>}
         <div className="btn-col" style={{ marginTop: 8 }}>
@@ -195,7 +192,51 @@ function Propose({ mine, theirs, setMine, setTheirs }: { mine: TradeSide; theirs
           </button>
         </div>
       </Card>
+      {myCap !== null && !empty && <CapImpact mine={m} theirs={t} />}
     </>
+  );
+}
+
+/** Cap space before and after for both teams, and what each player costs and leaves behind. */
+function CapImpact({ mine, theirs }: { mine: TradeSide; theirs: TradeSide }) {
+  const league = useLeague();
+  const imp = tradeCapImpact(league, mine, theirs);
+  const name = (id: number) => {
+    const p = league.players[id];
+    return `${p.pos} ${p.first[0]}. ${p.last}`;
+  };
+  return (
+    <Card title="Cap impact">
+      {imp.teams.map((x) => (
+        <div key={x.teamId} className="small" style={{ padding: '4px 0', borderBottom: '1px solid var(--line)' }}>
+          <div className="spread">
+            <b>{x.teamId === league.userTeamId ? 'You' : league.teams[x.teamId].abbr}</b>
+            <span>
+              {league.season}: {money(x.now)} → <b className={x.after < 0 ? 'bad' : x.after > x.now ? 'good' : ''}>{money(x.after)}</b>
+            </span>
+          </div>
+          <div className="spread muted">
+            <span>{x.dead > 0 ? `${money(x.dead)} dead money left behind` : 'No dead money'}</span>
+            <span>
+              {league.season + 1}: {money(x.nextNow)} → {money(x.nextAfter)}
+            </span>
+          </div>
+        </div>
+      ))}
+      {imp.players.map((x) => (
+        <div key={x.playerId} className="small spread" style={{ minHeight: 30 }}>
+          <span>
+            {name(x.playerId)} <span className="muted">→ {league.teams[x.to].abbr}</span>
+          </span>
+          <span className="muted">
+            {money(x.base)} this year · {x.yearsLeft} yr{x.yearsLeft === 1 ? '' : 's'}, {money(x.remaining)} left
+          </span>
+        </div>
+      ))}
+      <div className="small muted" style={{ marginTop: 6 }}>
+        The new team takes the base salaries. The old team keeps the remaining signing bonus as dead money this season.
+      </div>
+    </Card>
   );
 }
 

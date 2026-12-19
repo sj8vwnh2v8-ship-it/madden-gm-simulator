@@ -119,6 +119,13 @@ export function PlayerScreen({ id }: { id: number }) {
   const seasons = Object.keys(statBook)
     .map(Number)
     .sort((a, b) => b - a);
+  // Teams by season: recorded from box scores; older saves fall back to the current team for this season.
+  const seasonTeams = (s: number): number[] =>
+    p.statTeams?.[s] ?? (s === league.season && p.teamId !== null ? [p.teamId] : []);
+  const careerTotal = (rows: number[], k: string) => {
+    if (/lng$/.test(k)) return Math.max(0, ...rows.map((s) => (statBook[s] as Record<string, number>)[k] ?? 0));
+    return rows.reduce((t, s) => t + ((statBook[s] as Record<string, number>)[k] ?? 0), 0);
+  };
   const estPot = estimatedPotential(p);
   const grade = potentialGrade(estPot);
   const conf = potentialConfidence(p);
@@ -194,6 +201,11 @@ export function PlayerScreen({ id }: { id: number }) {
                 </div>
               )}
               {p.awards && p.awards.length > 0 && <div className="small">{p.awards.slice(-4).join(" · ")}</div>}
+              {p.potw && Object.keys(p.potw).length > 0 && (
+                <div className="small muted">
+                  Player of the Week: {Object.entries(p.potw).map(([s, n]) => `${s} ×${n}`).join(" · ")}
+                </div>
+              )}
               {p.college && <div className="muted">{p.college}</div>}
               {!prospect && p.draft !== undefined && (
                 <div className="muted">
@@ -428,6 +440,7 @@ export function PlayerScreen({ id }: { id: number }) {
                       <thead>
                         <tr>
                           <th className="sticky-col">Year</th>
+                          <th>Team</th>
                           <th className="align-right">GP</th>
                           {grp.keys.map((k) => (
                             <th key={k} className="align-right">
@@ -440,6 +453,9 @@ export function PlayerScreen({ id }: { id: number }) {
                         {rows.map((s) => (
                           <tr key={s}>
                             <td className="sticky-col">{s}</td>
+                            <td>
+                              <SeasonTeams ids={seasonTeams(s)} />
+                            </td>
                             <td className="align-right">
                               {statBook[s].gp ?? 0}
                             </td>
@@ -450,6 +466,22 @@ export function PlayerScreen({ id }: { id: number }) {
                             ))}
                           </tr>
                         ))}
+                        {rows.length > 1 && (
+                          <tr>
+                            <td className="sticky-col">
+                              <b>Total</b>
+                            </td>
+                            <td />
+                            <td className="align-right">
+                              <b>{rows.reduce((t, s) => t + (statBook[s].gp ?? 0), 0)}</b>
+                            </td>
+                            {grp.keys.map((k) => (
+                              <td key={k} className="align-right">
+                                <b>{careerTotal(rows, k)}</b>
+                              </td>
+                            ))}
+                          </tr>
+                        )}
                       </tbody>
                     </table>
                   </div>
@@ -499,5 +531,17 @@ export function PlayerScreen({ id }: { id: number }) {
         )}
       </div>
     </>
+  );
+}
+
+function SeasonTeams({ ids }: { ids: number[] }) {
+  const league = useLeague();
+  if (!ids.length) return <span className="muted">—</span>;
+  return (
+    <span className="row" style={{ gap: 4, flexWrap: "nowrap" }}>
+      {ids.map((id) => (
+        <TeamChip key={id} team={league.teams[id]} small />
+      ))}
+    </span>
   );
 }

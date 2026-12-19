@@ -23,7 +23,7 @@ export function productionScore(p: Player, l: StatLine): number {
   return 0;
 }
 
-function statLineText(p: Player, l: StatLine): string {
+export function statLineText(p: Player, l: StatLine): string {
   if (p.pos === 'QB') return `${s(l, 'py').toLocaleString()} pass yds, ${s(l, 'ptd')} TD, ${s(l, 'pint')} INT${s(l, 'ry') >= 300 ? `, ${s(l, 'ry')} rush yds` : ''}`;
   if (p.pos === 'HB' || p.pos === 'FB') return `${s(l, 'ry').toLocaleString()} rush yds, ${s(l, 'rtd') + s(l, 'rectd')} TD, ${s(l, 'recy')} rec yds`;
   if (OFF.includes(p.pos)) return `${s(l, 'rec')} rec, ${s(l, 'recy').toLocaleString()} yds, ${s(l, 'rectd')} TD`;

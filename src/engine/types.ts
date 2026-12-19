@@ -97,6 +97,7 @@ export interface Player {
   contract: Contract | null;
   injury: Injury | null;
   stats: Record<number, StatLine>; // by season (regular season)
+  statTeams?: Record<number, number[]>; // season -> teams he played for that season, in order
   preStats?: Record<number, StatLine>; // preseason games, current season only
   real: boolean; // from seed data (approximate)
   retired?: boolean;
@@ -113,6 +114,7 @@ export interface Player {
   holdout?: number; // season he is holding out (unhappy with his contract)
   demand?: number; // season he asked to be traded
   awards?: string[]; // e.g. "2027 MVP", "2027 All-Pro"
+  potw?: Record<number, number>; // season -> Player of the Week honors
 }
 
 export type CoachRole = 'HC' | 'OC' | 'DC';
@@ -350,6 +352,7 @@ export interface DraftSlot {
   round: number;
   pickId: number;
   playerId?: number;
+  grade?: string; // pick grade: value at the slot vs where the consensus board had him, plus need
 }
 
 export interface DraftState {
@@ -359,6 +362,7 @@ export interface DraftState {
   /** CPU offers to move up into the user's slot while the user is on the clock. */
   offers: TradeOffer[];
   log: string[];
+  rank?: Record<number, number>; // prospect id -> consensus board rank when the draft started
 }
 
 export type ScoutRegion = 'National' | 'West' | 'Central' | 'Northeast' | 'Southeast';
@@ -390,6 +394,7 @@ export interface SeasonSummary {
   awards?: AwardWinner[];
   allPro?: AllProPick[];
   points?: Record<number, [number, number]>; // teamId -> points for, against
+  playoffs?: Record<number, string>; // teamId -> how its playoff run ended ('Won Super Bowl', 'Lost Divisional', ...)
 }
 
 export interface League {
@@ -410,6 +415,7 @@ export interface League {
   boxScores: Record<number, BoxScore>; // current season only
   playoffSeeds: Record<Conference, number[]> | null;
   history: SeasonSummary[];
+  h2h?: Record<string, [number, number, number]>; // 'a-b' (a < b) -> a wins, b wins, ties since 2026 (regular season and playoffs)
   news: NewsItem[];
   settings: Settings;
   prevDivRank: Record<number, number>; // teamId -> 0-3 finish in division last season

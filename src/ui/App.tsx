@@ -10,6 +10,7 @@ import { TradesScreen } from "./screens/Trades";
 import { LeagueScreen } from "./screens/League";
 import { BoxScoreScreen } from "./screens/BoxScore";
 import { MoreScreen, NewsScreen, HistoryScreen } from "./screens/More";
+import { RecapScreen } from "./screens/Recap";
 import { CapScreen } from "./screens/Cap";
 import { SettingsScreen } from "./screens/Settings";
 import { SavesScreen } from "./screens/Saves";
@@ -158,6 +159,9 @@ export default function App() {
       break;
     case "history":
       screen = <HistoryScreen />;
+      break;
+    case "recap":
+      screen = <RecapScreen key={route.season} season={route.season} />;
       break;
     case "editPlayer":
       screen = <EditPlayerScreen key={route.id} id={route.id} />;

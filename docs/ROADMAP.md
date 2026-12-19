@@ -82,10 +82,17 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] CPU teams keep their young stars (options, tags, re-sign news); tagged players listed apart from free agents
 - [x] Gentler aging (no speed double-dip), smaller growth headroom; trade value never negative
 
-## Phase 4: Realism and polish (next)
-- [ ] Archetypes driving progression (a Power Back gains TRK/BCV, a Speed Back SPD/ELU) and archetype changes as attributes move
-- [ ] Weekly player of the week / milestones in the news; season recap screen after the Super Bowl
-- [ ] Team stats pages (offense/defense ranks, yards per play) and head-to-head history
-- [ ] Contract details on the trade screen (cap hit after the trade, dead money left behind)
-- [ ] Draft: mock drafts before the draft and pick-by-pick grades
-- [ ] Balance pass on a 20-season auto-sim (talent drift, cap health, retirements) with tests
+## Phase 4: Realism and polish
+- [x] Team needs on the Scouting screen (focus prospects) and in the Draft Room
+- [x] Archetypes drive progression (a Power Back gains TRK/STR/BCV, a Speed Rusher SPD/FMV/ACC) and change as attributes move (an aging Deep Threat becomes a Possession/Physical receiver)
+- [x] Players of the Week (AFC/NFC offense and defense) and career/season milestones in the news; Season Recap screen after the Super Bowl (Home, League History)
+- [x] Team stats with league ranks (League > Leaders > Team stats) and head-to-head series since 2026 (next game card, team pages)
+- [x] Cap impact on the trade screen: both teams' cap space this season and next, dead money left behind, salary each player carries
+- [x] Mock draft (round 1 before the draft, next 32 picks during it) and pick grades with class grades for every team
+- [x] Player card: team for each season and career totals
+- [x] 20-season balance check (talent drift and spread), with drift limits in the 10-season test
+
+## Next ideas
+- [ ] Owner goals per season (win now vs. develop youth) feeding approval
+- [ ] Player comparisons and trade-for-need suggestions
+- [ ] Coaching schemes that change player fit

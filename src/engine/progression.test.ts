@@ -1,7 +1,8 @@
 import { describe, expect, it } from 'vitest';
 import { Rng } from './rng';
 import { createPlayer } from './playerGen';
-import { estimatedPotential, expectedChange, initialPotential, potentialConfidence, potentialGrade, progressPlayer, projectedOvr } from './progression';
+import { estimatedPotential, expectedChange, initialPotential, potentialConfidence, potentialGrade, progressPlayer, projectedOvr, updateArchetype } from './progression';
+import { ATTR_INDEX } from './types';
 import { createLeague } from './league';
 import { migrateLeague } from './migrate';
 import { CONFIG } from '../config';
@@ -79,6 +80,37 @@ describe('growth', () => {
     expect(projectedOvr(young, 2026)).toBeGreaterThan(young.ovr);
     const old = { ...mk(6, { pos: 'HB', age: 31, ovr: 80, yearsPro: 9 }), stats: {} };
     expect(projectedOvr(old, 2026)).toBeLessThan(80);
+  });
+});
+
+describe('archetypes', () => {
+  it('a growing player improves his archetype attributes most', () => {
+    const rng = Rng.fromSeed(12);
+    let arch = 0;
+    let other = 0;
+    for (let i = 0; i < 100; i++) {
+      const p = { ...mk(300 + i, { pos: 'HB', age: 21, ovr: 64 }), archetype: 'Power Back', stats: { 2026: { gs: 17 } } };
+      p.attrs = [...p.attrs];
+      p.pot = 84;
+      const before = [...p.attrs];
+      for (let y = 0; y < 3; y++) progressPlayer(p, rng, 1, 2026);
+      arch += p.attrs[ATTR_INDEX.TRK] - before[ATTR_INDEX.TRK] + p.attrs[ATTR_INDEX.BCV] - before[ATTR_INDEX.BCV];
+      other += p.attrs[ATTR_INDEX.ELU] - before[ATTR_INDEX.ELU] + p.attrs[ATTR_INDEX.JKM] - before[ATTR_INDEX.JKM];
+    }
+    expect(arch).toBeGreaterThan(other * 1.4);
+  });
+
+  it('a deep threat who loses his speed becomes another kind of receiver', () => {
+    const p = { ...mk(7, { pos: 'WR', age: 31, ovr: 80 }), archetype: 'Deep Threat' };
+    p.attrs = [...p.attrs];
+    p.attrs[ATTR_INDEX.SPD] = 92;
+    expect(updateArchetype(p)).toBeNull();
+    p.attrs[ATTR_INDEX.SPD] = 82;
+    expect(updateArchetype(p)).toBe('Deep Threat');
+    expect(p.archetype).not.toBe('Deep Threat');
+    const edge = { ...mk(8, { pos: 'RE', age: 25, ovr: 75 }), archetype: 'Pass Coverage' };
+    updateArchetype(edge);
+    expect(['Speed Rusher', 'Power Rusher', 'Run Stopper']).toContain(edge.archetype);
   });
 });
 

@@ -1,7 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useGame, useLeague } from '../store';
 import { Card, Chips, DataTable, Header, TeamChip, type Column } from '../components';
-import { draftDone, makePick, needMap, onTheClock, simDraft, userAutoChoice, userOnClock, userTradeDownOffers } from '../../engine/draft';
+import { draftClassGrades, draftDone, makePick, mockDraft, needMap, onTheClock, simDraft, userAutoChoice, userOnClock, userTradeDownOffers } from '../../engine/draft';
 import { scoutedBoard, scoutedPotential } from '../../engine/scouting';
 import { executeTrade, sideText, validateTrade } from '../../engine/trade';
 import { pickLabel, teamPicks } from '../../engine/picks';
@@ -131,6 +131,8 @@ export function DraftRoomScreen() {
             </div>
           </Card>
         )}
+        {!done && <MockDraftCard />}
+        {league.draft && draftDone(league) && <DraftGrades />}
         <TeamNeeds defaultTeam={now && !mine ? now.teamId : league.userTeamId} />
         {done && <div className="attn info">The draft is complete. Advance from Home to sign undrafted rookies.</div>}
         {msg && <div className="attn info">{msg}</div>}
@@ -195,5 +197,64 @@ export function DraftRoomScreen() {
         )}
       </div>
     </>
+  );
+}
+
+/** A media mock of the next 32 picks (consensus board plus need, no surprises). */
+function MockDraftCard() {
+  const league = useLeague();
+  const version = useGame((s) => s.version);
+  const navigate = useGame((s) => s.navigate);
+  const [open, setOpen] = useState(false);
+  const mock = useMemo(() => (open ? mockDraft(league, 32) : []), [league, version, open]); // eslint-disable-line react-hooks/exhaustive-deps
+  const live = !!league.draft && !draftDone(league);
+  return (
+    <Card title={live ? 'Mock draft · next 32 picks' : `${league.draftYear} mock draft · Round 1`} right={<button className="btn small" onClick={() => setOpen(!open)}>{open ? 'Hide' : 'Show'}</button>}>
+      {!open && <div className="small muted">How the league's consensus board and team needs project the picks{league.draftOrder || live ? '' : ' (order from the current standings)'}.</div>}
+      {open &&
+        mock.map((m) => {
+          const p = league.draftClass.find((x) => x.id === m.playerId)!;
+          const mineRow = m.teamId === league.userTeamId;
+          return (
+            <button key={m.overall} className={`list-btn spread ${mineRow ? 'user-row' : ''}`} style={{ width: '100%', minHeight: 40 }} onClick={() => navigate({ name: 'player', id: p.id })}>
+              <span className="row small">
+                <span className="muted" style={{ width: 24 }}>{m.overall}</span>
+                <TeamChip team={league.teams[m.teamId]} small />
+              </span>
+              <span className="small">
+                {p.pos} {p.first} {p.last} <span className="muted">{p.college}</span>
+              </span>
+            </button>
+          );
+        })}
+    </Card>
+  );
+}
+
+/** Class grades for every team once the draft is over. */
+function DraftGrades() {
+  const league = useLeague();
+  const grades = useMemo(() => draftClassGrades(league), [league]);
+  if (!grades.length) return null;
+  const mine = grades.find((g) => g.teamId === league.userTeamId);
+  return (
+    <Card title="Draft grades">
+      {mine && (
+        <div className="attn info" style={{ marginBottom: 8 }}>
+          Your class: <b>{mine.grade}</b> ({mine.picks} picks, #{grades.indexOf(mine) + 1} of {grades.length})
+        </div>
+      )}
+      <div className="grid2">
+        {grades.map((g) => (
+          <div key={g.teamId} className={`small spread ${g.teamId === league.userTeamId ? 'user-row' : ''}`} style={{ minHeight: 30 }}>
+            <TeamChip team={league.teams[g.teamId]} small />
+            <b className={g.gpa >= 3.3 ? 'good' : g.gpa < 2.3 ? 'bad' : ''}>{g.grade}</b>
+          </div>
+        ))}
+      </div>
+      <div className="small muted" style={{ marginTop: 6 }}>
+        Each pick is graded on value (where the consensus board had the player vs. where he went) plus need. The log shows every pick's grade.
+      </div>
+    </Card>
   );
 }

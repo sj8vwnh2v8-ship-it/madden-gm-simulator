@@ -1,6 +1,6 @@
 import { CONFIG } from '../config';
-import { clampRating, computeOvr, weightedAttrIndices } from './ratings';
-import { ATTR_INDEX, type Player } from './types';
+import { ARCHETYPES, clampRating, computeOvr, weightedAttrIndices } from './ratings';
+import { ATTR_INDEX, type Attr, type Player } from './types';
 import { shiftAttrsToOvr } from './editPlayer';
 import type { Rng } from './rng';
 
@@ -38,8 +38,13 @@ export function progressPlayer(p: Player, rng: Rng, speed: number, season: numbe
   const peak = c.peakAge[p.pos];
   const change = expectedChange(p, speed, playingTime(p, season)) + rng.normal(0, p.age < peak ? c.youngNoise : c.oldNoise);
   const idx = weightedAttrIndices(p.pos);
+  // Archetype attributes grow faster (a Power Back gains TRK/STR/BCV) and hold up better with age.
+  const arch = new Set((ARCHETYPES[p.pos][p.archetype] ?? []).map((a) => ATTR_INDEX[a]));
+  const archMult = (i: number) => (change > 0 ? (arch.has(i) ? c.archetypeGrowth : c.archetypeOtherGrowth) : arch.has(i) ? c.archetypeHold : 1);
   // OVR stretches attribute changes by ~1.15, so scale down to land near `change`.
-  for (const i of idx) p.attrs[i] = clampRating(p.attrs[i] + (change / 1.15) * rng.range(0.6, 1.4));
+  for (const i of idx) p.attrs[i] = clampRating(p.attrs[i] + (change / 1.15) * archMult(i) * rng.range(0.6, 1.4));
+  // Archetype attributes outside the overall formula (a Scrambler's ACC) still grow with him.
+  if (change > 0) for (const i of arch) if (!idx.includes(i)) p.attrs[i] = clampRating(p.attrs[i] + change * 0.8 * rng.range(0.6, 1.4));
   // Declining players lose a step of speed and quickness on top.
   if (change < 0) {
     for (const a of ['SPD', 'ACC', 'AGI'] as const) p.attrs[ATTR_INDEX[a]] = clampRating(p.attrs[ATTR_INDEX[a]] + change * 0.5 * rng.range(0.5, 1.2));
@@ -184,4 +189,31 @@ export function devTraitChange(p: Player, season: number, rng: Rng): -1 | 0 | 1 
     return -1;
   }
   return 0;
+}
+
+/** The archetype whose key attributes are highest (excluding `skip`). */
+export function bestArchetype(p: Player, skip?: string): string {
+  let best = p.archetype;
+  let bestScore = -1;
+  for (const [name, attrs] of Object.entries(ARCHETYPES[p.pos])) {
+    if (name === skip) continue;
+    const score = attrs.reduce((s, a) => s + p.attrs[ATTR_INDEX[a]], 0) / attrs.length;
+    if (score > bestScore) [best, bestScore] = [name, score];
+  }
+  return best;
+}
+
+/**
+ * Archetypes follow the attributes: a player with an archetype that doesn't exist for his position gets
+ * his best fit, and a speed-based style is lost once the speed is gone (an aging Deep Threat becomes a
+ * Possession or Physical receiver). Returns the old archetype when it changed.
+ */
+export function updateArchetype(p: Player): string | null {
+  const old = p.archetype;
+  if (!ARCHETYPES[p.pos][old]) p.archetype = bestArchetype(p);
+  else {
+    const rule = CONFIG.progression.archetypeFallback[p.pos]?.[old];
+    if (rule && p.attrs[ATTR_INDEX[rule[0] as Attr]] < rule[1]) p.archetype = bestArchetype(p, old);
+  }
+  return p.archetype !== old ? old : null;
 }

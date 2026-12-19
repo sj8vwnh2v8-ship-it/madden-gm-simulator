@@ -2,6 +2,8 @@ import { CONFIG } from '../config';
 import { postNews } from './news';
 import { giveAwards } from './awards';
 import { updateRecords } from './records';
+import { weeklyHonors } from './weekly';
+import { recordHeadToHead } from './teamStats';
 import { weeklyMorale } from './morale';
 import { coachDevMult, fillVacancies, openJobs, seasonEndCoaching, setExpectations } from './coaches';
 import { Rng } from './rng';
@@ -68,10 +70,16 @@ function playWeek(league: League, rng: Rng, week: number, preseason = false, opt
     const { box, injured, plays } = simulateGame(league, g, rng, { keepPbp: userGame, playoff: !!g.round, preseason, watch });
     if (watch && plays) opts.onWatch!(g.id, plays);
     league.boxScores[g.id] = box;
+    if (!preseason) recordHeadToHead(league, g);
     if (!g.round) {
       for (const [pid, line] of Object.entries(box.players)) {
         const p = league.players[Number(pid)];
         if (!p) continue;
+        if (!preseason) {
+          const teamId = box.awayIds.includes(p.id) ? g.away : g.home;
+          const list = ((p.statTeams ??= {})[league.season] ??= []);
+          if (list.at(-1) !== teamId) list.push(teamId);
+        }
         // Preseason stats are kept apart and never count toward season totals or starts.
         if (preseason) mergeStats(((p.preStats ??= {})[league.season] ??= {}), line);
         else mergeStats((p.stats[league.season] ??= {}), line);
@@ -104,6 +112,7 @@ function playWeek(league: League, rng: Rng, week: number, preseason = false, opt
   healInjuries(league, preseason ? undefined : playedTeams);
   if (league.phase === 'preseason' || league.phase === 'regular') weeklyMorale(league, rng);
   if (!preseason && (league.phase === 'regular' || league.phase === 'playoffs')) cpuManageIr(league, (p) => keepScore(league, p), (p) => releasePlayer(league, p));
+  if (!preseason && league.phase === 'regular' && games.length) weeklyHonors(league, games, week);
   if (!preseason && league.phase === 'regular') {
     // Weekly XP from games and training.
     const lines: Record<number, StatLine> = {};
@@ -489,6 +498,17 @@ function startPlayoffs(league: League) {
   addNews(league, seed < 7 ? `Clinched the ${conf} #${seed + 1} seed at ${fmtRecord(r)}.` : `Season over at ${fmtRecord(r)}. Missed the playoffs.`);
 }
 
+/** How each playoff team's run ended. */
+function playoffResults(league: League, champ: number): Record<number, string> {
+  const out: Record<number, string> = {};
+  for (const g of league.games.filter((g) => g.round && g.played)) {
+    const loser = winnerOf(g) === g.home ? g.away : g.home;
+    out[loser] = `Lost ${g.round}`;
+  }
+  out[champ] = 'Won Super Bowl';
+  return out;
+}
+
 function winnerOf(g: Game): number {
   return g.hs! > g.as! ? g.home : g.away;
 }
@@ -511,6 +531,7 @@ function nextPlayoffRound(league: League) {
       runnerUp: runner,
       records: Object.fromEntries([...recs.values()].map((r) => [r.teamId, [r.w, r.l, r.t]])),
       userTeamId: league.userTeamId,
+      playoffs: playoffResults(league, champ),
     });
     const t = league.teams[champ];
     addNews(league, `${t.city} ${t.name} win Super Bowl ${superBowlNumeral(league.season)}!`);

@@ -12,7 +12,7 @@ export type Route =
   | { name: 'roster'; teamId?: number }
   | { name: 'depth' }
   | { name: 'player'; id: number }
-  | { name: 'league'; tab?: 'schedule' | 'standings' | 'leaders' }
+  | { name: 'league'; tab?: 'schedule' | 'standings' | 'power' | 'leaders' }
   | { name: 'box'; gameId: number }
   | { name: 'more' }
   | { name: 'cap' }
@@ -20,6 +20,7 @@ export type Route =
   | { name: 'saves' }
   | { name: 'news' }
   | { name: 'history' }
+  | { name: 'recap'; season?: number }
   | { name: 'editPlayer'; id: number }
   | { name: 'editPlayers' }
   | { name: 'draftClass' }

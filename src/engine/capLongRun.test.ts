@@ -5,6 +5,7 @@ import { contractEndSeason, teamCapSpace, teamPlayers, practiceSquad } from './c
 import { ROSTER_MINIMUMS } from './positions';
 import { POSITIONS } from './types';
 import { CONFIG } from '../config';
+import { teamRating } from './teamRating';
 
 /**
  * Ten full seasons with every offseason stage (re-sign, free agency, draft, undrafted
@@ -17,6 +18,8 @@ describe('10-season auto-sim: cap behavior', () => {
     const restructuredIn = new Map<number, number[]>();
     let trades = 0;
     let signedOld = 0;
+    const ratingMean = () => league.teams.reduce((s, t) => s + teamRating(league, t), 0) / 32;
+    const startRating = ratingMean();
     for (let year = 0; year < 10; year++) {
       simToSeasonEnd(league);
       expect(league.phase).toBe('seasonEnd');
@@ -53,6 +56,14 @@ describe('10-season auto-sim: cap behavior', () => {
         }
       }
       trades = league.trades.length;
+      // Talent doesn't drift far: the league's average team rating stays near where it started,
+      // and teams stay spread out (no league of clones).
+      const ratings = league.teams.map((t) => teamRating(league, t));
+      const mean = ratings.reduce((s, r) => s + r, 0) / 32;
+      const sd = Math.sqrt(ratings.reduce((s, r) => s + (r - mean) ** 2, 0) / 32);
+      expect(Math.abs(mean - startRating), `rating drift in ${league.season}`).toBeLessThan(CONFIG.balance.maxRatingDrift);
+      expect(sd).toBeGreaterThan(1.4);
+      expect(sd).toBeLessThan(3.5);
     }
     // CPU teams never restructure the same deal in back-to-back years.
     for (const seasons of restructuredIn.values()) {

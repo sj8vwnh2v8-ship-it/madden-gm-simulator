@@ -5,6 +5,7 @@ import { parseCsvObjects, toCsv } from './csv';
 import { createPlayer } from './playerGen';
 import { estimatedPotential, potentialGrade } from './progression';
 import { computeRecords } from './standings';
+import { teamRating } from './teamRating';
 import { rookieContract, teamPlayers } from './contracts';
 import { chartValue, ensurePicks, pickLabel, pickValue } from './picks';
 import { executeTrade, offerKey } from './trade';
@@ -261,7 +262,7 @@ export function startDraft(league: League) {
       if (pk) slots.push({ overall, round, pickId: pk.id });
     }
   }
-  league.draft = { year, slots, next: 0, offers: [], log: [] };
+  league.draft = { year, slots, next: 0, offers: [], log: [], rank: Object.fromEntries(bigBoard(league).map((p, i) => [p.id, i + 1])) };
 }
 
 export function slotPick(league: League, slot: DraftSlot): PickAsset {
@@ -290,6 +291,8 @@ export function makePick(league: League, playerId: number): Player | null {
   const p = league.draftClass.find((x) => x.id === playerId);
   if (!p) return null;
   const { slot, teamId } = now;
+  const rank = league.draft!.rank?.[p.id];
+  if (rank) slot.grade = pickGrade(rank, slot.overall, needMap(league, teamId)[p.pos]);
   p.draft = { year: league.draftYear, round: slot.round, pick: slot.overall, teamId };
   p.teamId = teamId;
   p.ps = false;
@@ -298,7 +301,7 @@ export function makePick(league: League, playerId: number): Player | null {
   league.draftClass = league.draftClass.filter((x) => x !== p);
   slot.playerId = p.id;
   const t = league.teams[teamId];
-  const line = `R${slot.round} #${slot.overall} ${t.abbr}: ${p.pos} ${p.first} ${p.last} (${p.college})`;
+  const line = `R${slot.round} #${slot.overall} ${t.abbr}: ${p.pos} ${p.first} ${p.last} (${p.college})${slot.grade ? ` · ${slot.grade}` : ''}`;
   league.draft!.log.push(line);
   league.draft!.next++;
   league.draft!.offers = [];
@@ -434,6 +437,15 @@ export function simDraft(league: League, rng: Rng, throughUser = false) {
 /** After the last pick: used picks go away, undrafted prospects become free agents, the next class arrives. */
 export function finishDraft(league: League, rng: Rng): Player[] {
   const year = league.draftYear;
+  const grades = draftClassGrades(league);
+  const mine = grades.find((g) => g.teamId === league.userTeamId);
+  if (grades.length)
+    league.news.unshift({
+      season: league.season,
+      week: league.week,
+      kind: 'draft',
+      text: `${year} draft grades: ${mine ? `your class ${mine.grade} (#${grades.indexOf(mine) + 1} of ${grades.length}); ` : ''}best ${grades.slice(0, 3).map((g) => `${league.teams[g.teamId].abbr} ${g.grade}`).join(', ')}.`,
+    });
   league.picks = league.picks.filter((p) => p.season !== year);
   const undrafted = [...league.draftClass].sort((a, b) => prospectValue(b) - prospectValue(a)).slice(0, 140);
   for (const p of undrafted) {
@@ -447,4 +459,88 @@ export function finishDraft(league: League, rng: Rng): Player[] {
   ensurePicks(league);
   resetScouting(league);
   return undrafted;
+}
+
+// ---------------------------------------------------------------------------
+// Mock draft and pick grades
+// ---------------------------------------------------------------------------
+
+/** Grade for taking the prospect ranked `rank` on the consensus board at pick `overall`. */
+export function pickGrade(rank: number, overall: number, need: number): string {
+  const d = CONFIG.draft;
+  const ratio = chartValue(rank) / chartValue(overall) + (need >= 0.6 ? d.gradeNeedBonus : 0);
+  return d.gradeScale.find(([min]) => ratio >= min)![1];
+}
+
+/** Each team's class grade (average of its pick grades), best first. */
+export function draftClassGrades(league: League): { teamId: number; grade: string; picks: number; gpa: number }[] {
+  const pts = CONFIG.draft.gradePoints;
+  const by = new Map<number, number[]>();
+  for (const s of league.draft?.slots ?? []) {
+    if (!s.grade || s.playerId === undefined) continue;
+    const team = league.players[s.playerId]?.draft?.teamId;
+    if (team === undefined) continue;
+    (by.get(team) ?? by.set(team, []).get(team)!).push(pts[s.grade] ?? 2);
+  }
+  const letter = (gpa: number) => Object.entries(pts).sort((a, b) => b[1] - a[1]).find(([, v]) => gpa >= v - 0.15)?.[0] ?? 'F';
+  return [...by.entries()]
+    .map(([teamId, g]) => {
+      const gpa = g.reduce((s, x) => s + x, 0) / g.length;
+      return { teamId, gpa, grade: letter(gpa), picks: g.length };
+    })
+    .sort((a, b) => b.gpa - a.gpa);
+}
+
+export interface MockPick {
+  overall: number;
+  teamId: number;
+  playerId: number;
+}
+
+/**
+ * A media mock draft: the next `count` picks, each team taking the consensus best player plus need
+ * (no noise). Before the draft it uses the set draft order, or the current standings.
+ */
+export function mockDraft(league: League, count = 32): MockPick[] {
+  const d = CONFIG.draft;
+  let order: { overall: number; teamId: number }[];
+  if (league.draft && !draftDone(league)) {
+    order = league.draft.slots.slice(league.draft.next, league.draft.next + count).map((s) => ({ overall: s.overall, teamId: slotPick(league, s).owner }));
+  } else {
+    const recs = computeRecords(league);
+    const pct = (id: number) => {
+      const r = recs.get(id)!;
+      return (r.w + r.t / 2) / Math.max(1, r.w + r.l + r.t);
+    };
+    // Before games are played, the weakest rosters are projected to pick first.
+    const rating = new Map(league.teams.map((t) => [t.id, teamRating(league, t)]));
+    const teams = league.draftOrder ?? league.teams.map((t) => t.id).sort((a, b) => pct(a) - pct(b) || rating.get(a)! - rating.get(b)!);
+    order = [];
+    for (let round = 1; order.length < count && round <= d.rounds; round++)
+      for (const orig of teams) {
+        if (order.length >= count) break;
+        const pk = league.picks.find((p) => p.season === league.draftYear && p.round === round && p.orig === orig);
+        if (pk) order.push({ overall: order.length + 1, teamId: pk.owner });
+      }
+  }
+  const pool = new Set(league.draftClass);
+  const value = new Map(league.draftClass.map((p) => [p, prospectValue(p)]));
+  const taken = new Map<number, Player[]>();
+  const out: MockPick[] = [];
+  for (const { overall, teamId } of order) {
+    let best: Player | null = null;
+    let bestScore = -Infinity;
+    const mine = taken.get(teamId) ?? [];
+    const need = needMap(league, teamId);
+    for (const pos of new Set(mine.map((p) => p.pos))) need[pos] = needAt(league, teamId, pos, mine);
+    for (const p of pool) {
+      const score = value.get(p)! + d.needBonus * need[p.pos];
+      if (score > bestScore) [best, bestScore] = [p, score];
+    }
+    if (!best) break;
+    pool.delete(best);
+    taken.set(teamId, [...mine, best]);
+    out.push({ overall, teamId, playerId: best.id });
+  }
+  return out;
 }

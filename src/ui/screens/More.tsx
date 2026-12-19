@@ -168,7 +168,7 @@ function RecordsCard() {
   );
 }
 
-function SeasonAwards({ h }: { h: SeasonSummary }) {
+export function SeasonAwards({ h }: { h: SeasonSummary }) {
   const league = useLeague();
   const navigate = useGame((s) => s.navigate);
   const go = (id?: number) => id !== undefined && league.players[id] && navigate({ name: 'player', id });
@@ -207,6 +207,7 @@ function SeasonAwards({ h }: { h: SeasonSummary }) {
 
 export function HistoryScreen() {
   const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
   const [open, setOpen] = useState<number | null>(league.history.at(-1)?.season ?? null);
   const [tab, setTab] = useState<'seasons' | 'records'>('seasons');
   return (
@@ -236,7 +237,14 @@ export function HistoryScreen() {
                       {league.teams[h.userTeamId].abbr} {mine ? `${mine[0]}-${mine[1]}${mine[2] ? `-${mine[2]}` : ''}` : '-'} {open === h.season ? '▾' : '›'}
                     </span>
                   </button>
-                  {open === h.season && <SeasonAwards h={h} />}
+                  {open === h.season && (
+                    <>
+                      <SeasonAwards h={h} />
+                      <button className="btn small" style={{ marginBottom: 10 }} onClick={() => navigate({ name: 'recap', season: h.season })}>
+                        Season recap ›
+                      </button>
+                    </>
+                  )}
                 </div>
               );
             })}

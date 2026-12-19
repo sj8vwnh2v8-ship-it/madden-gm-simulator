@@ -1,6 +1,7 @@
 import { useMemo, useState } from 'react';
 import { useGame, useLeague } from '../store';
 import { Chips, DataTable, Header, type Column } from '../components';
+import { headToHead, seriesText } from '../../engine/teamStats';
 import { capHit, practiceSquad, teamPlayers, yearsLeft } from '../../engine/contracts';
 import { injuredReserve, injuryText, wearLabel } from '../../engine/injury';
 import { CONF_SHORT, DEV_SHORT, gradeClass, money, ovrClass } from '../format';
@@ -109,6 +110,11 @@ export function RosterScreen({ teamId }: { teamId?: number }) {
             </option>
           ))}
         </select>
+        {!isUser && seriesText(league, league.userTeamId, viewTeam) && (
+          <div className="small" style={{ marginBottom: 6 }}>
+            Head-to-head vs you (since 2026): {headToHead(league, league.userTeamId, viewTeam).filter((x, i) => i < 2 || x).join('-')} · {seriesText(league, league.userTeamId, viewTeam)}
+          </div>
+        )}
         <Chips value={filter} options={[...FILTERS]} onChange={setFilter} />
         <div className="small muted" style={{ marginBottom: 6 }}>
           PS = practice squad (not on the 53). Pot = scouted ceiling (L/M/H = low/medium/high confidence; no letter = exact). Proj = expected OVR next season.
