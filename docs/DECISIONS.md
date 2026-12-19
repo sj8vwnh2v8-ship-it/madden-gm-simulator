@@ -175,3 +175,11 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Records track single-season, career and team marks from the game's own history, shown next to the real NFL record for reference; a news item is posted when a league record falls.
 - Fantasy draft: every rostered player goes into one pool and all 32 teams pick 53 rounds in snake order (random order). Players keep their contracts, so the CPU weighs overall, age and cap hit; teams that end over the cap release their worst values. Practice squads are refilled with generated players afterward.
 - A roster CSV can be supplied when starting a new franchise. It replaces the bundled roster for each team it lists; teams then fill minimums and get under the cap the same way as after a Settings import.
+
+## Madden NFL 27 ratings
+- Player ratings come from EA's Madden NFL 27 ratings pages (Week 1 update, 1,891 players), matching the Week 1 roster file. 1,791 of 1,918 roster players matched by team and name (a few by name alone when unique); the rest keep estimated ratings. The roster file stays in charge of team, position, age and status.
+- Imported per player: overall, every attribute, archetype, jersey and college. Elusiveness has no EA equivalent and is derived from juke, spin and agility. The overall is kept exactly as EA has it (attributes are shifted to match the game's own formula).
+- Dev trait from EA abilities: an X-Factor ability means X-Factor, a Superstar ability means Superstar; a player we had marked X/SS without abilities drops to Star.
+- QB archetypes from src/data/qbProfiles.ts take priority over EA's label, because the archetype sets running style in the sim.
+- Re-run with `python3 -I src/dev/applyEaRatings.py ratings.json` (see the script header for how to collect the JSON). A later ratings update can be applied the same way.
+- Sim retuned for real attributes: Improviser QB run rates lowered (Josh Allen ~580-670 rushing yards, Lamar ~800-900), completion and yards-after-catch effects trimmed so offenses average ~340 yards and 21-23 points. Fresh draft picks get more protection at cutdown (a 7th-rounder +4 OVR, a 1st +10) so most picks make a 53 or a practice squad, as in the NFL.

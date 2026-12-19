@@ -18,6 +18,9 @@ export const CONFIG = {
     practiceSquad: 16,
     psMaxYearsPro: 3, // players with more accrued seasons can't be moved to the practice squad (veteran exceptions simplified)
     psSalary: 280, // $K per season (about $16K a week)
+    // Cutdown protection for this year's draft picks, in OVR points: base minus per round (a 1st gets 10, a 7th 4).
+    draftCapitalBase: 11,
+    draftCapitalPerRound: 1,
   },
 
   // Rookie contracts by overall draft pick ($K APY, 4 years). First round slides from
@@ -67,11 +70,15 @@ export const CONFIG = {
     passRateBase: 0.56,
     sackBase: 0.05,
     sackPerRushDiff: 0.0035,
-    compBase: { short: 0.75, mid: 0.555, deep: 0.355 },
+    compBase: { short: 0.745, mid: 0.55, deep: 0.355 },
     compPerQbAcc: 0.006,
-    compPerRecv: 0.004,
+    compPerRecv: 0.003,
     compPerCoverage: 0.006,
     intBase: 0.023,
+    // Receivers' SPD/ELU/BCV average above this adds yards after the catch.
+    yacBaseline: 80,
+    // Air yards on completions: short mean, mid range, deep mean.
+    airYards: { short: 4.2, mid: [9, 16] as [number, number], deep: 26 },
     runMeanBase: 4.75,
     runPerBlockDiff: 0.07,
     runPerBackDiff: 0.09,
@@ -89,10 +96,10 @@ export const CONFIG = {
     qbMobilityFloor: 72,
     qbMobilityRange: 24,
     // Share of team run calls that are designed QB runs, at full mobility, by archetype.
-    qbDesignedRun: { Scrambler: 0.14, Improviser: 0.23, 'Field General': 0.02, 'Strong Arm': 0.03 } as Record<string, number>,
+    qbDesignedRun: { Scrambler: 0.14, Improviser: 0.17, 'Field General': 0.02, 'Strong Arm': 0.03 } as Record<string, number>,
     // Scramble chance per dropback: base + archetype rate x mobility.
     scrambleBase: 0.018,
-    qbScramble: { Scrambler: 0.085, Improviser: 0.15, 'Field General': 0.025, 'Strong Arm': 0.03 } as Record<string, number>,
+    qbScramble: { Scrambler: 0.085, Improviser: 0.12, 'Field General': 0.025, 'Strong Arm': 0.03 } as Record<string, number>,
     // Inside the 3: chance a run call is a QB keeper = base + archetype rate x power (TRK/BCV).
     qbGoalLineBase: 0.04,
     qbGoalLine: { Scrambler: 0.2, Improviser: 0.6, 'Field General': 0.06, 'Strong Arm': 0.08 } as Record<string, number>,

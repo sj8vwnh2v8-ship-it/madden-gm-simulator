@@ -54,9 +54,10 @@ describe('game sim targets', () => {
     for (const g of games.slice(0, 30)) {
       const b = league.boxScores[g.id];
       let pts = 0;
+      const away = new Set(b.awayIds);
       for (const [pid, line] of Object.entries(b.players)) {
-        const p = league.players[Number(pid)];
-        if (p?.teamId !== g.home) continue;
+        // Lines belong to the side the player was on that day (he may have been traded since).
+        if (away.has(Number(pid))) continue;
         pts += 6 * ((line.rtd ?? 0) + (line.rectd ?? 0) + (line.dtd ?? 0)) + 3 * (line.fgm ?? 0) + (line.xpm ?? 0);
       }
       // Two-point tries, safeties and return TDs are not on player lines, so allow a small gap.

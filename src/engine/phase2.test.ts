@@ -35,7 +35,7 @@ describe('Trades', () => {
     const cpu = 5;
     const theirs = teamPlayers(league, cpu).sort((a, b) => b.ovr - a.ovr);
     const star = theirs.find((p) => p.pos !== 'QB')!;
-    const backup = theirs[theirs.length - 1];
+    const backup = theirs.filter((p) => !['K', 'P', 'LS'].includes(p.pos)).at(-1)!; // specialists can't go below the minimum
     expect(playerValueFor(ctx, star, 0)).toBeGreaterThan(playerValueFor(ctx, backup, 0));
     const mineBackup = teamPlayers(league, 0).sort((a, b) => a.ovr - b.ovr)[0];
     const lopsided = evaluateTrade(league, { teamId: cpu, players: [star.id], picks: [] }, { teamId: 0, players: [mineBackup.id], picks: [] });

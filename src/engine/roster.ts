@@ -19,7 +19,7 @@ export function keepScore(league: League, p: Player): number {
   const cost = hit ? hit.base + hit.proration : 0;
   // Young players are kept for their upside, and fresh draft picks for the capital spent on them.
   const upside = p.age <= 25 ? Math.max(0, estimatedPotential(p) - p.ovr) * 0.3 : 0;
-  const draftCapital = p.draft && p.draft.year === league.season ? Math.max(0, 8 - p.draft.round) : 0;
+  const draftCapital = p.draft && p.draft.year === league.season ? Math.max(0, CONFIG.roster.draftCapitalBase - CONFIG.roster.draftCapitalPerRound * p.draft.round) : 0;
   return p.ovr + (fair - cost) / 1500 - Math.max(0, p.age - 30) * 0.5 + upside + draftCapital;
 }
 

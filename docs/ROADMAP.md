@@ -73,7 +73,8 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Injuries with recovery ranges, injured reserve (real IR lists on the rosters), wear and tear
 - [x] Awards (MVP, OPOY, DPOY, OROY, DROY, COY, All-Pro), league history and records (single season, career, team, vs. NFL records)
 - [x] News feed with filters
-- [x] Rosters rebuilt from the 2026 nflverse file; Madden 27 overalls for the stars where published
+- [x] Rosters rebuilt from the 2026 nflverse file
+- [x] Madden NFL 27 Week 1 ratings for every matched player (overall, all attributes, archetype, dev trait, jersey, college)
 - [x] Fantasy draft start option; roster CSV import at new game
 - [x] Remaining settings: GM can be fired, holdouts, wear and tear
 - [ ] Archetypes driving progression (next)

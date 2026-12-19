@@ -725,9 +725,10 @@ class GameSim {
       return;
     }
     if (r0 < intP + comp) {
-      let air = depth === 'short' ? Math.round(Math.max(-3, Math.min(9, this.rng.normal(4.5, 3)))) : depth === 'mid' ? this.rng.int(9, 17) : Math.round(Math.max(20, Math.min(60, this.rng.normal(27, 7))));
+      const ay = CONFIG.sim.airYards;
+      let air = depth === 'short' ? Math.round(Math.max(-3, Math.min(9, this.rng.normal(ay.short, 3)))) : depth === 'mid' ? this.rng.int(ay.mid[0], ay.mid[1]) : Math.round(Math.max(20, Math.min(60, this.rng.normal(ay.deep, 7))));
       air = Math.min(air, toGo);
-      const yacMul = 1 + (K() * (avg([A(target, 'SPD'), A(target, 'ELU'), A(target, 'BCV')]) - 75)) / 80;
+      const yacMul = 1 + (K() * (avg([A(target, 'SPD'), A(target, 'ELU'), A(target, 'BCV')]) - CONFIG.sim.yacBaseline)) / 80;
       const yacMean = { short: 3.7, mid: 3.0, deep: 4.5 }[depth] * Math.max(0.4, yacMul);
       let gain = air + Math.round(this.rng.exp(yacMean * this.noise));
       gain = Math.min(gain, toGo);
