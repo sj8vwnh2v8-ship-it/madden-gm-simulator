@@ -244,3 +244,11 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Game plans: each one trades one strength for another (Run Heavy, Pass Heavy, Ball Control; Blitz, Stop the Run, Coverage). Every team gets a suggested plan that attacks its best matchup; CPU teams always use it, and so does mine on Auto. The pass-rate tilts are small (+5%/-7%) to keep season stat leaders in NFL ranges.
 - Fixed a sim bug: an in-game injury rebuilt the lineup without the scheme bonus. All unit bonuses (scheme, home field, weather, plan) now survive lineup changes.
 - Injury report on the next game: players out or on IR with recovery ranges, and worn-down players as Questionable.
+
+## Hall of Fame and franchise history (Phase 5)
+- NFL rule: a player is on the ballot after 5 full seasons out of the game. Up to 5 are voted in each offseason (the NFL's modern-era class is 4-8), when the new league year begins.
+- The case: legacy points for every season he plays 6+ games near the top of his position (rank per starting slot: best = 10, top 2 = 6, top 4 = 3, top 7 = 1), plus awards (MVP 14, OPOY/DPOY 9, All-Pro 5, ROY 2), Super Bowl rings (3) and career stats. A case needs 85 points.
+- Ranks are used instead of raw overall because ratings drift upward over long simulations; a rank keeps the Hall just as selective in year 30 as in year 3.
+- Real players get credit for their careers before 2026: (years pro - 1) x (2026 OVR - 80) x 0.7, at most 90. Kickers and punters earn half; long snappers don't make it.
+- Franchise history counts a player's season for the team he finished it with. A Hall of Famer belongs to the team he played the most seasons with (since 2026).
+- Old saves (v8): players who had already retired get the last season they played as their retirement year.

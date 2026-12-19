@@ -205,6 +205,12 @@ export function PlayerScreen({ id }: { id: number }) {
                   {p.holdout && <span className="tag inj">Holding out</span>} {p.demand && <span className="tag inj">Wants a trade</span>}
                 </div>
               )}
+              {(() => {
+                const hof = league.hallOfFame?.find((h) => h.id === p.id);
+                if (hof) return <div><span className="pill good">Hall of Fame · Class of {hof.inducted}</span></div>;
+                if (p.retired) return <div className="muted">Retired{p.retiredSeason ? ` after the ${p.retiredSeason} season` : ""}</div>;
+                return null;
+              })()}
               {p.awards && p.awards.length > 0 && <div className="small">{p.awards.slice(-4).join(" · ")}</div>}
               {p.potw && Object.keys(p.potw).length > 0 && (
                 <div className="small muted">

@@ -10,6 +10,7 @@ import { TradesScreen } from "./screens/Trades";
 import { LeagueScreen } from "./screens/League";
 import { BoxScoreScreen } from "./screens/BoxScore";
 import { MoreScreen, NewsScreen, HistoryScreen } from "./screens/More";
+import { FranchiseScreen, HallOfFameScreen } from "./screens/Legacy";
 import { RecapScreen } from "./screens/Recap";
 import { CompareScreen } from "./screens/Compare";
 import { CapScreen } from "./screens/Cap";
@@ -160,6 +161,12 @@ export default function App() {
       break;
     case "history":
       screen = <HistoryScreen />;
+      break;
+    case "hof":
+      screen = <HallOfFameScreen />;
+      break;
+    case "franchise":
+      screen = <FranchiseScreen teamId={route.teamId} />;
       break;
     case "compare":
       screen = <CompareScreen a={route.a} b={route.b} />;

@@ -20,6 +20,8 @@ export type Route =
   | { name: 'saves' }
   | { name: 'news' }
   | { name: 'history' }
+  | { name: 'hof' }
+  | { name: 'franchise'; teamId?: number }
   | { name: 'recap'; season?: number }
   | { name: 'compare'; a: number; b: number }
   | { name: 'editPlayer'; id: number }

@@ -21,6 +21,8 @@ export function MoreScreen() {
     { label: 'Draft Class', sub: 'Upcoming prospects and the consensus board', route: { name: 'draftClass' } },
     { label: 'News', sub: 'League and team headlines', route: { name: 'news' } },
     { label: 'League History', sub: 'Champions, awards, All-Pros and records', route: { name: 'history' } },
+    { label: 'Franchise History', sub: 'Every team: seasons, leaders, team records', route: { name: 'franchise' } },
+    { label: 'Hall of Fame', sub: 'Inductees and retired players with a case', route: { name: 'hof' } },
     { label: 'Save / Load', sub: 'Slots, export and import', route: { name: 'saves' } },
     { label: 'Settings', sub: 'Rules, roster and draft CSV, player editor', route: { name: 'settings' } },
   ];

@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 7,
+  saveVersion: 8,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -487,6 +487,24 @@ export const CONFIG = {
     } as Record<string, { passRush?: number; coverage?: number; runDef?: number }>,
     blitzEdge: 8, // pass rush over pass protection before Blitz is suggested
     suggestEdge: 3, // matchup gap (rating points) before a plan other than Balanced is suggested
+  },
+
+  /** Hall of Fame (Phase 5). */
+  legacy: {
+    waitYears: 5, // full seasons after his last one before he's on the ballot (NFL rule)
+    threshold: 85, // score needed to be voted in
+    classMax: 5, // most inductees a year
+    awardPoints: { MVP: 14, OPOY: 9, DPOY: 9, OROY: 2, DROY: 2, 'All-Pro': 5 } as Record<string, number>,
+    ringPoints: 3,
+    // Each season he plays, legacy points by his rank at his position (per starting slot, so the top 3 WRs rank like the top QB):
+    // [rank per slot up to, points]. Ranks, not raw OVR, so the score holds up if ratings drift over many seasons.
+    legacyRanks: [[1, 10], [2, 6], [4, 3], [7, 1]] as [number, number][],
+    legacyMinGames: 6, // games he must play for the season to count
+    // Real players' careers before 2026: (years pro - 1) x (2026 OVR - preOvr) x preWeight, at most preCap.
+    preOvr: 80,
+    preWeight: 0.7,
+    preCap: 90,
+    specialistMult: { K: 0.5, P: 0.5, LS: 0 } as Record<string, number>,
   },
 
   injury: {

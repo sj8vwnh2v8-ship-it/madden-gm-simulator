@@ -242,3 +242,39 @@ describe('game day', () => {
     expect(rep.some((x) => x.player.id === p.id && x.status === 'Out' && x.note.includes('2-4 wks'))).toBe(true);
   });
 });
+
+describe('hall of fame and franchise history', () => {
+  it('votes in great retired players after the wait, and builds franchise pages', async () => {
+    const { hallOfFameVote, hofScore, franchiseSeasons, franchiseLeaders, franchiseSummary, addLegacyAll } = await import('./legacy');
+    const { CONFIG } = await import('../config');
+    const l = createLeague(51, 0);
+    // Legacy: real stars get credit for their careers before 2026; long snappers don't.
+    addLegacyAll(l, l.season);
+    const all = Object.values(l.players).filter((p) => p.teamId !== null);
+    const star = all.filter((p) => p.real && p.yearsPro >= 8).sort((a, b) => b.ovr - a.ovr)[0];
+    expect(star.legacy!).toBeGreaterThan(30);
+    for (const p of all.filter((x) => x.pos === 'LS')) expect(p.legacy).toBe(0);
+    // A retired star becomes eligible after the wait, not before.
+    star.retired = true;
+    star.teamId = null;
+    star.retiredSeason = l.season;
+    star.legacy = 200;
+    expect(hofScore(l, star)).toBeGreaterThanOrEqual(CONFIG.legacy.threshold);
+    l.season += CONFIG.legacy.waitYears;
+    expect(hallOfFameVote(l).map((h) => h.id)).not.toContain(star.id);
+    l.season += 1;
+    const cls = hallOfFameVote(l);
+    expect(cls.find((h) => h.id === star.id)?.firstBallot).toBe(true);
+    expect(hallOfFameVote(l).map((h) => h.id)).not.toContain(star.id); // only once
+    expect(cls.length).toBeLessThanOrEqual(CONFIG.legacy.classMax);
+
+    // Franchise history after a season.
+    const l2 = createLeague(52, 0);
+    simToEndOfRegularSeason(l2);
+    l2.history.push({ season: 2026, champion: 3, runnerUp: 4, records: Object.fromEntries(l2.teams.map((t) => [t.id, [9, 8, 0]])), userTeamId: 0, playoffs: { 3: 'Won Super Bowl' } });
+    expect(franchiseSeasons(l2, 3)[0]).toMatchObject({ season: 2026, w: 9, champion: true });
+    expect(franchiseSummary(l2, 3).titles).toEqual([2026]);
+    const lead = franchiseLeaders(l2, 3);
+    expect(lead.career.find((x) => x.key === 'py')!.top[0].value).toBeGreaterThan(1500);
+  });
+});

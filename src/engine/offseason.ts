@@ -1,4 +1,5 @@
 import { CONFIG, capForSeason } from '../config';
+import { addLegacyAll, hallOfFameVote } from './legacy';
 import { askMultiplier } from './contractMarket';
 import { startHoldouts } from './morale';
 import { coachDevMult } from './coaches';
@@ -439,6 +440,7 @@ export function beginLeagueYear(league: League, rng: Rng) {
   const season = league.season;
   const user = league.userTeamId;
 
+  addLegacyAll(league, season - 1);
   for (const p of Object.values(league.players)) {
     if (p.retired) continue;
     p.yearsPro++;
@@ -452,6 +454,7 @@ export function beginLeagueYear(league: League, rng: Rng) {
       if (p.teamId !== null && (p.teamId === user || p.ovr >= 85)) news(league, `${league.teams[p.teamId].abbr} ${p.pos} ${p.first} ${p.last} retires after ${p.yearsPro} seasons.`);
       if (p.teamId !== null) releasePlayer(league, p);
       p.retired = true;
+      p.retiredSeason = season - 1;
       continue;
     }
     if (p.teamId === null || !p.contract) continue;
@@ -472,6 +475,7 @@ export function beginLeagueYear(league: League, rng: Rng) {
   }
   for (const team of league.teams) if (team.id !== user) cpuCutOverpaid(league, team);
   ensurePicks(league);
+  hallOfFameVote(league);
   news(league, `The ${season} league year begins. Re-sign your players, use a tag or tender, and decide 5th-year options.`);
 }
 
@@ -572,7 +576,7 @@ export function finishOffseason(league: League, rng: Rng) {
   const pool = Object.values(league.players).filter((p) => p.teamId === null && !p.retired).sort((a, b) => b.ovr - a.ovr);
   for (const p of pool.slice(150)) delete league.players[p.id];
   for (const p of Object.values(league.players)) {
-    if (p.teamId === null && !p.retired && p.age >= 34) p.retired = true;
+    if (p.teamId === null && !p.retired && p.age >= 34) (p.retired = true), (p.retiredSeason = season - 1);
     if (!p.retired) continue;
     const gp = Object.values(p.stats).reduce((s, l) => s + (l.gp ?? 0), 0);
     if (!p.real && gp < 48) delete league.players[p.id];

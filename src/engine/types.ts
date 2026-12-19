@@ -110,6 +110,9 @@ export interface Player {
   devHistory?: number; // last season the dev trait changed
   // Phase 3
   ir?: InjuredReserve | null; // on injured reserve
+  retiredSeason?: number; // last season he played
+  peakOvr?: number; // best overall at any league year start
+  legacy?: number; // career legacy points for the Hall of Fame (seasons well above average)
   wear?: number; // 0-100 wear and tear this season: raises injury risk, dulls speed
   holdout?: number; // season he is holding out (unhappy with his contract)
   demand?: number; // season he asked to be traded
@@ -448,6 +451,7 @@ export interface League {
   negotiations: Record<number, Negotiation>;
   fantasy: FantasyDraft | null;
   expectedWins?: Record<number, number>; // owner's expectation this season, set at Week 1
+  hallOfFame?: import('./legacy').HofEntry[];
   gamePlan?: import('./gameDay').GamePlan; // my game plan (Auto = the suggested one)
   ownerGoals?: { season: number; teamId: number; goals: import('./goals').OwnerGoal[] }; // the owner's goals for this season, set at Week 1
 }

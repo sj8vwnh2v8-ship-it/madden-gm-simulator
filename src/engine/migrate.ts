@@ -82,6 +82,14 @@ export function migrateLeague(league: League): League {
     // v7: coaching schemes. Every team starts with the schemes its starters fit best.
     for (const team of league.teams) if (!team.scheme) pickBestSchemes(league, team);
   }
+  if ((league.version ?? 1) < 8) {
+    // v8: Hall of Fame. Players who retired before this version get the last season they played.
+    for (const p of Object.values(league.players)) {
+      if (!p.retired || p.retiredSeason !== undefined) continue;
+      const played = Object.keys(p.stats).map(Number).filter((s) => (p.stats[s].gp ?? 0) > 0);
+      p.retiredSeason = played.length ? Math.max(...played) : league.season - 1;
+    }
+  }
   league.version = CONFIG.saveVersion;
   return league;
 }

@@ -99,4 +99,7 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Trade tools: player comparison, find a starter, trade-for-need suggestions
 - [x] Contract realism: comparable deals, agents and counter offers, in-season talk freezes, hometown and loyalty discounts
 - [x] Game day: weather, home field (loud stadiums, neutral Super Bowl), game plans with a suggested plan, injury report
-- [ ] Franchise history pages and a Hall of Fame
+- [x] Franchise history pages (record, titles, season by season, franchise leaders and single-season bests, Hall of Famers) and a Hall of Fame with a yearly vote
+
+## Next ideas
+- [ ] Rating inflation watch: many stars reach 99 after 8-10 simulated seasons (team ratings stay balanced, but the top end bunches up)
