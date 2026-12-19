@@ -148,7 +148,7 @@ export interface Coach {
   retired?: boolean;
 }
 
-export type NewsKind = 'trade' | 'signing' | 'release' | 'injury' | 'coach' | 'award' | 'record' | 'draft' | 'contract' | 'morale' | 'game' | 'general';
+export type NewsKind = 'story' | 'trade' | 'signing' | 'release' | 'injury' | 'coach' | 'award' | 'record' | 'draft' | 'contract' | 'morale' | 'game' | 'general';
 
 export interface NewsItem {
   season: number;
@@ -457,6 +457,7 @@ export interface League {
   fantasy: FantasyDraft | null;
   expectedWins?: Record<number, number>; // owner's expectation this season, set at Week 1
   hallOfFame?: import('./legacy').HofEntry[];
+  stories?: { season: number; flags: string[]; tradeIdx: number; gs?: Record<number, number>; started?: number[] }; // storylines already told this season
   rivalries?: Record<string, import('./rivalry').RivalryState>; // 'a-b' (a < b) team ids
   gamePlan?: import('./gameDay').GamePlan; // my game plan (Auto = the suggested one)
   ownerGoals?: { season: number; teamId: number; goals: import('./goals').OwnerGoal[] }; // the owner's goals for this season, set at Week 1

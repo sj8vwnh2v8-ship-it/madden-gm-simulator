@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { weeklyStorylines } from './storylines';
 import { weeklyBreakouts } from './breakout';
 import { recordRivalryGame } from './rivalry';
 import { postNews } from './news';
@@ -116,7 +117,7 @@ function playWeek(league: League, rng: Rng, week: number, preseason = false, opt
   healInjuries(league, preseason ? undefined : playedTeams);
   if (league.phase === 'preseason' || league.phase === 'regular') weeklyMorale(league, rng);
   if (!preseason && (league.phase === 'regular' || league.phase === 'playoffs')) cpuManageIr(league, (p) => keepScore(league, p), (p) => releasePlayer(league, p));
-  if (!preseason && league.phase === 'regular' && games.length) weeklyHonors(league, games, week);
+  if (!preseason && league.phase === 'regular' && games.length) weeklyHonors(league, games, week), weeklyStorylines(league, games, week);
   if (!preseason && league.phase === 'regular') {
     // Weekly XP from games and training.
     const lines: Record<number, StatLine> = {};

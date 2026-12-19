@@ -115,7 +115,7 @@ export function recordRivalryGame(league: League, g: Game) {
   const after = rivalryLevel(s.heat);
   if (after >= 2 && before < 2 && s.seed === undefined && !sameDivision(league, g.home, g.away)) {
     const [a, b] = [league.teams[g.home], league.teams[g.away]];
-    postNews(league, { season: g.season, week: g.week, kind: 'general', text: `A rivalry is born: ${a.city} ${a.name} vs. ${b.city} ${b.name}.` });
+    postNews(league, { season: g.season, week: g.week, kind: 'story', text: `A rivalry is born: ${a.city} ${a.name} vs. ${b.city} ${b.name}.` });
   }
 }
 

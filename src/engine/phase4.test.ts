@@ -382,3 +382,22 @@ describe('draft depth', () => {
     expect(q.value).toBeGreaterThanOrEqual(q.targetValue * 0.95);
   });
 });
+
+describe('storylines', () => {
+  it('posts a few headlines a week about streaks, rivals, hot seats and contract years', async () => {
+    const { streak } = await import('./storylines');
+    const l = createLeague(81, 6);
+    simToEndOfRegularSeason(l);
+    const stories = l.news.filter((n) => n.kind === 'story' && n.season === l.season);
+    expect(stories.length).toBeGreaterThan(20);
+    const perWeek = new Map<number, number>();
+    for (const s of stories) if (!/^Breakout|^A rivalry is born/.test(s.text)) perWeek.set(s.week, (perWeek.get(s.week) ?? 0) + 1);
+    expect(Math.max(...perWeek.values())).toBeLessThanOrEqual(4);
+    expect(stories.some((s) => /straight|perfect|winless/.test(s.text))).toBe(true);
+    expect(stories.some((s) => /^Rivalry:/.test(s.text))).toBe(true);
+    expect(stories.some((s) => /^Contract year|^Hot seat/.test(s.text))).toBe(true);
+    // No story is told twice.
+    expect(new Set(stories.map((s) => s.text)).size).toBe(stories.length);
+    for (const t of l.teams) expect(Math.abs(streak(l, t.id))).toBeLessThanOrEqual(17);
+  });
+});

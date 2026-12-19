@@ -544,6 +544,22 @@ export const CONFIG = {
     tradeUpTarget: 1.05, // the calculator aims a little over chart value before asking the other team
   },
 
+  /** Weekly storylines (Phase 6). */
+  stories: {
+    perWeek: 4, // headlines a week at most
+    userBoost: 6, // stories about my team come first
+    perfectFrom: 6, // "still perfect" from 6-0, every two wins
+    winStreaks: [5, 7, 10, 13] as number[],
+    lossStreaks: [5, 8, 11] as number[],
+    hotSeatWeeks: [9, 16] as [number, number],
+    hotSeatBehind: 2.5, // wins behind the owner's expected pace
+    ownerImpatientBelow: 40,
+    contractYearWeek: 9,
+    reactionOvr: 80, // traded players this good react in the news
+    benchOvr: 78, // my healthy starters this good complain when benched
+    benchMorale: { 'Team Player': 0, Leader: 2, Steady: 4, Competitor: 6, Mercenary: 6, Diva: 12 } as Record<string, number>,
+  },
+
   /** Rivalries (Phase 6): heat from real history, division games and big games in this league. */
   rivalry: {
     divisionHeat: 2, // every division pair, forever

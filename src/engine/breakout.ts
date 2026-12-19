@@ -124,7 +124,7 @@ export function breakOut(league: League, p: Player, rng: Rng, season: number, in
   postNews(league, {
     season,
     week: league.week,
-    kind: 'general',
+    kind: 'story',
     team: p.teamId ?? undefined,
     text: `Breakout${inSeason ? '' : ' offseason'}: ${team ? `${team.abbr} ` : ''}${p.pos} ${p.first} ${p.last} (${how}) jumps from ${before} to ${p.ovr} OVR and is now a ${p.dev}${gem >= c.goatGem[0] ? '. Nobody saw this coming.' : '.'}`,
   });

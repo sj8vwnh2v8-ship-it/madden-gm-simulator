@@ -63,9 +63,10 @@ export function MoreScreen() {
   );
 }
 
-const NEWS_FILTERS = ['All', 'My Team', 'Games', 'Trades', 'Signings', 'Contracts', 'Injuries', 'Coaches', 'Awards', 'Draft'] as const;
+const NEWS_FILTERS = ['All', 'My Team', 'Stories', 'Games', 'Trades', 'Signings', 'Contracts', 'Injuries', 'Coaches', 'Awards', 'Draft'] as const;
 type NewsFilter = (typeof NEWS_FILTERS)[number];
 const FILTER_KINDS: Partial<Record<NewsFilter, NewsKind[]>> = {
+  Stories: ['story'],
   Games: ['game'],
   Trades: ['trade', 'morale'],
   Signings: ['signing', 'release'],

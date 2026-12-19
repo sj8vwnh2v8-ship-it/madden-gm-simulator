@@ -271,3 +271,9 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Medical red flags: 7% of prospects have a college medical history (ACL, shoulder, concussions, back...). It lowers their injury rating; team doctors find it at the combine, and from then on every team (and your board) knocks them down 1.5 or 4 draft-value points.
 - Interviews: 6 formal interviews per class (NFL teams get a limited number of combine interviews). A prospect's personality is unknown until you interview him; the interview also adds scouting progress. Hidden gems stay hidden: no interview reveals them.
 - Trade-up calculator in the Draft Room: the cheapest set of your picks (this draft and the next two) the other team accepts, by the draft value chart and the difficulty setting. Trade-down offers already arrive automatically when you're on the clock.
+
+## Storylines (Phase 6)
+- After every regular-season week the league posts up to 4 headlines (kind "story", filter "Stories" in News, and a Headlines card on Home). Stories about my team sort first.
+- Types: rivalry results (fierce rivalries league-wide, any heated rivalry I play in), win streaks (5, 7, 10, 13), "still perfect" from 6-0, losing streaks (5, 8, 11) and winless teams, CPU coaches on the hot seat (Weeks 9-16, 2.5+ wins behind the owner's pace), my owner growing impatient (approval under 40), contract-year stars (top 8% producers at their position in the last year of a deal, Week 9), traded stars reacting by personality, and my benched starters.
+- A benching means a healthy, non-holdout 78+ player who started the previous game, didn't start this one, and isn't in the lineup for next week (so missing a game hurt doesn't count). Morale drops by personality (Team Player 0 up to Diva 12), once per player per season.
+- Each story is told once per season (flags in league.stories). All numbers are in config.stories.

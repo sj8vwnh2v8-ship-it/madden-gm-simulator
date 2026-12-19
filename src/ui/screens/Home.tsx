@@ -320,6 +320,21 @@ export function HomeScreen() {
             </div>
           </Card>
 
+          {(() => {
+            const latest = league.news.find((n) => n.kind === "story" && n.season === league.season);
+            const heads = latest ? league.news.filter((n) => n.kind === "story" && n.season === latest.season && n.week === latest.week).slice(0, 4) : [];
+            if (!heads.length) return null;
+            return (
+              <Card title={`Headlines · Week ${latest!.week}`} right={<button className="link" onClick={() => navigate({ name: "news" })}>Stories ›</button>}>
+                {heads.map((n, i) => (
+                  <div key={i} className="small" style={{ padding: "6px 0", borderBottom: "1px solid var(--line)", fontWeight: n.team === league.userTeamId ? 600 : undefined }}>
+                    {n.text}
+                  </div>
+                ))}
+              </Card>
+            );
+          })()}
+
           <Card
             title="News"
             right={
