@@ -21,6 +21,7 @@ export type Route =
   | { name: 'news' }
   | { name: 'history' }
   | { name: 'recap'; season?: number }
+  | { name: 'compare'; a: number; b: number }
   | { name: 'editPlayer'; id: number }
   | { name: 'editPlayers' }
   | { name: 'draftClass' }

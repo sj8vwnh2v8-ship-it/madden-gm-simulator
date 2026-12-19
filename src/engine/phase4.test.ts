@@ -121,3 +121,33 @@ describe('owner goals', () => {
     expect(owner.text).toMatch(/Goal "/);
   });
 });
+
+describe('trade tools', () => {
+  it('finds players who would start and builds need-safe packages', async () => {
+    const { findStarters, tradeForNeed, evaluateTrade } = await import('./trade');
+    const { positionNeed, STARTERS } = await import('./positions');
+    const l = createLeague(61, 9);
+    let built = 0;
+    for (const pos of ['WR', 'CB', 'LT', 'HB', 'DT'] as const) {
+      const list = findStarters(l, pos);
+      const mine = teamPlayers(l, 9).filter((p) => p.pos === pos && !p.ps).sort((a, b) => b.ovr - a.ovr);
+      for (const p of list) expect(p.ovr).toBeGreaterThan(mine[STARTERS[pos] - 1]?.ovr ?? 0);
+      for (const target of list.slice(-3)) {
+        const cpu = { teamId: target.teamId!, players: [target.id], picks: [] };
+        const me = tradeForNeed(l, cpu);
+        if (!me) continue;
+        built++;
+        expect(evaluateTrade(l, cpu, me).accept).toBe(true);
+        // no starter whose loss opens a Medium+ hole
+        const roster = teamPlayers(l, 9);
+        for (const id of me.players) {
+          const p = l.players[id];
+          const others = roster.filter((x) => x.pos === p.pos && x.id !== id && !x.ps);
+          const starter = [...others, p].sort((a, b) => b.ovr - a.ovr).indexOf(p) < STARTERS[p.pos];
+          if (starter) expect(positionNeed(others, p.pos)).toBeLessThan(0.6);
+        }
+      }
+    }
+    expect(built).toBeGreaterThan(0);
+  });
+});

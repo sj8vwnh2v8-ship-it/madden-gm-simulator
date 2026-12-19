@@ -3,7 +3,7 @@ import { capHit, contractYear, marketApy, remainingProration, teamCapSpace, team
 import { syncDepth } from './depth';
 import { chartValue, pickLabel, pickValue, teamPicks } from './picks';
 import { estimatedPotential } from './progression';
-import { ROSTER_MINIMUMS, ROSTER_TEMPLATE, STARTERS } from './positions';
+import { ROSTER_MINIMUMS, ROSTER_TEMPLATE, STARTERS, positionNeed } from './positions';
 import { teamRating } from './teamRating';
 import { computeRecords } from './standings';
 import type { Rng } from './rng';
@@ -430,13 +430,15 @@ export function counterOffer(league: League, cpu: TradeSide, other: TradeSide): 
  * Builds the best package `buyer` would give for `wanted` (assets owned by `seller`), such
  * that the seller accepts. Returns the buyer's side or null.
  */
-function buildPackage(ctx: TradeContext, buyer: number, wanted: TradeSide, rng: Rng | null, sellerIsUser: boolean): TradeSide | null {
+function buildPackage(ctx: TradeContext, buyer: number, wanted: TradeSide, rng: Rng | null, sellerIsUser: boolean, keep: number[] = []): TradeSide | null {
   const L = ctx.league;
   const seller = wanted.teamId;
-  const target = sideValue(ctx, wanted, seller) + requiredSurplus(L, sideValue(ctx, wanted, seller), false);
-  const ceiling = sideValue(ctx, wanted, buyer); // the buyer won't pay more than it's worth to them
+  // When I'm the buyer, the seller wants the full difficulty surplus and I decide what's worth paying.
+  const userBuys = buyer === L.userTeamId;
+  const target = sideValue(ctx, wanted, seller) + requiredSurplus(L, sideValue(ctx, wanted, seller), userBuys);
+  const ceiling = userBuys ? Infinity : sideValue(ctx, wanted, buyer); // a CPU buyer won't pay more than it's worth to them
   if (ceiling <= 0) return null;
-  const pool = availableAssets(ctx, buyer, { teamId: buyer, players: [], picks: [] })
+  const pool = availableAssets(ctx, buyer, { teamId: buyer, players: keep, picks: [] })
     .map((a) => ({ a, sell: assetValue(ctx, a, seller), buy: assetValue(ctx, a, buyer) }))
     .filter((x) => x.sell > 5 && x.buy > 0);
   // Prefer assets the seller values more than the buyer does (good fits for both).
@@ -571,4 +573,34 @@ export function weeklyTrades(league: League, rng: Rng) {
 /** Value-chart worth of the slot on the clock, for draft-day trades. */
 export function slotValue(overall: number): number {
   return chartValue(overall);
+}
+
+/**
+ * A package for a CPU player built around my needs: it never includes a starter whose loss
+ * would open a Medium or bigger hole (position need 0.6+), so it leans on depth, surplus and picks.
+ */
+export function tradeForNeed(league: League, cpuSide: TradeSide): TradeSide | null {
+  const ctx = tradeContext(league);
+  const me = league.userTeamId;
+  const roster = teamPlayers(league, me);
+  const keep: number[] = [];
+  for (const p of roster) {
+    if (p.ps) continue;
+    const others = roster.filter((x) => x.pos === p.pos && x.id !== p.id && !x.ps);
+    const starter = [...others, p].sort((a, b) => b.ovr - a.ovr).indexOf(p) < STARTERS[p.pos];
+    if (starter && positionNeed(others, p.pos) >= CONFIG.trade.keepNeedAbove) keep.push(p.id);
+  }
+  const side = buildPackage(ctx, me, cpuSide, null, false, keep);
+  if (!side) return null;
+  return evaluateTrade(league, cpuSide, side, ctx).accept ? side : null;
+}
+
+/** Players on other teams who would start for me at a position (better than my starter there), best first. */
+export function findStarters(league: League, pos: Pos, limit = 25): Player[] {
+  const mine = teamPlayers(league, league.userTeamId).filter((p) => p.pos === pos && !p.ps).sort((a, b) => b.ovr - a.ovr);
+  const bar = mine[STARTERS[pos] - 1]?.ovr ?? 0;
+  return Object.values(league.players)
+    .filter((p) => p.teamId !== null && p.teamId !== league.userTeamId && !p.ps && p.pos === pos && p.ovr > bar && isTradable(league, p))
+    .sort((a, b) => b.ovr - a.ovr)
+    .slice(0, limit);
 }

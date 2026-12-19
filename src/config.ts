@@ -263,6 +263,7 @@ export const CONFIG = {
   },
 
   trade: {
+    keepNeedAbove: 0.6, // trade-for-need packages never take a starter whose loss would open a need this big
     contractValueFloor: 0.35, // an overpaid player is still worth at least this share of his talent value (never negative)
     maxAssets: 6,
     maxPlayers: 3,

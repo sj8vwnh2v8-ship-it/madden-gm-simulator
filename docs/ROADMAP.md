@@ -96,7 +96,7 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 ## Phase 5: GM career and team building
 - [x] Coaching schemes (offense: West Coast, Air Raid, Power Run, Spread Option, Balanced; defense: 4-3 Attack, 3-4 Two-Gap, Cover 2 Zone, Man Blitz, Balanced) with 1-2 recommended from my starters, fit grades, game-day effects and Fit marks on roster, free agency, scouting and the draft board
 - [x] Owner goals each season (results, roster and management goals by team situation), live progress on Home and Coaches, scored into approval
-- [ ] Trade tools: player comparison, find a starter, trade-for-need suggestions
+- [x] Trade tools: player comparison, find a starter, trade-for-need suggestions
 - [ ] Contract realism: comparable deals, extension window, hometown discounts
 - [ ] Game day: weather, home field, game plans
 - [ ] Franchise history pages and a Hall of Fame

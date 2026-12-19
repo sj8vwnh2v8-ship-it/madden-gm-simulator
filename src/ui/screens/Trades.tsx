@@ -17,6 +17,8 @@ import {
   tradeWindowOpen,
   validateTrade,
   tradeCapImpact,
+  tradeForNeed,
+  findStarters,
   type TradeContext,
 } from '../../engine/trade';
 import { pickLabel, teamPicks } from '../../engine/picks';
@@ -24,8 +26,12 @@ import { capHit, teamCapSpace, teamPlayers, yearsLeft } from '../../engine/contr
 import { withRng } from '../../engine/season';
 import { POSITIONS, type League, type TradeOffer, type TradeSide } from '../../engine/types';
 import { money, ovrClass, teamName } from '../format';
+import { needMap } from '../../engine/draft';
+import { needLevel } from '../TeamNeeds';
+import { FitMark } from '../Schemes';
+import type { Pos } from '../../engine/types';
 
-type Seg = 'propose' | 'offers' | 'block' | 'history';
+type Seg = 'propose' | 'find' | 'offers' | 'block' | 'history';
 
 const empty = (teamId: number): TradeSide => ({ teamId, players: [], picks: [] });
 
@@ -53,12 +59,22 @@ export function TradesScreen({ partner, give, get }: { partner?: number; give?: 
           onChange={setSeg}
           options={[
             { value: 'propose', label: 'Propose' },
+            { value: 'find', label: 'Find' },
             { value: 'offers', label: offers ? `Offers (${offers})` : 'Offers' },
             { value: 'block', label: `Block (${league.tradeBlock.length})` },
             { value: 'history', label: 'History' },
           ]}
         />
         {seg === 'propose' && <Propose mine={mine} theirs={theirs} setMine={setMine} setTheirs={setTheirs} />}
+        {seg === 'find' && (
+          <Find
+            onBuild={(cpu, me) => {
+              setTheirs(cpu);
+              setMine(me ?? empty(userId));
+              setSeg('propose');
+            }}
+          />
+        )}
         {seg === 'offers' && <Offers onLoad={load} />}
         {seg === 'block' && <Block onOffers={() => setSeg('offers')} />}
         {seg === 'history' && <History />}
@@ -506,5 +522,74 @@ function History() {
         </div>
       ))}
     </Card>
+  );
+}
+
+// ---------------------------------------------------------------------------
+// Find a starter
+// ---------------------------------------------------------------------------
+
+/** Players around the league who would start for me at a position, with a need-based package for each. */
+function Find({ onBuild }: { onBuild: (cpu: TradeSide, me: TradeSide | null) => void }) {
+  const league = useLeague();
+  const version = useGame((s) => s.version);
+  const navigate = useGame((s) => s.navigate);
+  const need = useMemo(() => needMap(league, league.userTeamId), [league, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const order = useMemo(() => (POSITIONS as readonly Pos[]).filter((p) => !['K', 'P', 'LS', 'FB'].includes(p)).sort((a, b) => need[b] - need[a]), [need]);
+  const [pos, setPos] = useState<Pos>(order[0]);
+  const [note, setNote] = useState<string | null>(null);
+  const list = useMemo(() => findStarters(league, pos), [league, version, pos]); // eslint-disable-line react-hooks/exhaustive-deps
+  const mine = teamPlayers(league, league.userTeamId).filter((p) => p.pos === pos && !p.ps).sort((a, b) => b.ovr - a.ovr);
+  const ctx = useMemo(() => tradeContext(league), [league, version]); // eslint-disable-line react-hooks/exhaustive-deps
+  const window = tradeWindowOpen(league);
+  return (
+    <>
+      <Card title="Find a starter">
+        <div className="small muted" style={{ marginBottom: 6 }}>
+          Players on other teams who would start for you. Positions are ordered by your need. "Build trade" makes an offer they'd accept without taking a starter you can't replace (it uses depth, surplus and picks).
+        </div>
+        <Chips value={pos} options={order} onChange={(v) => { setPos(v as Pos); setNote(null); }} />
+        <div className="small" style={{ marginTop: 4 }}>
+          Your {pos}s: {mine.slice(0, 3).map((p) => `${p.first[0]}. ${p.last} (${p.ovr})`).join(', ') || 'none'}
+          {needLevel(need[pos]) && <span className={`pill ${needLevel(need[pos]) === 'High' ? 'bad' : needLevel(need[pos]) === 'Medium' ? 'warn' : ''}`} style={{ marginLeft: 6 }}>{needLevel(need[pos])} need</span>}
+        </div>
+      </Card>
+      {!window.open && <div className="attn warn">{window.reason}</div>}
+      {note && <div className="attn warn">{note}</div>}
+      {list.length === 0 && <div className="small muted">Nobody available would start over your {pos}s.</div>}
+      {list.map((p) => {
+        const c = p.contract;
+        return (
+          <div key={p.id} className="offer">
+            <div className="spread">
+              <button className="link" style={{ minHeight: 0, padding: 0, textAlign: 'left' }} onClick={() => navigate({ name: 'player', id: p.id })}>
+                <b className={ovrClass(p.ovr)}>{p.ovr}</b> {p.first} {p.last} <span className="muted small">{p.archetype}</span> <FitMark p={p} />
+              </button>
+              <TeamChip team={league.teams[p.teamId!]} small />
+            </div>
+            <div className="small muted">
+              Age {p.age} · {c ? `${money(capHit(p, league.season))} this year, ${yearsLeft(c, league.season)} yr left` : 'no contract'} · their value {Math.round(playerValueFor(ctx, p, p.teamId!))}
+            </div>
+            <div className="grid2" style={{ marginTop: 6 }}>
+              <button
+                className="btn small primary"
+                disabled={!window.open}
+                onClick={() => {
+                  const cpu = { teamId: p.teamId!, players: [p.id], picks: [] };
+                  const me = tradeForNeed(league, cpu);
+                  if (!me) setNote(`No package fits for ${p.first} ${p.last} without giving up a starter you need. Try building one yourself.`);
+                  else onBuild(cpu, me);
+                }}
+              >
+                Build trade
+              </button>
+              <button className="btn small" onClick={() => navigate({ name: 'compare', a: mine[0]?.id ?? p.id, b: p.id })}>
+                Compare with your starter
+              </button>
+            </div>
+          </div>
+        );
+      })}
+    </>
   );
 }

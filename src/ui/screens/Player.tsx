@@ -126,6 +126,11 @@ export function PlayerScreen({ id }: { id: number }) {
     if (/lng$/.test(k)) return Math.max(0, ...rows.map((s) => (statBook[s] as Record<string, number>)[k] ?? 0));
     return rows.reduce((t, s) => t + ((statBook[s] as Record<string, number>)[k] ?? 0), 0);
   };
+  // Compare: against my best player at the position, or (for my own players) the league's best other one.
+  const compareWith =
+    Object.values(league.players)
+      .filter((x) => x.pos === p.pos && x.id !== p.id && x.teamId !== null && !x.retired && (p.teamId === league.userTeamId ? true : x.teamId === league.userTeamId))
+      .sort((x, y) => y.ovr - x.ovr)[0] ?? null;
   const estPot = estimatedPotential(p);
   const grade = potentialGrade(estPot);
   const conf = potentialConfidence(p);
@@ -238,6 +243,11 @@ export function PlayerScreen({ id }: { id: number }) {
         </Card>
 
         {prospect ? <ScoutingReport id={p.id} /> : <PlayerActions id={p.id} />}
+        {!prospect && compareWith && (
+          <button className="btn small" style={{ marginBottom: 10 }} onClick={() => navigate({ name: "compare", a: p.id, b: compareWith.id })}>
+            Compare with {compareWith.teamId === league.userTeamId ? "your" : "a"} {p.pos}: {compareWith.first[0]}. {compareWith.last} ›
+          </button>
+        )}
 
         {!prospect && (
         <Card title="Potential">

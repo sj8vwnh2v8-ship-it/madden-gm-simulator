@@ -224,3 +224,8 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 ## Owner goals (Phase 5)
 - Three goals set at Week 1 from the owner's expected wins: a results goal (13+ expected: conference title game or a playoff win; 9.5+: division or a playoff win; 7.5+: make the playoffs; below: expected wins + 1), a roster goal (an 80+ starting QB when the team lacks one, otherwise young starters) and a management goal (cap room, or a top-10/16 scoring offense or defense).
 - Main goals are worth +8 approval (miss -5); others +5/-3 or +3/-3. They add to the existing wins-vs-expectations and playoff terms.
+
+## Trade tools (Phase 5)
+- Find a Starter lists other teams' players (not practice squad) rated above my current starter at a position; positions are ordered by my need.
+- "Build trade" builds a package the partner would accept, paid with depth, surplus and picks. It never offers a player whose loss would open a need of 0.6 or more at his position (config trade.keepNeedAbove). When I'm buying, the package pays the full difficulty surplus, with no cap on overpaying.
+- Compare puts two players side by side: ratings, projection, potential, contract, trade value, scheme fit and season stats.
