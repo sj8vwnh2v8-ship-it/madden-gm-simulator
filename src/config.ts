@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 9,
+  saveVersion: 10,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -505,6 +505,33 @@ export const CONFIG = {
     preWeight: 0.7,
     preCap: 90,
     specialistMult: { K: 0.5, P: 0.5, LS: 0 } as Record<string, number>,
+  },
+
+  /** Breakout players (Phase 6): hidden gems, players outplaying their rating, generational prospects. */
+  breakout: {
+    gemChance: 0.03, // prospects with hidden extra ceiling nobody can see
+    lateRoundGemMult: 1.5, // ...more often among prospects ranked outside the top 100
+    existingGemShare: 0.6, // young players already in the league at the start: this share of gemChance
+    gem: [8, 14] as [number, number], // hidden extra ceiling
+    goatShare: 0.1, // of gems: the once-in-a-lifetime kind
+    goatGem: [18, 24] as [number, number],
+    generationalChance: 0.12, // per draft class: one visible generational prospect near the top
+    generationalPot: [97, 99] as [number, number],
+    generationalOvr: [76, 80] as [number, number],
+    baseChance: 0.004, // any young player, per year
+    gemChance1: 0.3, // a hidden gem, per year once he's in the league
+    outplayChance: 0.12, // a starter in the top 10% of production at his position while rated outside the top third
+    topProductionShare: 0.1,
+    ratedOutsideShare: 0.33,
+    minStarts: 6,
+    minOvr: 60, // fringe players need a hidden gem to break out
+    maxAge: 27,
+    maxYearsPro: 6,
+    jump: [5, 9] as [number, number], // OVR jump without a gem
+    gemJumpShare: 0.7, // a gem jumps this share of its hidden ceiling right away
+    extraCeiling: [2, 6] as [number, number],
+    inSeasonShare: 0.35, // share of the year's chance spread over Weeks 6-15
+    inSeasonWeeks: [6, 15] as [number, number],
   },
 
   /** Rivalries (Phase 6): heat from real history, division games and big games in this league. */

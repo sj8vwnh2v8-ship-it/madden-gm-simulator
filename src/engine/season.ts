@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { weeklyBreakouts } from './breakout';
 import { recordRivalryGame } from './rivalry';
 import { postNews } from './news';
 import { giveAwards } from './awards';
@@ -126,6 +127,7 @@ function playWeek(league: League, rng: Rng, week: number, preseason = false, opt
       if (team.id === league.userTeamId && up.length)
         addNews(league, `Training: ${up.slice(0, 4).map((p) => `${p.pos} ${p.last} (${p.ovr})`).join(', ')}${up.length > 4 ? ` and ${up.length - 4} more` : ''} improved.`);
     }
+    weeklyBreakouts(league, rng, week);
   }
 }
 

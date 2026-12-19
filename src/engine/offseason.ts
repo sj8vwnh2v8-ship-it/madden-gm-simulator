@@ -1,4 +1,5 @@
 import { CONFIG, capForSeason } from '../config';
+import { offseasonBreakouts } from './breakout';
 import { coolRivalries } from './rivalry';
 import { addLegacyAll, hallOfFameVote } from './legacy';
 import { askMultiplier } from './contractMarket';
@@ -543,7 +544,8 @@ export function finishOffseason(league: League, rng: Rng) {
   league.draft = null;
   league.fa = null;
 
-  // Progression and aging for everyone who played last season (rookies start fresh).
+  // Breakouts first (judged on last season), then progression and aging for everyone who played (rookies start fresh).
+  offseasonBreakouts(league, rng, season - 1);
   for (const p of Object.values(league.players)) {
     if (p.retired || p.yearsPro === 0) continue;
     devTraitChange(p, season - 1, rng);

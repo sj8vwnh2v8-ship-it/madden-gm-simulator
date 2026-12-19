@@ -258,3 +258,11 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Every division pair is a rivalry forever. Real rivalries start with heat by intensity; "classic" ones (Patriots–Colts) start cooler but are never forgotten; "current" ones (Chiefs–Bills) cool off unless the teams keep meeting in big games.
 - Heat in this league: playoff meetings (+1.5 Wild Card up to +4 Super Bowl) and close or overtime games (+0.3). Heat above the floor cools 20% a year. Two conference title games between new teams create "A rivalry is born".
 - Effects: rivalry games are less predictable (game-day form swings up to 36% more for a fierce rivalry), the owner adds up to ±3 approval for the season record against heated rivals, and rivalry games get a 🔥 on the schedule and a story card before kickoff.
+
+## Breakout players (Phase 6)
+- Three kinds, like the real league:
+  - Hidden gems (Tom Brady, a 6th-round pick): 3% of prospects (4.5% outside the top 100) and about 2% of young players at the start carry 8-14 extra ceiling points (1 in 10 of them 18-24). Nobody sees it: scouting grades, the draft board, CPU teams and trade value all use the public ceiling.
+  - Production breakouts (Jaxon Smith-Njigba): a starter in the top 10% at his position in production while rated outside the top third has a 12% better chance each year.
+  - Generational prospects: in about 1 class in 8, a top-5 prospect is an X-Factor with a 97-99 ceiling. Everyone can see it.
+- A breakout is a one-time jump: 5-9 OVR (a gem jumps 70% of its hidden ceiling right away), a higher ceiling and a better dev trait (two tiers for the once-in-a-lifetime gems). It can happen in Weeks 6-15 or in the offseason, for players 27 or younger with 6 or fewer seasons, rated 60+ unless a gem.
+- In a 10-season sim: about 10 breakouts a season; they don't add to the number of 95+ players.

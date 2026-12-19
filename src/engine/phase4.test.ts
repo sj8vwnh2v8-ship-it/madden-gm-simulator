@@ -308,3 +308,41 @@ describe('rivalries', () => {
     expect(listRivalries(l, id('KC')).length).toBeGreaterThan(4);
   });
 });
+
+describe('breakouts', () => {
+  it('hidden gems stay hidden until they break out; outplaying starters can break out', async () => {
+    const { breakOut, breakoutChance, makeGenerational, outplaying } = await import('./breakout');
+    const { estimatedPotential } = await import('./progression');
+    const { Rng } = await import('./rng');
+    const l = createLeague(71, 0);
+    const rng = Rng.fromSeed(5);
+    // Gems exist in the class and among young players, and the scouted ceiling ignores them.
+    expect(l.draftClass.some((p) => p.gem)).toBe(true);
+    const p = teamPlayers(l, 3).filter((x) => x.age <= 25 && x.yearsPro >= 1 && x.yearsPro <= 4 && x.ovr >= 62 && x.ovr <= 72 && x.breakout === undefined)[0];
+    p.gem = 20;
+    const seenBefore = estimatedPotential(p);
+    expect(seenBefore).toBeLessThanOrEqual(Math.max(p.ovr, p.pot + 16));
+    expect(breakoutChance(p, false)).toBeGreaterThan(0.25);
+    const before = p.ovr;
+    const dev = p.dev;
+    breakOut(l, p, rng, l.season, true);
+    expect(p.ovr - before).toBeGreaterThanOrEqual(13);
+    expect(p.gem).toBeUndefined();
+    expect(p.breakout).toBe(l.season);
+    expect(['Normal', 'Star', 'Superstar', 'X-Factor'].indexOf(p.dev)).toBeGreaterThan(['Normal', 'Star', 'Superstar', 'X-Factor'].indexOf(dev));
+    expect(l.news[0].text).toMatch(/^Breakout/);
+    expect(breakoutChance(p, true)).toBe(0); // only once
+
+    // Generational prospects are visible: X-Factor and an elite ceiling.
+    const g = l.draftClass[0];
+    makeGenerational(rng, g);
+    expect(g.dev).toBe('X-Factor');
+    expect(g.pot).toBeGreaterThanOrEqual(97);
+
+    // After a season, some starters are flagged as outplaying their rating.
+    simToEndOfRegularSeason(l);
+    const hot = outplaying(l, l.season);
+    expect(hot.size).toBeGreaterThan(3);
+    for (const id of hot) expect(l.players[id].stats[l.season].gs!).toBeGreaterThanOrEqual(6);
+  });
+});

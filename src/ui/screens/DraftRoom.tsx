@@ -32,7 +32,7 @@ export function DraftRoomScreen() {
 
   const cols: Column<Row>[] = [
     { key: 'rank', label: '#', align: 'right', render: (r) => r.rank, sort: (r) => r.rank },
-    { key: 'name', label: 'Prospect', sticky: true, render: (r) => `${r.p.first[0]}. ${r.p.last}`, sort: (r) => r.p.last },
+    { key: 'name', label: 'Prospect', sticky: true, render: (r) => <span>{r.p.first[0]}. {r.p.last} {r.p.generational && <span className="tag dev-X">Generational</span>}</span>, sort: (r) => r.p.last },
     { key: 'pos', label: 'Pos', render: (r) => r.p.pos, sort: (r) => POSITIONS.indexOf(r.p.pos) },
     { key: 'ovr', label: 'OVR est.', align: 'center', render: (r) => rangeText(r.p) },
     {

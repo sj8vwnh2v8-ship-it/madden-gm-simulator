@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { rollGem, seedLeagueGems } from './breakout';
 import { seedRivalries } from './rivalry';
 import { seedCoaches } from './coaches';
 import { Rng } from './rng';
@@ -94,6 +95,12 @@ export function migrateLeague(league: League): League {
   if ((league.version ?? 1) < 9) {
     // v9: rivalries from real NFL history.
     if (!league.rivalries) seedRivalries(league);
+  }
+  if ((league.version ?? 1) < 10) {
+    // v10: breakouts. Hidden gems for young players and the upcoming class (deterministic from the league seed).
+    const rng = Rng.fromSeed((league.seed ^ 0xb7ea4) >>> 0);
+    seedLeagueGems(league, rng);
+    league.draftClass.forEach((p, i) => p.gem === undefined && rollGem(rng, p, i >= 100));
   }
   league.version = CONFIG.saveVersion;
   return league;

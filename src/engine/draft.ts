@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { makeGenerational, rollGem } from './breakout';
 import { DRAFT_CLASS_CSV } from '../data/draft';
 import { COLLEGES } from '../data/colleges';
 import { parseCsvObjects, toCsv } from './csv';
@@ -110,7 +111,19 @@ export function buildDraftClass(league: League, rng: Rng, year: number, csv = DR
   classShift = league.settings?.draftClassStrength ?? 0;
   const out: Player[] = [];
   if (csv) for (const row of parseDraftCsv(csv).rows) out.push(prospectFromRow(league, rng, row, year, true));
-  return [...out, ...fillClass(league, rng, year, out.length)];
+  const cls = [...out, ...fillClass(league, rng, year, out.length)];
+  addClassSurprises(rng, cls);
+  return cls;
+}
+
+/** Hidden gems all through the class (more among the overlooked), and now and then a generational talent at the top. */
+export function addClassSurprises(rng: Rng, cls: Player[]) {
+  const ranked = [...cls].sort((a, b) => prospectValue(b) - prospectValue(a));
+  ranked.forEach((p, i) => rollGem(rng, p, i >= 100));
+  if (rng.chance(CONFIG.breakout.generationalChance)) {
+    const top = ranked.slice(0, 5).filter((p) => !['K', 'P', 'LS', 'FB'].includes(p.pos));
+    if (top.length) makeGenerational(rng, rng.pick(top));
+  }
 }
 
 /** Replaces the upcoming class from CSV text, filled out to a full class. */
@@ -119,6 +132,7 @@ export function importDraftClass(league: League, rng: Rng, text: string): { coun
   const cls: Player[] = rows.map((r) => prospectFromRow(league, rng, r, league.draftYear, true));
   const real = cls.length;
   cls.push(...fillClass(league, rng, league.draftYear, real));
+  addClassSurprises(rng, cls);
   league.draftClass = cls;
   return { count: real, generated: cls.length - real, errors };
 }

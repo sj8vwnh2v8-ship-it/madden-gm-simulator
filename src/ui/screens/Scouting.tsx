@@ -62,7 +62,7 @@ export function ScoutingScreen() {
       render: (r) => (
         <span>
           {focus.has(r.p.id) && <span className="accent">★ </span>}
-          {r.p.first[0]}. {r.p.last}
+          {r.p.first[0]}. {r.p.last} {r.p.generational && <span className="tag dev-X">Generational</span>}
         </span>
       ),
       sort: (r) => r.p.last,

@@ -24,7 +24,7 @@ export function DraftClassScreen() {
   type Row = (typeof board)[number];
   const columns: Column<Row>[] = [
     { key: 'rank', label: '#', align: 'right', render: (r) => r.rank, sort: (r) => r.rank },
-    { key: 'name', label: 'Prospect', sticky: true, render: (r) => <span>{r.p.first[0]}. {r.p.last} {r.p.real && <span className="tag">Real</span>}</span>, sort: (r) => r.p.last },
+    { key: 'name', label: 'Prospect', sticky: true, render: (r) => <span>{r.p.first[0]}. {r.p.last} {r.p.real && <span className="tag">Real</span>} {r.p.generational && <span className="tag dev-X">Generational</span>}</span>, sort: (r) => r.p.last },
     { key: 'pos', label: 'Pos', render: (r) => r.p.pos, sort: (r) => POSITIONS.indexOf(r.p.pos) },
     { key: 'college', label: 'College', render: (r) => <span className="muted">{r.p.college ?? '-'}</span>, sort: (r) => r.p.college ?? '' },
     { key: 'age', label: 'Age', align: 'right', render: (r) => r.p.age, sort: (r) => r.p.age },

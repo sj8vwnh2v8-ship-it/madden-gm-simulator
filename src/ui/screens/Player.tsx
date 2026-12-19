@@ -211,6 +211,12 @@ export function PlayerScreen({ id }: { id: number }) {
                 if (p.retired) return <div className="muted">Retired{p.retiredSeason ? ` after the ${p.retiredSeason} season` : ""}</div>;
                 return null;
               })()}
+              {(p.generational || p.breakout !== undefined) && (
+                <div>
+                  {p.generational && <span className="pill good">Generational talent</span>}{" "}
+                  {p.breakout !== undefined && <span className="pill good">Breakout {p.breakout}</span>}
+                </div>
+              )}
               {p.awards && p.awards.length > 0 && <div className="small">{p.awards.slice(-4).join(" · ")}</div>}
               {p.potw && Object.keys(p.potw).length > 0 && (
                 <div className="small muted">

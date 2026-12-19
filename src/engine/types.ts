@@ -112,7 +112,10 @@ export interface Player {
   ir?: InjuredReserve | null; // on injured reserve
   retiredSeason?: number; // last season he played
   peakOvr?: number; // best overall at any league year start
-  legacy?: number; // career legacy points for the Hall of Fame (seasons well above average)
+  legacy?: number;
+  gem?: number; // hidden extra ceiling (a breakout waiting to happen); nobody can see it
+  generational?: boolean; // once-in-a-generation prospect
+  breakout?: number; // season he broke out // career legacy points for the Hall of Fame (seasons well above average)
   wear?: number; // 0-100 wear and tear this season: raises injury risk, dulls speed
   holdout?: number; // season he is holding out (unhappy with his contract)
   demand?: number; // season he asked to be traded
