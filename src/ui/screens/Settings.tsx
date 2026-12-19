@@ -1,12 +1,20 @@
 import { useRef, useState } from 'react';
 import { useGame, useLeague } from '../store';
 import { Card, Header, Segmented } from '../components';
-import type { Settings } from '../../engine/types';
+import type { AutoManage, Settings } from '../../engine/types';
+import { autoDepth } from '../../engine/depth';
 import { exportRosterCsv, importRosterCsv } from '../../engine/rosterCsv';
 import { exportDraftClass, importDraftClass } from '../../engine/draft';
 import { withRng } from '../../engine/season';
 import { downloadText } from '../storage';
 import { CONFIG } from '../../config';
+
+const AUTO_ROWS: [keyof AutoManage, string, string][] = [
+  ['resign', 'Re-sign players', 'Leaving Re-Sign Players: keep, tag and option players the way a smart CPU team would'],
+  ['ir', 'Injured reserve', 'Move long-term injuries to IR (signing a replacement) and activate players when they heal'],
+  ['fill', 'Fill the roster', 'Sign free agents when you fall below position minimums or the 46 needed to play, and sign undrafted rookies'],
+  ['cutdown', 'Cut to 53', 'Make the final cuts before Week 1, keeping your best players'],
+];
 
 export function SettingsScreen() {
   const league = useLeague();
@@ -29,6 +37,43 @@ export function SettingsScreen() {
     <>
       <Header title="Settings" />
       <div className="content">
+        <Card title="Auto-manage">
+          <div className="small muted" style={{ marginBottom: 6 }}>Jobs your staff handles for you each time you Advance. Everything stays editable by hand.</div>
+          <div className="switch-row">
+            <span>
+              Depth chart
+              <div className="small muted">Rebuilt every week from health and ratings</div>
+            </span>
+            <input
+              type="checkbox"
+              checked={user.depthAuto}
+              onChange={(e) =>
+                mutate((l) => {
+                  const t = l.teams[l.userTeamId];
+                  t.depthAuto = e.target.checked;
+                  if (t.depthAuto) autoDepth(l, t);
+                })
+              }
+            />
+          </div>
+          {AUTO_ROWS.map(([k, label, help]) => (
+            <div className="switch-row" key={k}>
+              <span>
+                {label}
+                <div className="small muted">{help}</div>
+              </span>
+              <input
+                type="checkbox"
+                checked={!!league.auto?.[k]}
+                onChange={(e) =>
+                  mutate((l) => {
+                    l.auto = { resign: false, ir: false, fill: false, cutdown: false, ...l.auto, [k]: e.target.checked };
+                  })
+                }
+              />
+            </div>
+          ))}
+        </Card>
         <Card title="Simulation">
           <div className="switch-row">
             <span>Injuries</span>

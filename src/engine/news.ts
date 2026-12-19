@@ -3,6 +3,7 @@ import type { League, NewsItem, NewsKind } from './types';
 /** Adds a headline (newest first, capped). */
 export function postNews(league: League, item: NewsItem) {
   league.news.unshift(item);
+  league.newsCount = (league.newsCount ?? league.news.length - 1) + 1;
   if (league.news.length > 250) league.news.length = 250;
 }
 

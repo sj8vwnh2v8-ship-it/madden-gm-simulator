@@ -12,6 +12,8 @@ import { BoxScoreScreen } from "./screens/BoxScore";
 import { MoreScreen, NewsScreen, HistoryScreen } from "./screens/More";
 import { FranchiseScreen, HallOfFameScreen } from "./screens/Legacy";
 import { RivalriesScreen } from "./screens/Rivalries";
+import { InboxScreen } from "./screens/Inbox";
+import { HelpScreen } from "./screens/Help";
 import { RecapScreen } from "./screens/Recap";
 import { CompareScreen } from "./screens/Compare";
 import { CapScreen } from "./screens/Cap";
@@ -77,16 +79,16 @@ export default function App() {
     };
   }, [saveNow]);
 
-  // Laptop keyboard: Escape goes back.
+  // Laptop keyboard: Escape goes back, ? opens Help, I opens the Inbox.
   useEffect(() => {
     const onKey = (e: KeyboardEvent) => {
-      if (
-        e.key !== "Escape" ||
-        e.target instanceof HTMLInputElement ||
-        e.target instanceof HTMLTextAreaElement
-      )
-        return;
-      if (useGame.getState().stack.length) useGame.getState().back();
+      if (e.target instanceof HTMLInputElement || e.target instanceof HTMLTextAreaElement || e.target instanceof HTMLSelectElement || e.metaKey || e.ctrlKey || e.altKey) return;
+      const g = useGame.getState();
+      if (!g.league || g.busy) return;
+      if (e.key === "Escape") {
+        if (g.stack.length) g.back();
+      } else if (e.key === "?" && g.route.name !== "help") g.navigate({ name: "help" });
+      else if ((e.key === "i" || e.key === "I") && g.route.name !== "inbox") g.navigate({ name: "inbox" });
     };
     window.addEventListener("keydown", onKey);
     return () => window.removeEventListener("keydown", onKey);
@@ -165,6 +167,12 @@ export default function App() {
       break;
     case "rivalries":
       screen = <RivalriesScreen />;
+      break;
+    case "inbox":
+      screen = <InboxScreen />;
+      break;
+    case "help":
+      screen = <HelpScreen />;
       break;
     case "hof":
       screen = <HallOfFameScreen />;

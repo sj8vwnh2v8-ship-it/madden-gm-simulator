@@ -36,6 +36,7 @@ export async function readSave(slot: string): Promise<League | null> {
 
 export async function deleteSave(slot: string): Promise<void> {
   await del(slotKey(slot));
+  await del(backupKey(slot));
   const index = (await get<SaveMeta[]>(INDEX_KEY)) ?? [];
   await set(INDEX_KEY, index.filter((m) => m.slot !== slot));
 }
@@ -76,4 +77,26 @@ export function downloadText(filename: string, text: string, type = 'text/csv') 
   a.click();
   a.remove();
   setTimeout(() => URL.revokeObjectURL(url), 1000);
+}
+
+/** Automatic backups taken before each Advance: the last few per save slot. */
+export interface Backup {
+  savedAt: number;
+  season: number;
+  phase: string;
+  week: number;
+  raw: string;
+}
+
+const backupKey = (slot: string) => `backup:${slot}`;
+
+/** Takes the snapshot now (before the league changes) and stores it in the background. */
+export async function writeBackup(slot: string, league: League): Promise<void> {
+  const b: Backup = { savedAt: Date.now(), season: league.season, phase: league.phase, week: league.week, raw: JSON.stringify(league) };
+  const list = (await get<Backup[]>(backupKey(slot))) ?? [];
+  await set(backupKey(slot), [b, ...list].slice(0, CONFIG.backups.keep));
+}
+
+export async function listBackups(slot: string): Promise<Backup[]> {
+  return (await get<Backup[]>(backupKey(slot))) ?? [];
 }

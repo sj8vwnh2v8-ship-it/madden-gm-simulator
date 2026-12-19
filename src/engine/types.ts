@@ -280,6 +280,14 @@ export interface BoxScore {
   plans?: { home: string; away: string }; // game plans used, e.g. "Run Heavy / Blitz"
 }
 
+/** Jobs my staff handles for me when I Advance (Settings > Auto-manage). */
+export interface AutoManage {
+  resign: boolean; // re-sign, tag and option the way a CPU team would when leaving Re-Sign Players
+  ir: boolean; // move long-term injured to IR (signing a replacement) and activate them when healthy
+  fill: boolean; // sign free agents when the roster falls below position minimums or the 46 needed to play
+  cutdown: boolean; // cut to 53 before Week 1
+}
+
 export interface Settings {
   injuries: boolean;
   injuryRate: number; // multiplier
@@ -457,6 +465,9 @@ export interface League {
   fantasy: FantasyDraft | null;
   expectedWins?: Record<number, number>; // owner's expectation this season, set at Week 1
   hallOfFame?: import('./legacy').HofEntry[];
+  auto?: AutoManage;
+  inboxRead?: number; // newsCount when the inbox was last opened
+  newsCount?: number; // every news item ever posted (for unread counts)
   stories?: { season: number; flags: string[]; tradeIdx: number; gs?: Record<number, number>; started?: number[] }; // storylines already told this season
   rivalries?: Record<string, import('./rivalry').RivalryState>; // 'a-b' (a < b) team ids
   gamePlan?: import('./gameDay').GamePlan; // my game plan (Auto = the suggested one)

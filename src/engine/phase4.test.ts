@@ -401,3 +401,37 @@ describe('storylines', () => {
     for (const t of l.teams) expect(Math.abs(streak(l, t.id))).toBeLessThanOrEqual(17);
   });
 });
+
+describe('auto-manage', () => {
+  it('fills the roster, uses IR and re-signs for me when turned on; news is counted', async () => {
+    const { releasePlayer } = await import('./contracts');
+    const { expiringPlayers } = await import('./offseason');
+    const { simToSeasonEnd } = await import('./season');
+    const { postNews } = await import('./news');
+    const l = createLeague(91, 4);
+    simToEndOfRegularSeason(l); // through Week 18
+    const n0 = l.newsCount ?? 0;
+    postNews(l, { season: l.season, week: l.week, text: 'test' });
+    expect(l.newsCount).toBe(n0 + 1);
+
+    const l2 = createLeague(92, 4);
+    while (l2.phase === 'preseason') advance(l2);
+    l2.auto = { resign: true, ir: true, fill: true, cutdown: true };
+    // Release down to 40, and give a starter a long injury.
+    const roster = teamPlayers(l2, 4).sort((a, b) => a.ovr - b.ovr);
+    for (const p of roster.slice(0, roster.length - 40)) releasePlayer(l2, p);
+    const hurt = teamPlayers(l2, 4).sort((a, b) => b.ovr - a.ovr)[0];
+    hurt.injury = { weeks: 12, desc: 'Torn hamstring', lo: 10, hi: 14 };
+    advance(l2);
+    expect(hurt.ir).toBeTruthy();
+    expect(teamPlayers(l2, 4).length).toBeGreaterThanOrEqual(46);
+
+    simToSeasonEnd(l2);
+    advance(l2); // to Re-Sign Players
+    expect(l2.phase).toBe('resign');
+    const exp = expiringPlayers(l2, 4).filter((p) => p.ovr >= 78 && p.age <= 29);
+    advance(l2);
+    expect(l2.phase).toBe('freeAgency');
+    if (exp.length) expect(exp.some((p) => p.teamId === 4)).toBe(true);
+  });
+});

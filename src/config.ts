@@ -544,6 +544,9 @@ export const CONFIG = {
     tradeUpTarget: 1.05, // the calculator aims a little over chart value before asking the other team
   },
 
+  /** Automatic save backups taken before each Advance (Saves screen). */
+  backups: { keep: 3 },
+
   /** Weekly storylines (Phase 6). */
   stories: {
     perWeek: 4, // headlines a week at most

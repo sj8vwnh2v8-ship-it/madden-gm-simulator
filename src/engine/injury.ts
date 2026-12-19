@@ -3,7 +3,7 @@ import { buildContract, minSalary, teamPlayers } from './contracts';
 import { syncDepth } from './depth';
 import { ROSTER_MINIMUMS } from './positions';
 import type { Rng } from './rng';
-import { ATTR_INDEX, type Injury, type League, type Player, type Pos } from './types';
+import { ATTR_INDEX, type Injury, type League, type Player, type Pos, type Team } from './types';
 
 // ---------------------------------------------------------------------------
 // Recovery ranges
@@ -143,9 +143,9 @@ function signReplacement(league: League, teamId: number, pos: Pos): Player | nul
  * CPU teams: long-term injuries go on IR and are replaced with a free agent; healthy players
  * who have served their time come back (the lowest-value player is released to make room).
  */
-export function cpuManageIr(league: League, keepScore: (p: Player) => number, releaseFn: (p: Player) => void) {
-  for (const team of league.teams) {
-    if (team.id === league.userTeamId) continue;
+export function cpuManageIr(league: League, keepScore: (p: Player) => number, releaseFn: (p: Player) => void, only?: Team) {
+  for (const team of only ? [only] : league.teams) {
+    if (!only && team.id === league.userTeamId) continue;
     const roster = teamPlayers(league, team.id);
     for (const p of roster) {
       if (!canPlaceOnIr(league, p)) continue;

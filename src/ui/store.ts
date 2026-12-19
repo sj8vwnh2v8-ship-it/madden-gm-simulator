@@ -5,7 +5,7 @@ import { advance, withRng } from '../engine/season';
 import { importRosterCsv } from '../engine/rosterCsv';
 import { startFantasyDraft } from '../engine/fantasy';
 import { createLeague, fillRosterAfterImport } from '../engine/league';
-import { newSlotId, readSave, writeSave } from './storage';
+import { newSlotId, readSave, writeBackup, writeSave } from './storage';
 
 export type Route =
   | { name: 'home' }
@@ -22,6 +22,8 @@ export type Route =
   | { name: 'history' }
   | { name: 'hof' }
   | { name: 'rivalries' }
+  | { name: 'inbox' }
+  | { name: 'help' }
   | { name: 'franchise'; teamId?: number }
   | { name: 'recap'; season?: number }
   | { name: 'compare'; a: number; b: number }
@@ -84,7 +86,9 @@ interface GameState {
   setLeague: (league: League, slot?: string) => void;
   closeGame: () => void;
   mutate: (fn: (league: League) => void) => void;
-  runBusy: (label: string, fn: (league: League) => void) => void;
+  runBusy: (label: string, fn: (league: League) => void, opts?: { backup?: boolean }) => void;
+  /** Snapshot the league into the slot's automatic backups (before an Advance). */
+  backup: () => void;
   navigate: (route: Route) => void;
   switchTab: (tab: Tab) => void;
   back: () => void;
@@ -120,6 +124,7 @@ export const useGame = create<GameState>((set, get) => {
       set({ busy: 'Kickoff…' });
       setTimeout(() => {
         try {
+          get().backup();
           let feed: { gameId: number; plays: WatchPlay[] } | null = null;
           get().mutate((l) => advance(l, { onWatch: (gameId, plays) => (feed = { gameId, plays }) }));
           if (feed) {
@@ -174,11 +179,17 @@ export const useGame = create<GameState>((set, get) => {
       scheduleSave();
     },
 
-    runBusy(label, fn) {
+    backup() {
+      const { league, slot } = get();
+      if (league && slot) void writeBackup(slot, league).catch(() => undefined);
+    },
+
+    runBusy(label, fn, opts) {
       set({ busy: label });
       // Let the "Simulating…" overlay paint before the synchronous sim runs.
       setTimeout(() => {
         try {
+          if (opts?.backup) get().backup();
           get().mutate(fn);
         } finally {
           set({ busy: null });

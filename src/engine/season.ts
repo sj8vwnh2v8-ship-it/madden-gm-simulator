@@ -54,6 +54,7 @@ export function withRng<T>(league: League, fn: (rng: Rng) => T): T {
 
 export function addNews(league: League, text: string) {
   league.news.unshift({ season: league.season, week: league.week, text });
+  league.newsCount = (league.newsCount ?? league.news.length - 1) + 1;
   if (league.news.length > 200) league.news.length = 200;
 }
 
@@ -177,9 +178,12 @@ export function attentionItems(league: League): Attention[] {
   const items: Attention[] = [];
   const max = CONFIG.roster.maxActive;
   const cutdownDue = league.phase === 'preseason' && !preseasonGamesLeft(league);
+  const auto = league.auto;
   if (league.phase === 'preseason' && roster.length > max)
     items.push(
-      cutdownDue
+      cutdownDue && auto?.cutdown
+        ? { level: 'info', text: `Roster has ${roster.length} players. Your staff will cut to ${max} when you advance (Auto-manage).` }
+        : cutdownDue
         ? { level: 'block', text: `Roster has ${roster.length} players. Cut down to ${max} before Week 1.` }
         : { level: 'info', text: `Roster has ${roster.length} players. Use the preseason to evaluate depth, then cut to ${max} before Week 1.` },
     );
@@ -195,7 +199,9 @@ export function attentionItems(league: League): Attention[] {
   }
   if (roster.length < CONFIG.roster.minToPlay)
     items.push(
-      offseasonStage(league) > 0
+      auto?.fill && offseasonStage(league) === 0
+        ? { level: 'info', text: `Roster has only ${roster.length} players. Your staff will sign free agents when you advance (Auto-manage).` }
+        : offseasonStage(league) > 0
         ? { level: 'warn', text: `Roster has ${roster.length} players. You'll need at least ${CONFIG.roster.minToPlay} for the preseason: sign free agents, draft, or use Auto-fill.` }
         : { level: 'block', text: `Roster has only ${roster.length} players; at least ${CONFIG.roster.minToPlay} are needed to play.` },
     );
@@ -240,7 +246,8 @@ export function attentionItems(league: League): Attention[] {
     if (exp.length) items.push({ level: 'warn', text: `${exp.length} expiring contract${exp.length > 1 ? 's' : ''}: re-sign, tag or tender them, or they become free agents.` });
     const opts = roster.filter((p) => optionEligible(league, p));
     if (opts.length) items.push({ level: 'info', text: `5th-year option decision${opts.length > 1 ? 's' : ''}: ${opts.map((p) => `${p.pos} ${p.last}`).join(', ')} (declined if you don't decide).` });
-    if (league.settings.salaryCap && teamCapSpace(league, team) < 0)
+    if (auto?.resign) items.push({ level: 'info', text: 'Auto-manage is on: your staff makes the re-sign, tag and option calls you leave open when you advance.' });
+    else if (league.settings.salaryCap && teamCapSpace(league, team) < 0)
       items.push({ level: 'block', text: `Over the ${league.season} cap by $${(-teamCapSpace(league, team) / 1000).toFixed(1)}M. Release, restructure or trade players before free agency.` });
   }
   if (league.phase === 'freeAgency' && league.fa) {
@@ -311,8 +318,28 @@ export interface AdvanceOptions {
 }
 
 /** Moves to the next week or stage. */
+/** The staff jobs I turned on in Settings > Auto-manage, done just before each Advance. */
+export function autoManageUser(league: League, rng: Rng) {
+  const a = league.auto;
+  if (!a) return;
+  const team = league.teams[league.userTeamId];
+  const inSeason = league.phase === 'preseason' || league.phase === 'regular' || league.phase === 'playoffs';
+  if (a.resign && league.phase === 'resign') {
+    autoResignUser(league);
+    if (league.settings.salaryCap) getUnderCap(league, team);
+  }
+  if (a.ir && inSeason) cpuManageIr(league, (p) => keepScore(league, p), (p) => releasePlayer(league, p), team);
+  if (a.cutdown && league.phase === 'preseason' && !preseasonGamesLeft(league)) cutToMax(league, team);
+  if (a.fill && (inSeason || league.phase === 'udfa')) {
+    const roster = teamPlayers(league, team.id);
+    const short = roster.length < CONFIG.roster.minToPlay || (roster.length < CONFIG.roster.maxActive && positionShortfalls(league, team.id).length > 0);
+    if (league.phase === 'udfa' || short) autoFillUser(league, rng);
+  }
+}
+
 export function advance(league: League, opts: AdvanceOptions = {}): void {
   withRng(league, (rng) => {
+    autoManageUser(league, rng);
     switch (league.phase) {
       case 'preseason':
         if (preseasonGamesLeft(league)) {

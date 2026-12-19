@@ -223,6 +223,8 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
   }
   seedCoaches(league, rng);
   for (const team of league.teams) pickBestSchemes(league, team);
+  league.newsCount = league.news.length;
+  league.inboxRead = league.news.length;
   seedRivalries(league);
   seedLeagueGems(league, rng);
   league.draftClass = buildDraftClass(league, rng, league.draftYear);

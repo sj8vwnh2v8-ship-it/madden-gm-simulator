@@ -101,5 +101,12 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Game day: weather, home field (loud stadiums, neutral Super Bowl), game plans with a suggested plan, injury report
 - [x] Franchise history pages (record, titles, season by season, franchise leaders and single-season bests, Hall of Famers) and a Hall of Fame with a yearly vote
 
+## Phase 6: League life and depth
+- [x] Real rivalries researched from the last 50 years (Chiefs-Bills, Patriots-Colts, Cowboys-49ers and more, plus every division feud) with how they started and their key moments; new rivalries born from big playoff games; heat cools over time; rivalry games swing more; Rivalries screen and a rivalry note on game day
+- [x] Breakout players: hidden gems nobody scouted (late-rounders and young players), once-in-a-lifetime jumps, players who outplay their rating; generational prospects in some draft classes
+- [x] Draft depth: prospect interviews (personality), medical flags at the combine, a trade-up calculator in the Draft Room
+- [x] Weekly storylines: streaks, perfect and winless teams, rivalry results, coaches on the hot seat, an impatient owner, contract-year stars, traded stars reacting, benched starters complaining; Headlines card on Home and a Stories news filter
+- [x] Quality of life: Inbox (to-dos with shortcuts and unread messages), Auto-manage toggles (depth chart, IR, re-signings, roster fill, cut to 53), automatic save backups before every Advance with Restore, Help screen, keyboard shortcuts (Esc, ?, I)
+
 ## Next ideas
 - [ ] Rating inflation watch: many stars reach 99 after 8-10 simulated seasons (team ratings stay balanced, but the top end bunches up)

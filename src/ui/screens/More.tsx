@@ -6,12 +6,15 @@ import { NFL_CAREER, NFL_SINGLE, NFL_TEAM, RECORD_STATS, TEAM_RECORDS } from '..
 import type { NewsKind, RecordEntry, SeasonSummary } from '../../engine/types';
 import { superBowlNumeral } from '../../engine/season';
 import type { Route } from '../store';
+import { unreadCount } from './Inbox';
 
 export function MoreScreen() {
   const navigate = useGame((s) => s.navigate);
   const closeGame = useGame((s) => s.closeGame);
   const saveNow = useGame((s) => s.saveNow);
+  const unread = unreadCount(useLeague());
   const items: { label: string; sub: string; route: Route }[] = [
+    { label: unread ? `Inbox (${unread} new)` : 'Inbox', sub: 'To-dos with shortcuts, and every message about your team', route: { name: 'inbox' } },
     { label: 'Coaches', sub: 'Your staff, owner approval, hiring and firing', route: { name: 'coaches' } },
     { label: 'Cap Sheet', sub: 'This year and the next four', route: { name: 'cap' } },
     { label: 'Scouting', sub: 'Scouts, regions, focus prospects and your board', route: { name: 'scouting' } },
@@ -25,7 +28,8 @@ export function MoreScreen() {
     { label: 'Rivalries', sub: 'Your rivals and the league’s fiercest feuds, with their history', route: { name: 'rivalries' } },
     { label: 'Hall of Fame', sub: 'Inductees and retired players with a case', route: { name: 'hof' } },
     { label: 'Save / Load', sub: 'Slots, export and import', route: { name: 'saves' } },
-    { label: 'Settings', sub: 'Rules, roster and draft CSV, player editor', route: { name: 'settings' } },
+    { label: 'Settings', sub: 'Auto-manage, rules, roster and draft CSV, player editor', route: { name: 'settings' } },
+    { label: 'Help', sub: 'How the game works: the year, trades, the cap, the draft, shortcuts', route: { name: 'help' } },
   ];
   return (
     <>

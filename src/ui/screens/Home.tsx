@@ -1,4 +1,5 @@
 import { useMemo } from "react";
+import { unreadCount } from "./Inbox";
 import { seriesText } from "../../engine/teamStats";
 import { OwnerGoalsCard } from "../OwnerGoals";
 import { GameDayPanel } from "../GameDay";
@@ -162,7 +163,7 @@ export function HomeScreen() {
         <button
           className="advance"
           disabled={blocked}
-          onClick={() => runBusy("Simulating…", (l) => advance(l))}
+          onClick={() => runBusy("Simulating…", (l) => advance(l), { backup: true })}
         >
           {label}
         </button>
@@ -320,6 +321,15 @@ export function HomeScreen() {
             </div>
           </Card>
 
+          {unreadCount(league) > 0 && (
+            <button className="list-btn card" onClick={() => navigate({ name: "inbox" })}>
+              <span>
+                <b>Inbox</b> <span className="tag">{unreadCount(league)} new</span>
+                <div className="small muted">Messages about your team and your to-do list</div>
+              </span>
+              <span className="chev">›</span>
+            </button>
+          )}
           {(() => {
             const latest = league.news.find((n) => n.kind === "story" && n.season === league.season);
             const heads = latest ? league.news.filter((n) => n.kind === "story" && n.season === latest.season && n.week === latest.week).slice(0, 4) : [];
@@ -472,7 +482,7 @@ function SimMenu() {
               role="menuitem"
               onClick={() => {
                 setOpen(false);
-                runBusy(`${o.label}…`, o.run);
+                runBusy(`${o.label}…`, o.run, { backup: true });
               }}
             >
               {o.label}

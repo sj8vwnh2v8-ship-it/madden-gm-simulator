@@ -1,8 +1,9 @@
 import { useEffect, useRef, useState } from 'react';
 import { useGame, useLeague } from '../store';
 import { Card, Header } from '../components';
-import { deleteSave, downloadJson, exportFileName, listSaves, newSlotId, parseLeague, writeSave, type SaveMeta } from '../storage';
+import { deleteSave, downloadJson, exportFileName, listBackups, listSaves, newSlotId, parseLeague, writeSave, type Backup, type SaveMeta } from '../storage';
 import { TEAMS } from '../../data/teams';
+import { CONFIG } from '../../config';
 
 export function SavesScreen() {
   const league = useLeague();
@@ -15,7 +16,11 @@ export function SavesScreen() {
   const [msg, setMsg] = useState<string | null>(null);
   const fileRef = useRef<HTMLInputElement>(null);
 
-  const refresh = async () => setSaves(await listSaves());
+  const [backups, setBackups] = useState<Backup[]>([]);
+  const refresh = async () => {
+    setSaves(await listSaves());
+    if (slot) setBackups(await listBackups(slot));
+  };
   useEffect(() => {
     void refresh();
   }, []);
@@ -84,6 +89,38 @@ export function SavesScreen() {
           </div>
           {msg && <p className="small">{msg}</p>}
           {saveError && <p className="small bad">Autosave failed: {saveError}</p>}
+        </Card>
+
+        <Card title="Automatic backups">
+          <div className="small muted" style={{ marginBottom: 8 }}>
+            Taken before every Advance and Sim ahead. Restoring one rewinds this franchise to that moment (the last {CONFIG.backups.keep} are kept).
+          </div>
+          {backups.length === 0 && <div className="small muted">None yet: one is taken the next time you Advance.</div>}
+          <ul className="list">
+            {backups.map((b) => (
+              <li key={b.savedAt} className="spread">
+                <span>
+                  <b>
+                    {b.season} {b.phase === 'regular' ? `Week ${b.week}` : b.phase === 'preseason' ? `Preseason` : b.phase}
+                  </b>
+                  <div className="small muted">{new Date(b.savedAt).toLocaleString()}</div>
+                </span>
+                <button
+                  className="btn small"
+                  onClick={async () => {
+                    if (!confirm(`Rewind this franchise to ${b.season} ${b.phase === 'regular' ? `Week ${b.week}` : b.phase}? Everything since then is lost.`)) return;
+                    try {
+                      setLeague(parseLeague(b.raw), slot!);
+                    } catch (err) {
+                      setMsg(err instanceof Error ? err.message : String(err));
+                    }
+                  }}
+                >
+                  Restore
+                </button>
+              </li>
+            ))}
+          </ul>
         </Card>
 
         <Card title="Save slots">
