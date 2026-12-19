@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 5,
+  saveVersion: 6,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -390,9 +390,12 @@ export const CONFIG = {
     demandBelow: 32, // trade demand under this morale
     demandChance: { 'Team Player': 0.02, Leader: 0.03, Competitor: 0.12, Steady: 0.03, Mercenary: 0.18, Diva: 0.25 } as Record<string, number>,
     demandMinOvr: 72,
-    holdoutMinOvr: 80,
+    holdoutMinOvr: 85, // only stars hold out
+    holdoutMaxYearsLeft: 2, // ...in the last two years of a deal (incl. this season), never right after signing
     holdoutPayShare: 0.65, // cap hit below this share of market value
-    holdoutChance: { 'Team Player': 0.02, Leader: 0.04, Competitor: 0.1, Steady: 0.05, Mercenary: 0.4, Diva: 0.45 } as Record<string, number>,
+    holdoutChance: { 'Team Player': 0, Leader: 0.01, Competitor: 0.06, Steady: 0.02, Mercenary: 0.22, Diva: 0.25 } as Record<string, number>,
+    // Most NFL players are easygoing teammates; true mercenaries and divas are rare.
+    personalityWeights: { 'Team Player': 30, Steady: 25, Leader: 12, Competitor: 20, Mercenary: 9, Diva: 4 } as Record<string, number>,
     reportChance: 0.4, // a holdout reports each week with this chance (more once the season starts)
   },
 

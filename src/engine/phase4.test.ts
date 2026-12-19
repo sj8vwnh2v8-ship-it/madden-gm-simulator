@@ -52,3 +52,28 @@ describe('mock draft and pick grades', () => {
     expect(l.draft!.slots.filter((s) => s.grade).length).toBe(l.draft!.slots.length);
   });
 });
+
+describe('personalities and holdouts', () => {
+  it('nobody holds out when a league starts; editing a personality ends a holdout; old saves drop invalid holdouts', async () => {
+    const { applyPlayerEdit, editFromPlayer } = await import('./editPlayer');
+    const { migrateLeague } = await import('./migrate');
+    const l = createLeague(31, 0);
+    const all = Object.values(l.players);
+    expect(all.filter((p) => p.holdout)).toHaveLength(0);
+    const share = (k: string) => all.filter((p) => p.personality === k).length / all.length;
+    expect(share('Team Player') + share('Steady') + share('Leader')).toBeGreaterThan(0.55);
+    expect(share('Diva')).toBeLessThan(0.08);
+    const p = teamPlayers(l, 0).sort((a, b) => b.ovr - a.ovr)[0];
+    p.holdout = l.season;
+    p.personality = 'Diva';
+    applyPlayerEdit(l, p.id, { ...editFromPlayer(p), personality: 'Team Player' });
+    expect(p.holdout).toBeUndefined();
+    const q = teamPlayers(l, 1)[0];
+    q.holdout = l.season;
+    q.personality = 'Team Player';
+    const old = JSON.parse(JSON.stringify(l));
+    old.version = 5;
+    const m = migrateLeague(old);
+    expect(m.players[q.id].holdout).toBeUndefined();
+  });
+});

@@ -1,7 +1,7 @@
 import { ARCHETYPES, clampRating, computeOvr, weightedAttrIndices } from './ratings';
 import { buildContract, minSalary, practiceSquadContract } from './contracts';
 import { syncDepth } from './depth';
-import type { DevTrait, League, Player, Pos } from './types';
+import type { DevTrait, League, Personality, Player, Pos } from './types';
 
 /** Fields the in-game player editor can change. Money in $K. */
 export interface PlayerEdit {
@@ -13,6 +13,7 @@ export interface PlayerEdit {
   yearsPro: number;
   jersey: number;
   dev: DevTrait;
+  personality: Personality;
   attrs: number[];
   pot: number;
   teamId: number | null;
@@ -50,6 +51,7 @@ export function editFromPlayer(p: Player): PlayerEdit {
     yearsPro: p.yearsPro,
     jersey: p.jersey,
     dev: p.dev,
+    personality: p.personality,
     attrs: [...p.attrs],
     pot: p.pot,
     teamId: p.teamId,
@@ -70,6 +72,15 @@ export function applyPlayerEdit(league: League, id: number, e: PlayerEdit): Play
   p.yearsPro = int(e.yearsPro, 0, 30);
   p.jersey = int(e.jersey, 0, 99);
   p.dev = e.dev;
+  if (e.personality && e.personality !== p.personality) {
+    p.personality = e.personality;
+    // A happier personality ends a holdout or trade demand.
+    if (e.personality !== 'Mercenary' && e.personality !== 'Diva') {
+      p.holdout = undefined;
+      p.demand = undefined;
+      p.morale = Math.max(p.morale, 65);
+    }
+  }
   p.attrs = e.attrs.map((v) => clampRating(int(v, 0, 99)));
   p.ovr = computeOvr(p.pos, p.attrs);
   p.pot = Math.max(p.ovr, int(e.pot, 40, 99));

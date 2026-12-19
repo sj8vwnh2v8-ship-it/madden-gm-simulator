@@ -3,7 +3,7 @@ import { useGame, useLeague } from '../store';
 import { Card, Header } from '../components';
 import { ARCHETYPES, computeOvr } from '../../engine/ratings';
 import { applyPlayerEdit, editFromPlayer, shiftAttrsToOvr, type PlayerEdit } from '../../engine/editPlayer';
-import { ATTR_INDEX, POSITIONS, type DevTrait, type Pos } from '../../engine/types';
+import { ATTR_INDEX, PERSONALITIES, POSITIONS, type DevTrait, type Personality, type Pos } from '../../engine/types';
 import { ATTR_GROUPS, money } from '../format';
 
 const DEVS: DevTrait[] = ['Normal', 'Star', 'Superstar', 'X-Factor'];
@@ -94,6 +94,14 @@ export function EditPlayerScreen({ id }: { id: number }) {
               <span>Dev trait</span>
               <select value={e.dev} onChange={(x) => set('dev', x.target.value as DevTrait)}>
                 {DEVS.map((d) => (
+                  <option key={d}>{d}</option>
+                ))}
+              </select>
+            </label>
+            <label className="field">
+              <span>Personality</span>
+              <select value={e.personality} onChange={(x) => set('personality', x.target.value as Personality)}>
+                {PERSONALITIES.map((d) => (
                   <option key={d}>{d}</option>
                 ))}
               </select>

@@ -129,7 +129,7 @@ export function createPlayer(rng: Rng, id: number, opts: GenOptions): Player {
     pot: initialPotential(rng, ovr, opts.age, dev),
     potNoise: Math.max(-2, Math.min(2, rng.normal(0, 1))),
     dev,
-    personality: rng.pick(PERSONALITIES) as Personality,
+    personality: pickPersonality(rng, opts.age),
     morale: 70 + rng.int(0, 20),
     teamId: null,
     contract: null,
@@ -153,3 +153,16 @@ export function rookieAge(rng: Rng): number {
 }
 
 export { DEV_TRAITS };
+
+/** Weighted personality: mostly Team Players and Steady pros; veterans lean Leader. */
+export function pickPersonality(rng: Rng, age: number): Personality {
+  const w = { ...CONFIG.morale.personalityWeights };
+  if (age >= 29) w.Leader *= 2;
+  const total = PERSONALITIES.reduce((s, p) => s + (w[p] ?? 0), 0);
+  let r = rng.next() * total;
+  for (const p of PERSONALITIES) {
+    r -= w[p] ?? 0;
+    if (r < 0) return p;
+  }
+  return 'Steady';
+}

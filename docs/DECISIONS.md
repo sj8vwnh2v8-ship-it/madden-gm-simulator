@@ -209,3 +209,9 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Mock drafts are deterministic (consensus value plus need, no noise), so they don't use or change the random seed.
 - Player card teams: recorded from each game's box score from now on; seasons from older saves show the current team for this season and a dash before that.
 - Long-run balance (20 seasons, seed 7): the average team rating rises from 79.6 to about 83 in years 3-6 as the real rosters' young stars develop, then settles around 78; the spread stays 2.0-2.6. The 10-season test fails if the average drifts more than 4.5 points or the spread leaves 1.4-3.5.
+
+## Personalities and holdouts
+- EA's ratings site and maddenratings.com publish ratings, archetypes, abilities and bio details, but no personality, so personalities are assigned, weighted like a real locker room: Team Player 30%, Steady 25%, Competitor 20%, Leader 12% (twice as likely for players 29+), Mercenary 9%, Diva 4%. They can be set in the player editor or a `personality` column in the roster CSV.
+- Nobody holds out when a new league starts: the real rosters are already in camp.
+- Holdouts need an 85+ player paid well under market, with at most two years left on a deal he didn't just sign. Team Players never hold out; Mercenaries (22%) and Divas (25%) are the usual holdouts. That is a few a year, like the NFL.
+- Saves from before this change drop holdouts that break these rules. Changing a holding-out player to a calmer personality in the editor ends the holdout.

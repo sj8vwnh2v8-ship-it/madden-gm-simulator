@@ -1,7 +1,7 @@
 import { CONFIG } from '../config';
 import { postNews } from './news';
 import { Rng } from './rng';
-import { capHit, marketApy, teamPlayers } from './contracts';
+import { capHit, marketApy, teamPlayers, yearsLeft } from './contracts';
 import { STARTERS } from './positions';
 import { computeRecords } from './standings';
 import { coachMoraleBonus } from './coaches';
@@ -77,6 +77,8 @@ export function startHoldouts(league: League, rng: Rng) {
   for (const team of league.teams) {
     for (const p of teamPlayers(league, team.id)) {
       if (p.ovr < c.holdoutMinOvr || p.yearsPro < 3 || !p.contract || p.contract.tag || !isUnderpaid(league, p)) continue;
+      // Players hold out for a new deal near the end of the current one, not right after signing it.
+      if (yearsLeft(p.contract, league.season) > c.holdoutMaxYearsLeft || p.contract.signedSeason >= league.season - 1) continue;
       const chance = (c.holdoutChance[p.personality] ?? 0.1) * (p.morale < 50 ? 1.5 : 1);
       if (!rng.chance(chance)) continue;
       p.holdout = league.season;

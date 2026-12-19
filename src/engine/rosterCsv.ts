@@ -7,7 +7,7 @@ import { allTeamPlayers, buildContract, defaultTerms, minSalary, practiceSquadCo
 import { autoDepth, syncDepth } from './depth';
 import { shiftAttrsToOvr } from './editPlayer';
 import { Rng } from './rng';
-import { ATTRS, ATTR_INDEX, DEV_TRAITS, POSITIONS, type Attr, type Contract, type DevTrait, type DraftInfo, type League, type Player, type Pos } from './types';
+import { ATTRS, ATTR_INDEX, DEV_TRAITS, POSITIONS, type Attr, type Contract, type DevTrait, type DraftInfo, type League, type Player, type Pos, PERSONALITIES, type Personality } from './types';
 
 /**
  * Roster CSV format, shared by the team data files, the in-game import and the export.
@@ -29,7 +29,7 @@ import { ATTRS, ATTR_INDEX, DEV_TRAITS, POSITIONS, type Attr, type Contract, typ
  *   gen       Y for a generated (made-up) player.
  * Importing matches players already in the league by name, so their stats and history stay.
  */
-export const ROSTER_HEADER = ['team', 'status', 'pos', 'name', 'age', 'exp', 'ovr', 'dev', 'draft', 'apy', 'len', 'signed', 'bonus', 'archetype', 'pot', 'jersey', 'college', 'gen', 'detail'];
+export const ROSTER_HEADER = ['team', 'status', 'pos', 'name', 'age', 'exp', 'ovr', 'dev', 'draft', 'apy', 'len', 'signed', 'bonus', 'archetype', 'pot', 'jersey', 'college', 'gen', 'detail', 'personality'];
 
 export interface RosterRow {
   team?: string;
@@ -52,6 +52,7 @@ export interface RosterRow {
   gen?: boolean;
   detail?: Contract;
   reserve?: string; // IR, PUP, NFI or SUS: on the team's reserve list (off the 53, still paid)
+  personality?: Personality;
   line: number;
 }
 
@@ -228,6 +229,7 @@ export function parseRosterCsv(text: string, defaultTeam?: string): { rows: Rost
       college: r.college || undefined,
       attrs: hasAttrs ? attrs : undefined,
       gen: /^y/i.test(r.gen ?? ''),
+      personality: (PERSONALITIES as readonly string[]).find((x) => x.toLowerCase() === (r.personality ?? '').trim().toLowerCase()) as Personality | undefined,
       detail: parseContractDetail(r.detail),
       line,
     });
@@ -298,6 +300,7 @@ export function playerFromRow(rng: Rng, id: number, row: RosterRow, season: numb
   if (row.jersey !== undefined) p.jersey = row.jersey;
   if (row.college) p.college = row.college;
   if (row.draft !== undefined) p.draft = row.draft;
+  if (row.personality) p.personality = row.personality;
   p.ps = row.ps || undefined;
   p.real = !row.gen;
   p.contract = contractForRow(rng, p, row, season);
@@ -348,6 +351,7 @@ export function playerToRow(league: League, p: Player, withAttrs = true): (strin
     p.college ?? '',
     p.real ? '' : 'Y',
     p.contract && !p.ps ? contractDetail(p.contract) : '',
+    p.personality,
     ...(withAttrs ? ATTRS.map((a) => p.attrs[ATTR_INDEX[a]]) : []),
   ];
 }
@@ -488,6 +492,7 @@ function updatePlayerFromRow(rng: Rng, league: League, p: Player, r: RosterRow, 
   p.age = r.age;
   p.yearsPro = r.exp ?? p.yearsPro;
   if (r.dev) p.dev = r.dev;
+  if (r.personality) p.personality = r.personality;
   if (r.archetype || posChanged) p.archetype = fresh.archetype;
   if (r.attrs) {
     p.attrs = fresh.attrs;

@@ -5,6 +5,7 @@ import { initialPotential } from './progression';
 import { buildDraftClass } from './draft';
 import { ensurePicks } from './picks';
 import { defaultScouting } from './scouting';
+import { yearsLeft } from './contracts';
 import type { League } from './types';
 
 /**
@@ -62,6 +63,18 @@ export function migrateLeague(league: League): League {
     for (const p of Object.values(league.players)) {
       p.ir ??= null;
       p.wear ??= 0;
+    }
+  }
+  if ((league.version ?? 1) < 6) {
+    // v6: holdouts only for 85+ stars near the end of a deal, and never by Team Players.
+    const c = CONFIG.morale;
+    for (const p of Object.values(league.players)) {
+      if (!p.holdout) continue;
+      const ok = p.contract && p.ovr >= c.holdoutMinOvr && yearsLeft(p.contract, league.season) <= c.holdoutMaxYearsLeft && p.contract.signedSeason < league.season - 1 && (c.holdoutChance[p.personality] ?? 0) > 0;
+      if (!ok) {
+        p.holdout = undefined;
+        p.morale = Math.max(p.morale, 60);
+      }
     }
   }
   league.version = CONFIG.saveVersion;
