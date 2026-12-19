@@ -27,7 +27,7 @@ export function prospectRegion(p: Player): ScoutRegion {
   return collegeRegion(p.college);
 }
 
-function addProgress(p: Player, amount: number) {
+export function addProgress(p: Player, amount: number) {
   p.scout = Math.min(100, Math.round((p.scout ?? 0) + amount));
 }
 
@@ -159,7 +159,7 @@ export function scoutedPotential(p: Player): { est: number; grade: string; band:
 
 /** The user's board: ranked by their own scouted view, not the consensus. */
 export function scoutedBoard(league: League): Player[] {
-  const val = (p: Player) => 0.45 * scoutedOvr(p).est + 0.55 * scoutedPotential(p).est - (p.age - 21) * 0.6 + (p.pos === 'QB' ? 3 : ['K', 'P', 'LS'].includes(p.pos) ? -12 : p.pos === 'FB' ? -6 : 0);
+  const val = (p: Player) => 0.45 * scoutedOvr(p).est + 0.55 * scoutedPotential(p).est - (p.age - 21) * 0.6 + (p.pos === 'QB' ? 3 : ['K', 'P', 'LS'].includes(p.pos) ? -12 : p.pos === 'FB' ? -6 : 0) - (p.medical && p.combine ? CONFIG.draftDepth.medicalPenalty[p.medical.risk] : 0);
   return [...league.draftClass].sort((a, b) => val(b) - val(a));
 }
 

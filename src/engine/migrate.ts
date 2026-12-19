@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { rollMedical } from './draftDepth';
 import { rollGem, seedLeagueGems } from './breakout';
 import { seedRivalries } from './rivalry';
 import { seedCoaches } from './coaches';
@@ -101,6 +102,11 @@ export function migrateLeague(league: League): League {
     const rng = Rng.fromSeed((league.seed ^ 0xb7ea4) >>> 0);
     seedLeagueGems(league, rng);
     league.draftClass.forEach((p, i) => p.gem === undefined && rollGem(rng, p, i >= 100));
+  }
+  if ((league.version ?? 1) < 11) {
+    // v11: medical red flags for the upcoming class.
+    const rng = Rng.fromSeed((league.seed ^ 0x3ed1c) >>> 0);
+    for (const p of league.draftClass) if (!p.medical) rollMedical(rng, p);
   }
   league.version = CONFIG.saveVersion;
   return league;

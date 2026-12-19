@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 10,
+  saveVersion: 11,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -532,6 +532,16 @@ export const CONFIG = {
     extraCeiling: [2, 6] as [number, number],
     inSeasonShare: 0.35, // share of the year's chance spread over Weeks 6-15
     inSeasonWeeks: [6, 15] as [number, number],
+  },
+
+  /** Draft depth (Phase 6): medicals, interviews, trade-up calculator. */
+  draftDepth: {
+    medicalChance: 0.07, // prospects with a medical history (found at the combine)
+    medicalInj: { 1: 8, 2: 18 } as Record<number, number>, // injury rating lost
+    medicalPenalty: { 1: 1.5, 2: 4 } as Record<number, number>, // draft-value points teams take off once known
+    interviews: 6, // formal interviews per draft class
+    interviewProgress: 10, // scouting progress an interview adds
+    tradeUpTarget: 1.05, // the calculator aims a little over chart value before asking the other team
   },
 
   /** Rivalries (Phase 6): heat from real history, division games and big games in this league. */

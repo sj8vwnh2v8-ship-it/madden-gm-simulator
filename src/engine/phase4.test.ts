@@ -346,3 +346,39 @@ describe('breakouts', () => {
     for (const id of hot) expect(l.players[id].stats[l.season].gs!).toBeGreaterThanOrEqual(6);
   });
 });
+
+describe('draft depth', () => {
+  it('medical flags appear at the combine, interviews reveal personality, the trade-up calculator finds an accepted package', async () => {
+    const { medicalKnown, interviewProspect, personalityKnown, interviewsLeft, tradeUpQuote } = await import('./draftDepth');
+    const { prospectValue } = await import('./draft');
+    const { runCombine } = await import('./scouting');
+    const { CONFIG } = await import('../config');
+    const l = createLeague(81, 0);
+    const flagged = l.draftClass.filter((p) => p.medical);
+    expect(flagged.length / l.draftClass.length).toBeGreaterThan(0.03);
+    expect(flagged.length / l.draftClass.length).toBeLessThan(0.12);
+    expect(flagged.some(medicalKnown)).toBe(false);
+    const before = prospectValue(flagged[0]);
+    runCombine(l);
+    expect(flagged.every(medicalKnown)).toBe(true);
+    expect(prospectValue(flagged[0])).toBeLessThan(before);
+
+    const p = l.draftClass[5];
+    expect(personalityKnown(l, p)).toBe(false);
+    expect(interviewProspect(l, p.id).ok).toBe(true);
+    expect(personalityKnown(l, p)).toBe(true);
+    expect(interviewProspect(l, p.id).ok).toBe(false);
+    for (let i = 10; interviewsLeft(l) > 0; i++) interviewProspect(l, l.draftClass[i].id);
+    expect(interviewProspect(l, l.draftClass[60].id).ok).toBe(false);
+    expect(l.scouting.interviews!.length).toBe(CONFIG.draftDepth.interviews);
+
+    // Trade up into a pick about ten spots ahead of my first.
+    const mine = l.picks.filter((x) => x.owner === l.userTeamId && x.season === l.draftYear && x.round === 1)[0];
+    const order = (await import('./picks')).pickSlot;
+    const target = l.picks.filter((x) => x.season === l.draftYear && x.owner !== l.userTeamId && x.round === 1).sort((a, b) => Math.abs(order(l, a) - (order(l, mine) - 8)) - Math.abs(order(l, b) - (order(l, mine) - 8)))[0];
+    const q = tradeUpQuote(l, target.id)!;
+    expect(q.accept).toBe(true);
+    expect(q.give.length).toBeGreaterThanOrEqual(2);
+    expect(q.value).toBeGreaterThanOrEqual(q.targetValue * 0.95);
+  });
+});

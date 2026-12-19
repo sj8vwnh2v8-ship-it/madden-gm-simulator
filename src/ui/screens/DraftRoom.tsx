@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { MedicalTag, TradeUpCard } from '../DraftTools';
 import { useGame, useLeague } from '../store';
 import { Card, Chips, DataTable, Header, TeamChip, type Column } from '../components';
 import { draftClassGrades, draftDone, makePick, mockDraft, needMap, onTheClock, simDraft, userAutoChoice, userOnClock, userTradeDownOffers } from '../../engine/draft';
@@ -32,7 +33,7 @@ export function DraftRoomScreen() {
 
   const cols: Column<Row>[] = [
     { key: 'rank', label: '#', align: 'right', render: (r) => r.rank, sort: (r) => r.rank },
-    { key: 'name', label: 'Prospect', sticky: true, render: (r) => <span>{r.p.first[0]}. {r.p.last} {r.p.generational && <span className="tag dev-X">Generational</span>}</span>, sort: (r) => r.p.last },
+    { key: 'name', label: 'Prospect', sticky: true, render: (r) => <span>{r.p.first[0]}. {r.p.last} {r.p.generational && <span className="tag dev-X">Generational</span>} <MedicalTag p={r.p} /></span>, sort: (r) => r.p.last },
     { key: 'pos', label: 'Pos', render: (r) => r.p.pos, sort: (r) => POSITIONS.indexOf(r.p.pos) },
     { key: 'ovr', label: 'OVR est.', align: 'center', render: (r) => rangeText(r.p) },
     {
@@ -134,6 +135,7 @@ export function DraftRoomScreen() {
           </Card>
         )}
         {!done && <MockDraftCard />}
+        {!done && <TradeUpCard />}
         {league.draft && draftDone(league) && <DraftGrades />}
         <TeamNeeds defaultTeam={now && !mine ? now.teamId : league.userTeamId} />
         {done && <div className="attn info">The draft is complete. Advance from Home to sign undrafted rookies.</div>}

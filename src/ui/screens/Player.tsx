@@ -1,4 +1,6 @@
 import { useState } from "react";
+import { personalityKnown } from "../../engine/draftDepth";
+import { ProspectIntel } from "../DraftTools";
 import { moraleLabel } from '../../engine/morale';
 import { injuryText, wearLabel } from '../../engine/injury';
 import { useGame, useLeague } from "../store";
@@ -197,9 +199,10 @@ export function PlayerScreen({ id }: { id: number }) {
                 <span className={`tag dev-${DEV_SHORT[p.dev]}`}>{p.dev}</span>
               </div>
               <div className="muted">
-                {p.personality}
+                {personalityKnown(league, p) ? p.personality : "Personality: interview to learn"}
                 {!prospect && ` · ${moraleLabel(p.morale)} (${p.morale})`}
               </div>
+              {!prospect && p.medical && <div className="small muted">Medical history: {p.medical.desc}</div>}
               {(p.holdout || p.demand) && (
                 <div>
                   {p.holdout && <span className="tag inj">Holding out</span>} {p.demand && <span className="tag inj">Wants a trade</span>}
@@ -254,7 +257,14 @@ export function PlayerScreen({ id }: { id: number }) {
           )}
         </Card>
 
-        {prospect ? <ScoutingReport id={p.id} /> : <PlayerActions id={p.id} />}
+        {prospect ? (
+          <>
+            <ScoutingReport id={p.id} />
+            <ProspectIntel p={p} />
+          </>
+        ) : (
+          <PlayerActions id={p.id} />
+        )}
         {!prospect && compareWith && (
           <button className="btn small" style={{ marginBottom: 10 }} onClick={() => navigate({ name: "compare", a: p.id, b: compareWith.id })}>
             Compare with {compareWith.teamId === league.userTeamId ? "your" : "a"} {p.pos}: {compareWith.first[0]}. {compareWith.last} ›

@@ -1,4 +1,5 @@
 import { useMemo, useState } from "react";
+import { MedicalTag } from '../DraftTools';
 import { useGame, useLeague } from "../store";
 import { Card, Chips, DataTable, Header, type Column } from "../components";
 import { CONFIG } from "../../config";
@@ -62,7 +63,7 @@ export function ScoutingScreen() {
       render: (r) => (
         <span>
           {focus.has(r.p.id) && <span className="accent">★ </span>}
-          {r.p.first[0]}. {r.p.last} {r.p.generational && <span className="tag dev-X">Generational</span>}
+          {r.p.first[0]}. {r.p.last} {r.p.generational && <span className="tag dev-X">Generational</span>} <MedicalTag p={r.p} /> {league.scouting.interviews?.includes(r.p.id) && <span className="tag">Interviewed</span>}
         </span>
       ),
       sort: (r) => r.p.last,

@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { medicalPenalty, rollMedical } from './draftDepth';
 import { makeGenerational, rollGem } from './breakout';
 import { DRAFT_CLASS_CSV } from '../data/draft';
 import { COLLEGES } from '../data/colleges';
@@ -119,7 +120,7 @@ export function buildDraftClass(league: League, rng: Rng, year: number, csv = DR
 /** Hidden gems all through the class (more among the overlooked), and now and then a generational talent at the top. */
 export function addClassSurprises(rng: Rng, cls: Player[]) {
   const ranked = [...cls].sort((a, b) => prospectValue(b) - prospectValue(a));
-  ranked.forEach((p, i) => rollGem(rng, p, i >= 100));
+  ranked.forEach((p, i) => (rollGem(rng, p, i >= 100), rollMedical(rng, p)));
   if (rng.chance(CONFIG.breakout.generationalChance)) {
     const top = ranked.slice(0, 5).filter((p) => !['K', 'P', 'LS', 'FB'].includes(p.pos));
     if (top.length) makeGenerational(rng, rng.pick(top));
@@ -153,7 +154,7 @@ export function exportDraftClass(league: League): string {
 export function prospectValue(p: Player): number {
   const est = estimatedPotential(p);
   const posAdj = p.pos === 'QB' ? 3 : p.pos === 'K' || p.pos === 'P' || p.pos === 'LS' ? -12 : p.pos === 'FB' ? -6 : p.pos === 'HB' ? -1 : 0;
-  return 0.45 * p.ovr + 0.55 * est - (p.age - 21) * 0.6 + posAdj;
+  return 0.45 * p.ovr + 0.55 * est - (p.age - 21) * 0.6 + posAdj - medicalPenalty(p);
 }
 
 /** The consensus board: prospects ranked by scouted value. */

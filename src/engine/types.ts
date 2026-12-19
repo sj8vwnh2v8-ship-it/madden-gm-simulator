@@ -113,6 +113,7 @@ export interface Player {
   retiredSeason?: number; // last season he played
   peakOvr?: number; // best overall at any league year start
   legacy?: number;
+  medical?: { desc: string; risk: 1 | 2 }; // medical history from college (known after the combine)
   gem?: number; // hidden extra ceiling (a breakout waiting to happen); nobody can see it
   generational?: boolean; // once-in-a-generation prospect
   breakout?: number; // season he broke out // career legacy points for the Hall of Fame (seasons well above average)
@@ -391,6 +392,7 @@ export interface ScoutingState {
   focus: number[]; // up to 3 prospect ids for the Week 11 focus pass
   focusDone: boolean;
   combine: boolean;
+  interviews?: number[]; // prospects the user interviewed (personality known)
 }
 
 export type TrainingFocus = 'Balanced' | 'Offense' | 'Defense' | 'Young Players' | 'Rest';

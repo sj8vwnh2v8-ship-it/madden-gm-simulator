@@ -266,3 +266,8 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
   - Generational prospects: in about 1 class in 8, a top-5 prospect is an X-Factor with a 97-99 ceiling. Everyone can see it.
 - A breakout is a one-time jump: 5-9 OVR (a gem jumps 70% of its hidden ceiling right away), a higher ceiling and a better dev trait (two tiers for the once-in-a-lifetime gems). It can happen in Weeks 6-15 or in the offseason, for players 27 or younger with 6 or fewer seasons, rated 60+ unless a gem.
 - In a 10-season sim: about 10 breakouts a season; they don't add to the number of 95+ players.
+
+## Draft depth (Phase 6)
+- Medical red flags: 7% of prospects have a college medical history (ACL, shoulder, concussions, back...). It lowers their injury rating; team doctors find it at the combine, and from then on every team (and your board) knocks them down 1.5 or 4 draft-value points.
+- Interviews: 6 formal interviews per class (NFL teams get a limited number of combine interviews). A prospect's personality is unknown until you interview him; the interview also adds scouting progress. Hidden gems stay hidden: no interview reveals them.
+- Trade-up calculator in the Draft Room: the cheapest set of your picks (this draft and the next two) the other team accepts, by the draft value chart and the difficulty setting. Trade-down offers already arrive automatically when you're on the clock.

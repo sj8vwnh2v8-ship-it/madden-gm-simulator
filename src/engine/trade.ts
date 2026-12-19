@@ -360,7 +360,7 @@ function availableAssets(ctx: TradeContext, teamId: number, exclude: TradeSide):
 }
 
 /** Picks already spent in the draft under way. */
-function usedPick(league: League, pk: PickAsset): boolean {
+export function usedPick(league: League, pk: PickAsset): boolean {
   return !!league.draft?.slots.some((s) => s.pickId === pk.id && s.playerId !== undefined);
 }
 
