@@ -3,6 +3,7 @@ import { seedCoaches } from './coaches';
 import { TEAMS } from '../data/teams';
 import { TEAM_ROSTER_CSV } from '../data/rosters';
 import { Rng } from './rng';
+import { pickBestSchemes } from './schemes';
 import { createPlayer, depthSlotOvr } from './playerGen';
 import { computeOvr } from './ratings';
 import { ROSTER_TEMPLATE, ROSTER_MINIMUMS, STARTERS } from './positions';
@@ -219,6 +220,7 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
     autoDepth(league, team);
   }
   seedCoaches(league, rng);
+  for (const team of league.teams) pickBestSchemes(league, team);
   league.draftClass = buildDraftClass(league, rng, league.draftYear);
   ensurePicks(league);
 

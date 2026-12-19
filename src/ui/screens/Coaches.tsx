@@ -4,6 +4,7 @@ import { Card, Header, Segmented, TeamChip } from '../components';
 import { CONFIG } from '../../config';
 import { ABILITIES, ROLE_NAME, acceptJob, candidates, coachName, coachUnitBonus, fireCoach, hireCoach, openJobs, staff } from '../../engine/coaches';
 import type { Coach, CoachRole } from '../../engine/types';
+import { SchemeCard } from '../Schemes';
 
 const UNIT_LABEL: Record<string, string> = {
   qbAcc: 'QB accuracy',
@@ -131,6 +132,8 @@ export function CoachesScreen() {
         </div>
         {!stage && <div className="small muted">Coaching changes happen after the Super Bowl (Season Over stage).</div>}
       </Card>
+
+      <SchemeCard />
 
       {(stage || open.length > 0) && (
         <Card title="Available Coaches">

@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 6,
+  saveVersion: 7,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -78,6 +78,27 @@ export const CONFIG = {
     season: { py: [5000], ptd: [40, 50], ry: [1500, 2000], recy: [1500, 2000], rec: [120], sacks: [15, 20], dint: [8] } as Record<string, number[]>,
     // ...and these lower ones for my team only.
     seasonUser: { py: [4000], ptd: [30], ry: [1000], recy: [1000], sacks: [10], dint: [5] } as Record<string, number[]>,
+  },
+  schemes: {
+    maxBonus: 2.0, // unit bonus (rating points) at a perfect fit
+    maxPenalty: 1.2, // most a scheme the players don't fit can cost
+    balancedFit: 0.12, // Balanced's fixed relative fit (a small, safe edge)
+    warnGap: 0.3, // preseason reminder when another scheme fits this much better
+    recommendWithin: 0.12, // also recommend the runner-up when its fit is this close
+    units: {
+      'West Coast': ['qbAcc', 'back'],
+      'Air Raid': ['qbAcc', 'passBlock'],
+      'Power Run': ['runBlock', 'back'],
+      'Spread Option': ['back', 'qbAwr'],
+      '4-3 Attack': ['passRush', 'runDef'],
+      '3-4 Two-Gap': ['runDef', 'passRush'],
+      'Cover 2 Zone': ['coverage', 'runDef'],
+      'Man Blitz': ['coverage', 'passRush'],
+      BalancedOff: ['qbAcc', 'runBlock'],
+      BalancedDef: ['passRush', 'coverage'],
+    } as Record<string, string[]>,
+    passTilt: { 'West Coast': 0.02, 'Air Raid': 0.06, 'Power Run': -0.07, 'Spread Option': -0.02 } as Record<string, number>,
+    qbRunMult: { 'Spread Option': 1.15, 'Power Run': 0.85 } as Record<string, number>,
   },
   balance: {
     maxRatingDrift: 4.5, // long-run test: average team rating stays within this of the opening league (20-season run: +3.7 peak, -1.7 low)

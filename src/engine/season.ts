@@ -3,6 +3,7 @@ import { postNews } from './news';
 import { giveAwards } from './awards';
 import { updateRecords } from './records';
 import { weeklyHonors } from './weekly';
+import { rankSchemes, teamScheme } from './schemes';
 import { recordHeadToHead } from './teamStats';
 import { weeklyMorale } from './morale';
 import { coachDevMult, fillVacancies, openJobs, seasonEndCoaching, setExpectations } from './coaches';
@@ -177,6 +178,16 @@ export function attentionItems(league: League): Attention[] {
         ? { level: 'block', text: `Roster has ${roster.length} players. Cut down to ${max} before Week 1.` }
         : { level: 'info', text: `Roster has ${roster.length} players. Use the preseason to evaluate depth, then cut to ${max} before Week 1.` },
     );
+  if (league.phase === 'preseason') {
+    // Scheme check before the season: is there a clearly better fit for this roster?
+    const cur = teamScheme(team);
+    for (const side of ['off', 'def'] as const) {
+      const ranks = rankSchemes(league, team, side);
+      const mine = ranks.find((r) => r.scheme === cur[side])!;
+      if (ranks[0].rel - mine.rel >= CONFIG.schemes.warnGap)
+        items.push({ level: 'info', text: `Your ${side === 'off' ? 'offense' : 'defense'} fits ${ranks[0].scheme} better than ${cur[side]}. Change it on the Coaches screen.` });
+    }
+  }
   if (roster.length < CONFIG.roster.minToPlay)
     items.push(
       offseasonStage(league) > 0

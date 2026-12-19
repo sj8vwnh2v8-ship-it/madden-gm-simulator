@@ -2,6 +2,7 @@ import { useMemo, useState } from 'react';
 import { useGame, useLeague } from '../store';
 import { Chips, DataTable, Header, type Column } from '../components';
 import { headToHead, seriesText } from '../../engine/teamStats';
+import { FitMark, fitSort } from '../Schemes';
 import { capHit, practiceSquad, teamPlayers, yearsLeft } from '../../engine/contracts';
 import { injuredReserve, injuryText, wearLabel } from '../../engine/injury';
 import { CONF_SHORT, DEV_SHORT, gradeClass, money, ovrClass } from '../format';
@@ -87,6 +88,7 @@ export function RosterScreen({ teamId }: { teamId?: number }) {
     { key: 'cap', label: 'Cap Hit', align: 'right', render: (p) => money(capHit(p, league.season)), sort: (p) => capHit(p, league.season) },
     { key: 'yrs', label: 'Yrs', align: 'right', render: (p) => (p.contract ? yearsLeft(p.contract, league.season) : '-'), sort: (p) => (p.contract ? yearsLeft(p.contract, league.season) : 0) },
     { key: 'arch', label: 'Archetype', render: (p) => <span className="muted">{p.archetype}</span>, sort: (p) => p.archetype },
+    { key: 'fit', label: 'Fit', align: 'center', render: (p) => <FitMark p={p} />, sort: (p) => fitSort(league, p) },
     { key: 'inj', label: 'Status', render: (p) => (p.injury ? <span className="bad">{p.ir ? 'IR · ' : ''}{p.injury.desc} ({injuryText(p.injury)})</span> : <span className="muted">{p.ir ? 'IR · healthy' : (p.wear ?? 0) >= 15 ? wearLabel(p.wear) : 'Healthy'}</span>), sort: (p) => p.injury?.weeks ?? 0 },
   ];
 

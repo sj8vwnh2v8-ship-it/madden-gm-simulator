@@ -6,6 +6,7 @@ import { buildDraftClass } from './draft';
 import { ensurePicks } from './picks';
 import { defaultScouting } from './scouting';
 import { yearsLeft } from './contracts';
+import { pickBestSchemes } from './schemes';
 import type { League } from './types';
 
 /**
@@ -76,6 +77,10 @@ export function migrateLeague(league: League): League {
         p.morale = Math.max(p.morale, 60);
       }
     }
+  }
+  if ((league.version ?? 1) < 7) {
+    // v7: coaching schemes. Every team starts with the schemes its starters fit best.
+    for (const team of league.teams) if (!team.scheme) pickBestSchemes(league, team);
   }
   league.version = CONFIG.saveVersion;
   return league;

@@ -77,3 +77,29 @@ describe('personalities and holdouts', () => {
     expect(m.players[q.id].holdout).toBeUndefined();
   });
 });
+
+describe('coaching schemes', () => {
+  it('teams start in a recommended scheme, fits are spread across schemes, and fit moves the sim units', async () => {
+    const s = await import('./schemes');
+    const l = createLeague(41, 0);
+    const offs = new Set(l.teams.map((t) => t.scheme!.off));
+    const defs = new Set(l.teams.map((t) => t.scheme!.def));
+    expect(offs.size).toBeGreaterThanOrEqual(3);
+    expect(defs.size).toBeGreaterThanOrEqual(3);
+    for (const t of l.teams) {
+      const rec = s.recommendedSchemes(l, t, 'off');
+      expect(rec.length).toBeGreaterThanOrEqual(1);
+      expect(rec.length).toBeLessThanOrEqual(2);
+      expect(rec).toContain(t.scheme!.off);
+    }
+    const t = l.teams[0];
+    const best = s.rankSchemes(l, t, 'off');
+    t.scheme = { off: best[0].scheme as never, def: 'Balanced' };
+    const { buildLineup } = await import('./depth');
+    const good = s.schemeEffects(l, t, buildLineup(l, t));
+    t.scheme = { off: best[best.length - 1].scheme as never, def: 'Balanced' };
+    const bad = s.schemeEffects(l, t, buildLineup(l, t));
+    const sum = (u: Record<string, number>) => Object.values(u).reduce((a, b) => a + b, 0);
+    expect(sum(good.units)).toBeGreaterThan(sum(bad.units));
+  });
+});

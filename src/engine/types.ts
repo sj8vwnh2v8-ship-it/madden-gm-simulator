@@ -222,6 +222,7 @@ export interface Team {
   hc?: number | null; // coach ids
   oc?: number | null;
   dc?: number | null;
+  scheme?: import('./schemes').TeamScheme;
 }
 
 export interface Game {

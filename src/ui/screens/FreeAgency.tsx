@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { FitMark, fitSort } from '../Schemes';
 import { useGame, useLeague } from '../store';
 import { Card, Chips, DataTable, Header, TeamChip, type Column } from '../components';
 import { ContractForm } from '../ContractForm';
@@ -73,6 +74,7 @@ export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
     { key: 'pos', label: 'Pos', render: (p) => p.pos, sort: (p) => p.pos },
     { key: 'ovr', label: 'OVR', align: 'center', render: (p) => <span className={ovrClass(p.ovr)}>{p.ovr}</span>, sort: (p) => p.ovr },
     { key: 'age', label: 'Age', align: 'right', render: (p) => p.age, sort: (p) => p.age },
+    { key: 'fit', label: 'Fit', align: 'center', render: (p) => <FitMark p={p} />, sort: (p) => fitSort(league, p) },
     { key: 'st', label: 'Type', render: (p) => (p.teamId !== null ? <span className="pill warn">Tagged · {league.teams[p.teamId].abbr}</span> : isUdfa(league, p) ? 'Rookie' : faStatus(p)), sort: (p) => (p.teamId !== null ? 'Sheet' : faStatus(p)) },
     { key: 'ask', label: 'Ask/yr', align: 'right', render: (p) => money(isUdfa(league, p) ? udfaTerms(league.season, p).apy : askApy(league, p)), sort: (p) => askApy(league, p) },
     {

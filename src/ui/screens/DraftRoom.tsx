@@ -10,6 +10,7 @@ import { POSITIONS } from '../../engine/types';
 import { gradeClass } from '../format';
 import { rangeText } from './Scouting';
 import { needLevel, TeamNeeds } from '../TeamNeeds';
+import { FitMark, fitSort } from '../Schemes';
 
 export function DraftRoomScreen() {
   const league = useLeague();
@@ -44,6 +45,7 @@ export function DraftRoomScreen() {
       },
       sort: (r) => scoutedPotential(r.p).est,
     },
+    { key: 'fit', label: 'Fit', align: 'center', render: (r) => <FitMark p={r.p} />, sort: (r) => fitSort(league, r.p) },
     {
       key: 'need',
       label: 'Your need',

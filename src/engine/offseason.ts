@@ -25,6 +25,7 @@ import { autoDepth, syncDepth } from './depth';
 import { draftOrder, draftDone, finishDraft, simDraft, startDraft } from './draft';
 import { cpuLateSignings, cpuSignUdfas, faStatus, nextFaDay, preferredYears, startFreeAgency } from './freeAgency';
 import { ensurePicks } from './picks';
+import { pickBestSchemes } from './schemes';
 import { devTraitChange, progressPlayer, retirementChance, updateArchetype } from './progression';
 import { countByPos, cpuGetUnderCap, cutToMax, fillCost, getUnderCap, keepScore, makeRoom, refillRoster } from './roster';
 import { runCombine } from './scouting';
@@ -556,6 +557,9 @@ export function finishOffseason(league: League, rng: Rng) {
       team.depthAuto = true;
     }
     syncDepth(league, team);
+    // CPU staffs install the schemes their new rosters fit best.
+    if (team.id !== user) pickBestSchemes(league, team);
+    else team.scheme ??= { off: 'Balanced', def: 'Balanced' };
   }
 
   // Keep saves small: forget unsigned free agents beyond the best 150 and retired nobodies.

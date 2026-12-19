@@ -93,7 +93,10 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Season result banner on Home: missed the playoffs, knocked out in which round, or Super Bowl champions
 - [x] 20-season balance check (talent drift and spread), with drift limits in the 10-season test
 
-## Next ideas
-- [ ] Owner goals per season (win now vs. develop youth) feeding approval
-- [ ] Player comparisons and trade-for-need suggestions
-- [ ] Coaching schemes that change player fit
+## Phase 5: GM career and team building
+- [x] Coaching schemes (offense: West Coast, Air Raid, Power Run, Spread Option, Balanced; defense: 4-3 Attack, 3-4 Two-Gap, Cover 2 Zone, Man Blitz, Balanced) with 1-2 recommended from my starters, fit grades, game-day effects and Fit marks on roster, free agency, scouting and the draft board
+- [ ] Owner goals each season, feeding approval
+- [ ] Trade tools: player comparison, find a starter, trade-for-need suggestions
+- [ ] Contract realism: comparable deals, extension window, hometown discounts
+- [ ] Game day: weather, home field, game plans
+- [ ] Franchise history pages and a Hall of Fame

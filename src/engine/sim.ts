@@ -1,5 +1,6 @@
 import { CONFIG } from '../config';
 import { coachInjuryMult, coachUnitBonus } from './coaches';
+import { schemeEffects } from './schemes';
 import { buildLineup, type Lineup } from './depth';
 import type { Rng } from './rng';
 import { attr } from './ratings';
@@ -97,6 +98,7 @@ interface SideState {
   lineup: Lineup;
   units: Units;
   coach: Partial<Record<string, number>>;
+  scheme: { passTilt: number; qbRunMult: number };
   injMult: number;
   form: number;
   stats: TeamGameStats;
@@ -193,7 +195,10 @@ class GameSim {
       const lineup = buildLineup(league, team);
       const form = rng.normal(0, 2.2 * this.noise);
       const coach = coachUnitBonus(league, teamId);
-      return { team, lineup, units: computeUnits(lineup, form, coach), coach, injMult: coachInjuryMult(league, teamId), form, stats: emptyTeamStats(), quarters: [0, 0, 0, 0] };
+      const scheme = schemeEffects(league, team, lineup);
+      const units = computeUnits(lineup, form, coach);
+      for (const [k, v] of Object.entries(scheme.units)) (units as unknown as Record<string, number>)[k] += v;
+      return { team, lineup, units, coach, scheme, injMult: coachInjuryMult(league, teamId), form, stats: emptyTeamStats(), quarters: [0, 0, 0, 0] };
     };
     this.sides = [mk(game.home), mk(game.away)];
     // Home-field edge.
@@ -537,7 +542,7 @@ class GameSim {
     const style = qbStyle(l.QB);
     const goalLine = this.yard >= 97;
     const sneak = this.dist <= 1 && this.down >= 3 && this.rng.chance(s.qbSneakBase + 0.25 * style.power);
-    const qbRun = sneak || this.rng.chance(goalLine ? style.goalLine : style.designed);
+    const qbRun = sneak || this.rng.chance(goalLine ? style.goalLine : style.designed * this.off.scheme.qbRunMult);
     // The lead back's share of carries grows with how much better he is than RB2.
     const rb1Share = l.HB[1] ? Math.max(0.5, Math.min(0.82, s.rb1CarryShare + 0.012 * (l.HB[0].ovr - l.HB[1].ovr))) : 1;
     const carrier = qbRun ? l.QB : this.rng.chance(rb1Share) ? l.HB[0] : l.HB[1];
@@ -850,6 +855,7 @@ class GameSim {
     if (late && diff < -8) passRate = 0.82;
     else if (late && diff > 8) passRate = 0.3;
     if (this.hurry()) passRate = 0.8;
+    else passRate += this.off.scheme.passTilt;
     if (this.rng.chance(passRate)) this.pass();
     else this.run();
     if (this.down > 4) {

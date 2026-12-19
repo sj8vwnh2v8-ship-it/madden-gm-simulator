@@ -16,6 +16,7 @@ import { POSITIONS, type Player, type ScoutRegion } from "../../engine/types";
 import { gradeClass } from "../format";
 import { needMap } from "../../engine/draft";
 import { needLevel, TeamNeeds } from "../TeamNeeds";
+import { FitMark, fitSort } from "../Schemes";
 
 export function ScoutingScreen() {
   const league = useLeague();
@@ -89,6 +90,7 @@ export function ScoutingScreen() {
       },
       sort: (r) => scoutedPotential(r.p).est,
     },
+    { key: "fit", label: "Fit", align: "center", render: (r) => <FitMark p={r.p} />, sort: (r) => fitSort(league, r.p) },
     {
       key: "need",
       label: "Your need",
