@@ -26,6 +26,17 @@ import { NegotiateScreen } from "./screens/Negotiate";
 import { DraftRoomScreen } from "./screens/DraftRoom";
 import { UpdateBanner } from "./UpdateBanner";
 
+function Toast() {
+  const toast = useGame((s) => s.toast);
+  const clear = () => useGame.setState({ toast: null });
+  if (!toast) return null;
+  return (
+    <button className={`toast ${toast.ok ? "ok" : "no"}`} role="status" aria-live="polite" onClick={clear}>
+      {toast.text}
+    </button>
+  );
+}
+
 const TABS: { id: Tab; label: string; ico: string }[] = [
   { id: "home", label: "Home", ico: "⌂" },
   { id: "roster", label: "Roster", ico: "☰" },
@@ -165,6 +176,7 @@ export default function App() {
   return (
     <div className="app">
       <UpdateBanner />
+      <Toast />
       {screen}
       <nav className="tabbar">
         <div className="sidebar-brand">

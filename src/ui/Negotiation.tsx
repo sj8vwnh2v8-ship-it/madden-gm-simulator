@@ -28,6 +28,7 @@ function Bar({ label, value, color, hint }: { label: string; value: number; colo
 export function NegotiationPanel({ id }: { id: number }) {
   const league = useLeague();
   const mutate = useGame((s) => s.mutate);
+  const showToast = useGame((s) => s.showToast);
   const [msg, setMsg] = useState<{ ok: boolean; text: string } | null>(null);
   const p = league.players[id];
   const [terms, setTerms] = useState<Terms | null>(null);
@@ -50,7 +51,6 @@ export function NegotiationPanel({ id }: { id: number }) {
       <Bar label="Patience" value={n.patience} color={n.patience > 50 ? 'var(--good)' : n.patience > 25 ? 'var(--warn)' : 'var(--bad)'} hint={n.walked ? 'talks over' : i >= 97 ? 'he accepts' : `a no costs ~${cost}`} />
       <Bar label="Interest in this offer" value={i} color={i >= 97 ? 'var(--good)' : i >= 70 ? 'var(--warn)' : 'var(--bad)'} hint={i >= 97 ? 'he signs' : i >= 80 ? 'close' : i > 0 ? 'short' : 'insulting'} />
       {n.last && <div className="small" style={{ marginBottom: 6 }}>“{n.last}”</div>}
-      {msg && <div className={`attn ${msg.ok ? 'info' : 'warn'}`}>{msg.text}</div>}
       <ContractForm
         initial={ask}
         startSeason={start}
@@ -58,13 +58,26 @@ export function NegotiationPanel({ id }: { id: number }) {
         submitLabel={expiring ? 'Offer contract' : 'Offer extension'}
         disabled={n.walked || testing}
         onSubmit={(t) => {
-          let out: { ok: boolean; msg: string } = { ok: false, msg: '' };
+          let out: ReturnType<typeof makeOffer> | null = null;
           mutate((l) => {
             out = makeOffer(l, l.players[id], t);
           });
-          setMsg({ ok: out.ok, text: out.msg });
+          // Answer right away: a pop-up (stays even if his row leaves the list) and a line under the button.
+          const r = out as ReturnType<typeof makeOffer> | null;
+          if (!r) return;
+          const who = `${p.first} ${p.last}`;
+          const deal = `${t.years} yr, ${money(t.apy)}/yr`;
+          const text =
+            r.answer === 'accept'
+              ? `✓ ${who} accepts: ${deal}${expiring ? '' : ` (extension from ${start})`}.`
+              : r.answer === 'decline'
+                ? `✗ ${who} turns it down. ${r.msg}`
+                : `Not signed: ${r.msg}`;
+          setMsg({ ok: r.ok, text });
+          showToast(r.ok, text);
         }}
       />
+      {msg && <div className={`attn ${msg.ok ? 'info' : 'warn'}`} style={{ marginTop: 8 }} role="status">{msg.text}</div>}
     </div>
   );
 }

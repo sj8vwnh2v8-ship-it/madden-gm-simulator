@@ -177,6 +177,7 @@ export function HomeScreen() {
 
         <div style={{ height: 8 }} />
         <div className="home-cards">
+          {league.playoffSeeds && (league.phase === "playoffs" || league.phase === "seasonEnd") && <PlayoffCard />}
           {nextGame && (
             <Card
               title={
@@ -325,6 +326,65 @@ export function HomeScreen() {
         </div>
       </div>
     </>
+  );
+}
+
+const PLAYOFF_ROUNDS = ["Wild Card", "Divisional", "Conference", "Super Bowl"] as const;
+
+/** This round's matchups (before you advance) and every finished playoff game, for all 32 teams. */
+function PlayoffCard() {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const seeds = league.playoffSeeds!;
+  const seedOf = (id: number) => seeds[league.teams[id].conf].indexOf(id) + 1;
+  const games = league.games.filter((g) => g.round && g.season === league.season);
+  const upcoming = games.filter((g) => !g.played);
+  const user = league.userTeamId;
+  const alive = upcoming.some((g) => g.home === user || g.away === user);
+  const byes = league.week === 19 ? (["AFC", "NFC"] as const).map((c) => seeds[c][0]) : [];
+  const side = (id: number, score?: number, won?: boolean) => (
+    <span className="row" style={{ gap: 6, flex: 1, fontWeight: won ? 700 : 400, opacity: won === false ? 0.6 : 1 }}>
+      <span className="small muted" style={{ width: 16, textAlign: "right" }}>{seedOf(id)}</span>
+      <TeamChip team={league.teams[id]} small />
+      <span style={{ textDecoration: id === user ? "underline" : undefined }}>{league.teams[id].name}</span>
+      {score !== undefined && <span style={{ marginLeft: "auto", fontVariantNumeric: "tabular-nums" }}>{score}</span>}
+    </span>
+  );
+  const row = (g: (typeof games)[number]) => {
+    const homeWon = g.played ? g.hs! > g.as! : undefined;
+    return (
+      <button key={g.id} className="game-row" style={{ flexDirection: "column", alignItems: "stretch", gap: 2 }} onClick={() => g.played && navigate({ name: "box", gameId: g.id })} disabled={!g.played}>
+        <span className="row" style={{ width: "100%" }}>
+          {side(g.away, g.played ? g.as : undefined, homeWon === undefined ? undefined : !homeWon)}
+          {g.played && <span className="small muted">{g.ot ? "OT · " : ""}Box ›</span>}
+        </span>
+        <span className="row" style={{ width: "100%" }}>{side(g.home, g.played ? g.hs : undefined, homeWon)}</span>
+      </button>
+    );
+  };
+  const current = upcoming[0]?.round;
+  return (
+    <Card title={league.phase === "seasonEnd" ? `${league.season} Playoffs` : `Playoffs · ${current ?? ""}`}>
+      {upcoming.length > 0 && (
+        <>
+          <div className="small muted" style={{ marginBottom: 4 }}>
+            {alive ? "This round (your game included):" : "This round, played when you advance:"}
+          </div>
+          {upcoming.map(row)}
+          {byes.length > 0 && <div className="small muted" style={{ marginTop: 6 }}>Byes: {byes.map((id) => `${league.teams[id].abbr} (1)`).join(", ")}</div>}
+        </>
+      )}
+      {[...PLAYOFF_ROUNDS].reverse().map((r) => {
+        const done = games.filter((g) => g.round === r && g.played);
+        if (!done.length) return null;
+        return (
+          <div key={r} style={{ marginTop: 10 }}>
+            <div className="small muted" style={{ marginBottom: 2 }}>{r} results</div>
+            {done.map(row)}
+          </div>
+        );
+      })}
+    </Card>
   );
 }
 

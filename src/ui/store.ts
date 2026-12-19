@@ -68,6 +68,9 @@ interface GameState {
   route: Route;
   stack: Route[];
   saveError: string | null;
+  /** A short message shown at the top of the screen for a few seconds (e.g. a contract answer). */
+  toast: { ok: boolean; text: string; id: number } | null;
+  showToast: (ok: boolean, text: string) => void;
   /** The last watched game's play feed (kept in memory only, not saved). */
   watch: { gameId: number; plays: WatchPlay[] } | null;
   watchNextGame: () => void;
@@ -98,6 +101,14 @@ export const useGame = create<GameState>((set, get) => {
     route: { name: 'home' },
     stack: [],
     saveError: null,
+    toast: null,
+    showToast(ok, text) {
+      const id = Date.now();
+      set({ toast: { ok, text, id } });
+      setTimeout(() => {
+        if (get().toast?.id === id) set({ toast: null });
+      }, 6000);
+    },
     watch: null,
 
     watchNextGame() {

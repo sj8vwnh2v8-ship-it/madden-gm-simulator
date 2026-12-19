@@ -44,12 +44,13 @@ const RESPONSES = {
 };
 
 /** Makes an offer: a re-sign for an expiring player, otherwise an extension. */
-export function makeOffer(league: League, p: Player, terms: Terms): Result & { negotiation: Negotiation } {
+/** answer: 'accept' = signed; 'decline' = he said no; 'blocked' = a rule stopped it (cap, talks over, wants free agency). */
+export function makeOffer(league: League, p: Player, terms: Terms): Result & { negotiation: Negotiation; answer: 'accept' | 'decline' | 'blocked' } {
   const n = negotiation(league, p);
   league.negotiations[p.id] = n;
-  if (n.walked) return { ok: false, msg: `${p.first} ${p.last} has stopped negotiating until next season.`, negotiation: n };
+  if (n.walked) return { ok: false, msg: `${p.first} ${p.last} has stopped negotiating until next season.`, negotiation: n, answer: 'blocked' };
   const expiring = isExpiring(league, p);
-  if (expiring && wantsToTestMarket(league, p)) return { ok: false, msg: `${p.first} ${p.last} wants to test free agency. Tag him to keep him.`, negotiation: n };
+  if (expiring && wantsToTestMarket(league, p)) return { ok: false, msg: `${p.first} ${p.last} wants to test free agency. Tag him to keep him.`, negotiation: n, answer: 'blocked' };
   const check = acceptsResign(league, p, { ...terms, startSeason: league.season });
   n.offers++;
   if (check.ok) {
@@ -58,7 +59,7 @@ export function makeOffer(league: League, p: Player, terms: Terms): Result & { n
       delete league.negotiations[p.id];
       p.morale = Math.min(100, p.morale + 5);
     }
-    return { ...r, negotiation: n };
+    return { ...r, negotiation: n, answer: r.ok ? 'accept' : 'blocked' };
   }
   const i = interest(league, p, terms);
   const cost = patienceCost(league, p, terms);
@@ -72,5 +73,5 @@ export function makeOffer(league: League, p: Player, terms: Terms): Result & { n
     n.last = expiring ? 'We\'re done. I\'ll see what the market says.' : 'We\'re done talking this year.';
     postNews(league, { season: league.season, week: league.week, kind: 'contract', team: p.teamId ?? undefined, text: `${p.pos} ${p.first} ${p.last} breaks off contract talks.` });
   }
-  return { ok: false, msg: `${check.msg} (${n.last})`, negotiation: n };
+  return { ok: false, msg: `${check.msg} (${n.last})`, negotiation: n, answer: 'decline' };
 }

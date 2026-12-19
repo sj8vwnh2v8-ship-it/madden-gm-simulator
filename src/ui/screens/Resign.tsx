@@ -48,6 +48,7 @@ const TENDER_LABEL: Record<TenderKind, string> = {
 export function ResignScreen({ focusId }: { focusId?: number }) {
   const league = useLeague();
   const mutate = useGame((s) => s.mutate);
+  const showToast = useGame((s) => s.showToast);
   const [open, setOpen] = useState<number | null>(focusId ?? null);
   const [msg, setMsg] = useState<Result | null>(null);
   const team = league.teams[league.userTeamId];
@@ -64,6 +65,7 @@ export function ResignScreen({ focusId }: { focusId?: number }) {
       r = fn();
     });
     setMsg(r);
+    if (r.msg) showToast(r.ok, r.msg);
   };
 
   return (

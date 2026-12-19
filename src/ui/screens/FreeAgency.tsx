@@ -45,6 +45,7 @@ export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
   const [show, setShow] = useState<'All' | 'Rookies' | 'My offers'>(league.phase === 'udfa' ? 'Rookies' : 'All');
   const [sel, setSel] = useState<number | null>(focusId ?? null);
   const [msg, setMsg] = useState<OfferResult | null>(null);
+  const showToast = useGame((s) => s.showToast);
   const team = league.teams[league.userTeamId];
   const inFa = league.phase === 'freeAgency' && !!league.fa;
   const fa = league.fa;
@@ -163,7 +164,7 @@ export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
         )}
 
         {msg && msg.msg && <div className={`attn ${msg.ok ? 'info' : 'block'}`}>{msg.msg}</div>}
-        {selected && <PlayerOffer p={selected} ctx={ctx} onResult={setMsg} onClose={() => setSel(null)} />}
+        {selected && <PlayerOffer p={selected} ctx={ctx} onResult={(r) => { setMsg(r); if (r?.msg) showToast(r.ok, r.msg); }} onClose={() => setSel(null)} />}
 
         <Chips value={show} options={inFa ? ['All', 'Rookies', 'My offers'] : ['All', 'Rookies']} onChange={setShow} />
         <Chips value={pos} options={['All', ...POSITIONS]} onChange={setPos} />
