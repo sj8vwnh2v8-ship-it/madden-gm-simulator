@@ -575,3 +575,31 @@ export function superBowlNumeral(season: number): string {
   return out;
 }
 
+
+export type SeasonResult = { kind: 'missed' } | { kind: 'out'; round: PlayoffRound; score?: string } | { kind: 'champ'; score?: string };
+
+/** How the user's season ended, once it has (null while the team is still playing). */
+export function userSeasonResult(league: League): SeasonResult | null {
+  if (league.phase === 'resign') {
+    // Start of the offseason: the season's games are gone, the history entry has the result.
+    const h = league.history.at(-1);
+    if (!h || h.userTeamId !== league.userTeamId) return null;
+    const ended = h.playoffs?.[league.userTeamId];
+    if (!ended) return { kind: 'missed' };
+    if (ended === 'Won Super Bowl') return { kind: 'champ' };
+    return { kind: 'out', round: ended.replace(/^Lost /, '') as PlayoffRound };
+  }
+  if (league.phase !== 'playoffs' && league.phase !== 'seasonEnd') return null;
+  const user = league.userTeamId;
+  const conf = league.teams[user].conf;
+  if (!league.playoffSeeds || league.playoffSeeds[conf].indexOf(user) >= 7 || league.playoffSeeds[conf].indexOf(user) < 0) return { kind: 'missed' };
+  const mine = league.games.filter((g) => g.round && g.played && (g.home === user || g.away === user)).sort((a, b) => a.week - b.week);
+  const last = mine.at(-1);
+  if (!last) return null;
+  const won = (last.home === user ? last.hs! - last.as! : last.as! - last.hs!) > 0;
+  const opp = league.teams[last.home === user ? last.away : last.home].abbr;
+  const score = `${Math.max(last.hs!, last.as!)}-${Math.min(last.hs!, last.as!)} ${won ? 'over' : 'to'} ${opp}`;
+  if (!won) return { kind: 'out', round: last.round!, score };
+  if (last.round === 'Super Bowl') return { kind: 'champ', score };
+  return null;
+}

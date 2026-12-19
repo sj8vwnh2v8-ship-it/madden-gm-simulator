@@ -13,6 +13,8 @@ import {
   stageLabel,
   autoFillUser,
   withRng,
+  superBowlNumeral,
+  userSeasonResult,
 } from "../../engine/season";
 import { OFFSEASON_STAGES, offseasonStage } from "../../engine/offseason";
 import { getUnderCap } from "../../engine/roster";
@@ -74,6 +76,7 @@ export function HomeScreen() {
         back={false}
       />
       <div className="content">
+        <SeasonResultBanner />
         {items.length > 0 && (
           <Card title="Needs your attention">
             {items.map((i, k) => (
@@ -504,5 +507,45 @@ function StageCard() {
         </button>
       </div>
     </Card>
+  );
+}
+
+const ROUND_TEXT: Record<string, string> = {
+  "Wild Card": "the Wild Card round",
+  Divisional: "the Divisional round",
+  Conference: "the Conference Championship",
+  "Super Bowl": "the Super Bowl",
+};
+
+/** Shown once the user's season is over: missed the playoffs, knocked out, or champions. */
+function SeasonResultBanner() {
+  const league = useLeague();
+  const r = userSeasonResult(league);
+  if (!r) return null;
+  const team = league.teams[league.userTeamId];
+  if (r.kind === "champ")
+    return (
+      <div className="season-result champ">
+        <div className="big">🏆 Congratulations, you won the Super Bowl!</div>
+        <div className="small">
+          The {team.city} {team.name} are champions of Super Bowl {superBowlNumeral(league.history.at(-1)?.season ?? league.season)}
+          {r.score ? `, ${r.score}` : ""}.
+        </div>
+      </div>
+    );
+  if (r.kind === "out")
+    return (
+      <div className="season-result out">
+        <div className="big">{r.round === "Super Bowl" ? "You lost the Super Bowl." : `You got knocked out in ${ROUND_TEXT[r.round] ?? r.round}.`}</div>
+        {r.score && <div className="small">Lost {r.score}.{league.phase === "playoffs" ? " The rest of the playoffs are below." : ""}</div>}
+      </div>
+    );
+  return (
+    <div className="season-result missed">
+      <div className="big">You didn't make the playoffs.</div>
+      <div className="small">
+        {league.phase === "playoffs" ? "Follow the playoff games below, then the offseason starts." : league.phase === "seasonEnd" ? "The offseason starts when you advance." : "Time to rebuild: re-sign your core, then hit free agency."}
+      </div>
+    </div>
   );
 }

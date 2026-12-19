@@ -341,3 +341,9 @@ svg.field { display: block; width: 100%; height: auto; border-radius: 10px; bord
 .toast { position: fixed; top: calc(env(safe-area-inset-top) + 10px); left: 50%; transform: translateX(-50%); z-index: 60; width: min(92vw, 520px); min-height: 44px; padding: 12px 14px; border-radius: 12px; border: 0; border-left: 5px solid; background: var(--bg3); color: var(--text, #e6edf3); font-size: 15px; text-align: left; box-shadow: 0 8px 24px rgba(0,0,0,.45); cursor: pointer; }
 .toast.ok { border-color: var(--good); }
 .toast.no { border-color: var(--bad); }
+
+.season-result { padding: 14px 16px; border-radius: 12px; margin-bottom: 10px; border: 1px solid var(--line); background: var(--bg3); }
+.season-result .big { font-size: 18px; font-weight: 800; margin-bottom: 4px; }
+.season-result.champ { border-color: #d4a72c; background: linear-gradient(135deg, #3b2f0b, var(--bg3)); }
+.season-result.out { border-color: var(--warn); }
+.season-result.missed { border-color: var(--bad); }

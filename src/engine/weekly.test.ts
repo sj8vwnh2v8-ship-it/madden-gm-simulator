@@ -1,6 +1,6 @@
 import { describe, expect, it } from 'vitest';
 import { createLeague } from './league';
-import { advance, simToEndOfRegularSeason } from './season';
+import { advance, simToEndOfRegularSeason, userSeasonResult } from './season';
 import { headToHead, teamSeasonStats } from './teamStats';
 
 describe('weekly honors and season recap data', () => {
@@ -34,5 +34,19 @@ describe('weekly honors and season recap data', () => {
     expect(Object.keys(h.playoffs!)).toHaveLength(14);
     expect(h.playoffs![h.champion!]).toBe('Won Super Bowl');
     expect(h.playoffs![h.runnerUp!]).toBe('Lost Super Bowl');
+    // the Home banner agrees with the playoff results for every team
+    for (const t of l.teams) {
+      l.userTeamId = t.id;
+      const r = userSeasonResult(l)!;
+      const ended = h.playoffs![t.id];
+      if (!ended) expect(r.kind).toBe('missed');
+      else if (ended === 'Won Super Bowl') expect(r.kind).toBe('champ');
+      else expect(r.kind === 'out' && `Lost ${r.round}`).toBe(ended);
+    }
+    l.userTeamId = h.userTeamId;
+    const atEnd = userSeasonResult(l);
+    while (l.phase === 'seasonEnd') advance(l);
+    expect(l.phase).toBe('resign');
+    expect(userSeasonResult(l)?.kind).toBe(atEnd!.kind);
   });
 });

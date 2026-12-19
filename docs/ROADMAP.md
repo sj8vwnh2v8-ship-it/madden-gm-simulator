@@ -90,6 +90,7 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Cap impact on the trade screen: both teams' cap space this season and next, dead money left behind, salary each player carries
 - [x] Mock draft (round 1 before the draft, next 32 picks during it) and pick grades with class grades for every team
 - [x] Player card: team for each season and career totals
+- [x] Season result banner on Home: missed the playoffs, knocked out in which round, or Super Bowl champions
 - [x] 20-season balance check (talent drift and spread), with drift limits in the 10-season test
 
 ## Next ideas
