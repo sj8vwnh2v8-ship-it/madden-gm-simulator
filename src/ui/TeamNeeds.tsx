@@ -15,9 +15,12 @@ export function needLevel(n: number): "High" | "Medium" | "Low" | null {
 export function TeamNeeds({
   defaultTeam,
   note,
+  onPick,
 }: {
   defaultTeam: number;
   note?: string;
+  /** Makes each need tappable (e.g. to filter a player list by that position). */
+  onPick?: (pos: Pos) => void;
 }) {
   const league = useLeague();
   const version = useGame((s) => s.version);
@@ -89,7 +92,15 @@ export function TeamNeeds({
         </div>
       )}
       {needs.map((x) => (
-        <div key={x.pos} className="spread" style={{ minHeight: 32 }}>
+        <div
+          key={x.pos}
+          className="spread"
+          style={{ minHeight: onPick ? 44 : 32, cursor: onPick ? "pointer" : undefined }}
+          role={onPick ? "button" : undefined}
+          tabIndex={onPick ? 0 : undefined}
+          onClick={onPick ? () => onPick(x.pos) : undefined}
+          onKeyDown={onPick ? (e) => e.key === "Enter" && onPick(x.pos) : undefined}
+        >
           <span>
             <b>{x.pos}</b>{" "}
             <span className="small muted">
