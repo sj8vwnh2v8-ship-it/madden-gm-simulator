@@ -229,3 +229,10 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Find a Starter lists other teams' players (not practice squad) rated above my current starter at a position; positions are ordered by my need.
 - "Build trade" builds a package the partner would accept, paid with depth, surplus and picks. It never offers a player whose loss would open a need of 0.6 or more at his position (config trade.keepNeedAbove). When I'm buying, the package pays the full difficulty surplus, with no cap on overpaying.
 - Compare puts two players side by side: ratings, projection, potential, contract, trade value, scheme fit and season stats.
+
+## Contract realism (Phase 5)
+- Every player has an agent (assigned from his id, so it needs no save field): Standard 55%, Hardball 25% (twice as likely for Mercenaries and Divas), Friendly 20%. Hardball asks +5% and has 15 less patience; Friendly asks -3% and has 10 more.
+- When an offer falls short but isn't insulting, the agent counters at the player's preferred length, keeping your bonus and guarantees, priced at his number (Hardball +3%, Friendly -3%). The counter is always one he signs.
+- Discounts: -3% for re-signing with a team in his college's region (except Mercenaries), and -3% for Team Players, Leaders and Steady players after 4+ straight seasons with the team. These add to the existing 5% loyal-personality discount.
+- Extension window: like real players who shut down talks in Week 1, some refuse to discuss an extension once the regular season starts (Team Player 5% up to Diva 70%), unless they are holding out or demanding a deal. Talks reopen after the season. Expiring re-signs aren't affected.
+- Comparable deals: the 4 veteran contracts at the position closest in overall, and where your offer would rank. Rookie deals (flagged, or signed in the draft year) and tags are left out.

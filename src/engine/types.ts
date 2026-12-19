@@ -189,6 +189,7 @@ export interface Negotiation {
   offers: number;
   walked: boolean;
   last?: string; // his last response
+  counter?: { years: number; apy: number; bonusPct: number; gtdYears: number }; // his agent's counter offer
 }
 
 export interface FantasyDraft {

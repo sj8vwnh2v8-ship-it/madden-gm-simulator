@@ -347,3 +347,7 @@ svg.field { display: block; width: 100%; height: auto; border-radius: 10px; bord
 .season-result.champ { border-color: #d4a72c; background: linear-gradient(135deg, #3b2f0b, var(--bg3)); }
 .season-result.out { border-color: var(--warn); }
 .season-result.missed { border-color: var(--bad); }
+
+.mini-table { border-collapse: collapse; }
+.mini-table td { padding: 8px 4px; border-bottom: 1px solid var(--line); }
+.mini-table tr:hover td { background: var(--bg3); }

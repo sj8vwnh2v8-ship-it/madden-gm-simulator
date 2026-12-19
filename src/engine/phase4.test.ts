@@ -151,3 +151,56 @@ describe('trade tools', () => {
     expect(built).toBeGreaterThan(0);
   });
 });
+
+describe('contract realism', () => {
+  it('agents, counters that sign, comparable deals and in-season freezes', async () => {
+    const { agentStyle, askFactors, comparableDeals, marketRank, seasonFreeze } = await import('./contractMarket');
+    const { makeOffer, negotiation } = await import('./negotiation');
+    const { canExtend, resignAsk } = await import('./offseason');
+    const l = createLeague(31, 0);
+    const all = Object.values(l.players).filter((p) => p.teamId !== null);
+    const styles = { Hardball: 0, Standard: 0, Friendly: 0 } as Record<string, number>;
+    for (const p of all) styles[agentStyle(p)]++;
+    expect(styles.Standard / all.length).toBeGreaterThan(0.4);
+    expect(styles.Hardball / all.length).toBeGreaterThan(0.15);
+    expect(styles.Friendly / all.length).toBeGreaterThan(0.1);
+    // Mercenaries never get a hometown discount; factors only lower or raise by a few percent.
+    for (const p of all.slice(0, 400)) for (const f of askFactors(l, p)) expect(Math.abs(1 - f.mult)).toBeLessThan(0.06);
+
+    // A lowball offer gets a counter; accepting the counter signs him.
+    const cands = teamPlayers(l, 0).filter((p) => canExtend(l, p) && p.ovr >= 70 && !p.holdout);
+    expect(cands.length).toBeGreaterThan(0);
+    let countered = 0;
+    for (const p of cands) {
+      const ask = resignAsk(l, p);
+      const r = makeOffer(l, p, { years: ask.years, apy: Math.round(ask.apy * 0.88), bonusPct: ask.bonusPct, gtdYears: ask.gtdYears });
+      if (r.answer !== 'decline' || !r.negotiation.counter) continue;
+      countered++;
+      const c = r.negotiation.counter;
+      const before = p.contract!.years.length;
+      const ok = makeOffer(l, p, c);
+      if (ok.answer === 'blocked') continue; // cap space
+      expect(ok.answer).toBe('accept');
+      expect(p.contract!.years.length).toBeGreaterThan(before);
+    }
+    expect(countered).toBeGreaterThan(0);
+    expect(negotiation(l, cands[0]).season).toBe(l.season);
+
+    // Comparables: same position, closest overall; rank 1 for a record deal.
+    const qb = all.filter((p) => p.pos === 'QB').sort((a, b) => b.ovr - a.ovr)[0];
+    const comps = comparableDeals(l, qb);
+    expect(comps.length).toBe(4);
+    for (const c of comps) expect(l.players[c.id].pos).toBe('QB');
+    expect(marketRank(l, qb, 99_000).rank).toBe(1);
+
+    // In the regular season some players freeze talks; holdouts never do.
+    l.phase = 'regular';
+    const frozen = all.filter((p) => seasonFreeze(l, p));
+    expect(frozen.length / all.length).toBeGreaterThan(0.05);
+    expect(frozen.length / all.length).toBeLessThan(0.5);
+    const f = frozen.find((p) => p.teamId === 0 && canExtend(l, p));
+    if (f) expect(makeOffer(l, f, resignAsk(l, f)).answer).toBe('blocked');
+    l.phase = 'preseason';
+    expect(all.some((p) => seasonFreeze(l, p))).toBe(false);
+  });
+});

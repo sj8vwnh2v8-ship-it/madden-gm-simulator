@@ -436,6 +436,21 @@ export const CONFIG = {
     moraleSwing: 0.3, // patience +/- per morale point away from 50
   },
 
+  /** Contract realism (Phase 5): agents, counters, discounts, in-season talks. */
+  contractMarket: {
+    agentWeights: { Hardball: 25, Standard: 55, Friendly: 20 } as Record<string, number>,
+    agentAsk: { Hardball: 1.05, Standard: 1, Friendly: 0.97 } as Record<string, number>,
+    agentPatience: { Hardball: -15, Standard: 0, Friendly: 10 } as Record<string, number>,
+    agentCounter: { Hardball: 1.03, Standard: 1.0, Friendly: 0.97 } as Record<string, number>, // counter offer vs. his real number
+    hardballPersonalities: ['Mercenary', 'Diva'] as string[], // these hire hardball agents twice as often
+    homeRegionDiscount: 0.03, // re-signing with a team near his college (not Mercenaries)
+    loyaltyDiscount: 0.03, // 4+ straight seasons with the team (Team Player, Leader, Steady)
+    loyaltySeasons: 4,
+    // Chance he refuses to talk extensions once the regular season starts (unless holding out or demanding a deal).
+    inSeasonFreeze: { 'Team Player': 0.05, Leader: 0.1, Steady: 0.2, Competitor: 0.4, Mercenary: 0.6, Diva: 0.7 } as Record<string, number>,
+    comparables: 4,
+  },
+
   injury: {
     irMinWeeks: 4, // injury must keep him out at least this long to go on IR
     irMinGames: 4, // weeks he must stay on IR before returning

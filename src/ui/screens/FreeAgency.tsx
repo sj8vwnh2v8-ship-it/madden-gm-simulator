@@ -3,6 +3,7 @@ import { FitMark, fitSort } from '../Schemes';
 import { useGame, useLeague } from '../store';
 import { Card, Chips, DataTable, Header, TeamChip, type Column } from '../components';
 import { ContractForm } from '../ContractForm';
+import { Comparables } from '../Negotiation';
 import { CONFIG } from '../../config';
 import {
   answerSheet,
@@ -256,6 +257,7 @@ function PlayerOffer({ p, ctx, onResult, onClose }: { p: Player; ctx: FaContext;
           onSubmit={(t) => run(() => (inFa ? makeOffer(league, { ...t, playerId: p.id, teamId: team.id }) : signFreeAgent(league, p, team.id, t)))}
           extra={
             <div className="small muted" style={{ marginTop: 4 }}>
+              <Comparables p={p} apy={askApy(league, p)} />
               He asks about {money(askApy(league, p))}/yr.{inFa ? ' He answers right away: signs, says no, or thinks it over while other teams bid (he decides as the clock moves).' : ' He signs now if the offer meets his ask.'}
             </div>
           }

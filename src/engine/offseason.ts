@@ -1,4 +1,5 @@
 import { CONFIG, capForSeason } from '../config';
+import { askMultiplier } from './contractMarket';
 import { startHoldouts } from './morale';
 import { coachDevMult } from './coaches';
 import type { Rng } from './rng';
@@ -129,12 +130,13 @@ export function teamMovesOn(league: League, p: Player, roster: Player[], rebuild
   return null;
 }
 
-/** What it takes to keep him: his ask, with a hometown discount for loyal personalities. */
+/** What it takes to keep him: his ask, with discounts for loyal personalities, his agent, hometown and tenure. */
 export function resignAsk(league: League, p: Player): ContractTerms {
   const base = defaultTerms(p, league.season);
   let apy = marketApy(p.pos, p.ovr, p.age, p.yearsPro) * (CONFIG.freeAgency.personalityAsk[p.personality] ?? 1);
   if (p.personality === 'Team Player' || p.personality === 'Leader') apy *= 1 - CONFIG.freeAgency.homeDiscount;
   if (p.morale < 40) apy *= 1.08;
+  apy *= askMultiplier(league, p);
   return { ...base, apy: Math.max(minSalary(p.yearsPro), Math.round(apy / 5) * 5) };
 }
 
@@ -151,14 +153,18 @@ export function acceptsResign(league: League, p: Player, terms: ContractTerms): 
   return { ok: true, msg: '' };
 }
 
+/** How much more an offer is worth to him for extra bonus and guaranteed years (vs. his ask). */
+export function securityMult(ask: Omit<ContractTerms, 'startSeason'>, terms: Omit<ContractTerms, 'startSeason'>): number {
+  return 1 + 0.15 * (terms.bonusPct - ask.bonusPct) + 0.05 * (terms.gtdYears - ask.gtdYears);
+}
+
 /** What an offer is worth to him (per-year money adjusted for bonus and guarantees) against what he needs. */
 export function resignGap(league: League, p: Player, terms: Omit<ContractTerms, 'startSeason'>): { need: number; value: number; pref: number } {
   const ask = resignAsk(league, p);
   const pref = preferredYears(p);
   const yearsOff = Math.abs(terms.years - pref);
   const need = ask.apy * (1 + 0.03 * yearsOff);
-  const gtdBonus = 1 + 0.15 * (terms.bonusPct - ask.bonusPct) + 0.05 * (terms.gtdYears - ask.gtdYears);
-  return { need, value: terms.apy * gtdBonus, pref };
+  return { need, value: terms.apy * securityMult(ask, terms), pref };
 }
 
 /** Re-signs an expiring player (new deal from this season). */

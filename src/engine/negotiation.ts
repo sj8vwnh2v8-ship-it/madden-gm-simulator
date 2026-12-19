@@ -1,7 +1,9 @@
 import { CONFIG } from '../config';
 import { postNews } from './news';
 import type { ContractTerms } from './contracts';
-import { acceptsResign, extendPlayer, isExpiring, resignGap, resignPlayer, wantsToTestMarket, type Result } from './offseason';
+import { acceptsResign, extendPlayer, isExpiring, resignAsk, resignGap, resignPlayer, securityMult, wantsToTestMarket, type Result } from './offseason';
+import { agentStyle, seasonFreeze } from './contractMarket';
+import { preferredYears } from './freeAgency';
 import type { League, Negotiation, Player } from './types';
 
 type Terms = Omit<ContractTerms, 'startSeason'>;
@@ -15,7 +17,8 @@ export function negotiation(league: League, p: Player): Negotiation {
   const n = league.negotiations[p.id];
   if (n && n.season === league.season) return n;
   const c = CONFIG.negotiation;
-  const start = Math.round(Math.max(20, Math.min(100, (c.patience[p.personality] ?? 80) + (p.morale - 50) * c.moraleSwing)));
+  const agent = CONFIG.contractMarket.agentPatience[agentStyle(p)] ?? 0;
+  const start = Math.round(Math.max(20, Math.min(100, (c.patience[p.personality] ?? 80) + agent + (p.morale - 50) * c.moraleSwing)));
   return { season: league.season, patience: start, offers: 0, walked: false };
 }
 
@@ -50,6 +53,7 @@ export function makeOffer(league: League, p: Player, terms: Terms): Result & { n
   league.negotiations[p.id] = n;
   if (n.walked) return { ok: false, msg: `${p.first} ${p.last} has stopped negotiating until next season.`, negotiation: n, answer: 'blocked' };
   const expiring = isExpiring(league, p);
+  if (!expiring && seasonFreeze(league, p)) return { ok: false, msg: `${p.first} ${p.last} won't talk about a new deal during the season. Try again after the season.`, negotiation: n, answer: 'blocked' };
   if (expiring && wantsToTestMarket(league, p)) return { ok: false, msg: `${p.first} ${p.last} wants to test free agency. Tag him to keep him.`, negotiation: n, answer: 'blocked' };
   const check = acceptsResign(league, p, { ...terms, startSeason: league.season });
   n.offers++;
@@ -67,6 +71,7 @@ export function makeOffer(league: League, p: Player, terms: Terms): Result & { n
   const pool = i >= 80 ? RESPONSES.close : i > 0 ? RESPONSES.gap : RESPONSES.insult;
   n.last = pool[n.offers % pool.length];
   if (i <= 0) p.morale = Math.max(0, p.morale - 4);
+  n.counter = i > 0 ? counterOffer(league, p, terms) : undefined;
   if (n.patience <= 0) {
     n.walked = true;
     p.morale = Math.max(0, p.morale - 8);
@@ -74,4 +79,19 @@ export function makeOffer(league: League, p: Player, terms: Terms): Result & { n
     postNews(league, { season: league.season, week: league.week, kind: 'contract', team: p.teamId ?? undefined, text: `${p.pos} ${p.first} ${p.last} breaks off contract talks.` });
   }
   return { ok: false, msg: `${check.msg} (${n.last})`, negotiation: n, answer: 'decline' };
+}
+
+/**
+ * His agent's counter: his preferred length with the bonus and guarantees you offered,
+ * priced at his number (hardball agents a bit above, friendly ones a bit below; always one he signs).
+ */
+export function counterOffer(league: League, p: Player, offered: Terms): NonNullable<Negotiation['counter']> {
+  const ask = resignAsk(league, p);
+  const years = preferredYears(p);
+  const base = { years, bonusPct: offered.bonusPct, gtdYears: Math.min(offered.gtdYears, years) };
+  const target = ask.apy * (CONFIG.contractMarket.agentCounter[agentStyle(p)] ?? 1);
+  let apy = Math.ceil(target / securityMult(ask, { ...base, apy: 0 }) / 5) * 5;
+  // Never counter below what he'd actually accept.
+  while (resignGap(league, p, { ...base, apy }).value < resignGap(league, p, { ...base, apy }).need * 0.97) apy += 5;
+  return { ...base, apy };
 }

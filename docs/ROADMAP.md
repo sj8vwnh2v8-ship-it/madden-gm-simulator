@@ -97,6 +97,6 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Coaching schemes (offense: West Coast, Air Raid, Power Run, Spread Option, Balanced; defense: 4-3 Attack, 3-4 Two-Gap, Cover 2 Zone, Man Blitz, Balanced) with 1-2 recommended from my starters, fit grades, game-day effects and Fit marks on roster, free agency, scouting and the draft board
 - [x] Owner goals each season (results, roster and management goals by team situation), live progress on Home and Coaches, scored into approval
 - [x] Trade tools: player comparison, find a starter, trade-for-need suggestions
-- [ ] Contract realism: comparable deals, extension window, hometown discounts
+- [x] Contract realism: comparable deals, agents and counter offers, in-season talk freezes, hometown and loyalty discounts
 - [ ] Game day: weather, home field, game plans
 - [ ] Franchise history pages and a Hall of Fame
