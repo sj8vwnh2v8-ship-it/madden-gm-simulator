@@ -7,7 +7,7 @@ import { Rng } from './rng';
 import { createPlayer, depthSlotOvr } from './playerGen';
 import { computeOvr } from './ratings';
 import { ROSTER_TEMPLATE, ROSTER_MINIMUMS, STARTERS } from './positions';
-import { buildContract, defaultTerms, practiceSquad, practiceSquadContract, teamPayroll, teamPlayers } from './contracts';
+import { buildContract, defaultTerms, practiceSquad, practiceSquadContract, releasePlayer, teamPayroll, teamPlayers } from './contracts';
 import { applyReserve, estimatedContract, parseRosterCsv, playerFromRow } from './rosterCsv';
 import { buildDraftClass } from './draft';
 import { ensurePicks } from './picks';
@@ -70,6 +70,9 @@ export function fitCap(league: League, rng: Rng, team: Team) {
 }
 
 export function fillPracticeSquad(league: League, rng: Rng, team: Team): void {
+  // Real data can list a few extra (international exemptions): release the weakest down to the limit.
+  const ps = practiceSquad(league, team.id).sort((a, b) => b.ovr - Math.max(0, b.age - 24) - (a.ovr - Math.max(0, a.age - 24)));
+  for (const p of ps.slice(CONFIG.roster.practiceSquad)) releasePlayer(league, p);
   for (let n = practiceSquad(league, team.id).length; n < CONFIG.roster.practiceSquad; n++) addPracticeSquadPlayer(league, rng, team);
 }
 

@@ -100,6 +100,7 @@ def main(path):
     for t in sorted(set(TEAMS.values())):
         f = f'src/data/rosters/{t}.csv'
         lines = open(f).read().split('\n')
+        team_lasts = [key(next(csv.reader([ln]))[2]).partition(' ')[2] for ln in lines if ln and not ln.startswith('#') and not ln.startswith('status')]
         out = []
         header = None
         for line in lines:
@@ -111,6 +112,7 @@ def main(path):
                 header = r[:12]
                 out.append(','.join(header + EXTRA_COLS))
                 continue
+            old_extra = (r[12:] + [''] * len(EXTRA_COLS))[:len(EXTRA_COLS)]
             r = r[:12]
             row = dict(zip(header, r))
             name = key(row['name'])
@@ -118,7 +120,20 @@ def main(path):
             if p is None and len(by_name.get(name, [])) == 1:
                 p = by_name[name][0]
                 stats['matched by name only'] += 1
-            extra = [''] * len(EXTRA_COLS)
+            if p is None:
+                # Nicknames (Cam / Cameron, Dax / Daxton): same team, same last name, one first name starts the other.
+                first, _, last = name.partition(' ')
+                cands = [q for (tm, n), q in by_team.items() if tm == t and n.partition(' ')[2] == last
+                         and (n.partition(' ')[0].startswith(first[:3]) or first.startswith(n.partition(' ')[0][:3]))]
+                if len(cands) != 1:
+                    # Mike / Michael, JT / Jaylahn: the only player with that last name on both rosters.
+                    cands = [q for (tm, n), q in by_team.items() if tm == t and n.partition(' ')[2] == last]
+                    if sum(1 for n2 in team_lasts if n2 == last) != 1:
+                        cands = []
+                if len(cands) == 1 and id(cands[0]) not in used:
+                    p = cands[0]
+                    stats['matched by nickname'] += 1
+            extra = old_extra  # unmatched rows keep what they had (e.g. from an earlier ratings file)
             if p is not None and id(p) not in used:
                 used.add(id(p))
                 stats['matched'] += 1

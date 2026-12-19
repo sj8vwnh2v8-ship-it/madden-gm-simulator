@@ -97,7 +97,8 @@ function fromNflverse(objs: Record<string, string>[]): { recs: (Record<string, s
     const status = (r.status ?? '').toUpperCase();
     const ps = /^(DEV|PRA|PS|P)$/.test(status);
     const reserve = /^(RES|PUP|NFI|SUS)$/.test(status);
-    if (status !== 'ACT' && !ps && !reserve) {
+    // INA = a game-day inactive: still on the 53-man roster.
+    if (status !== 'ACT' && status !== 'INA' && !ps && !reserve) {
       skipped++;
       return null;
     }

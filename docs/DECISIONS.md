@@ -183,3 +183,11 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - QB archetypes from src/data/qbProfiles.ts take priority over EA's label, because the archetype sets running style in the sim.
 - Re-run with `python3 -I src/dev/applyEaRatings.py ratings.json` (see the script header for how to collect the JSON). A later ratings update can be applied the same way.
 - Sim retuned for real attributes: Improviser QB run rates lowered (Josh Allen ~580-670 rushing yards, Lamar ~800-900), completion and yards-after-catch effects trimmed so offenses average ~340 yards and 21-23 points. Fresh draft picks get more protection at cutdown (a 7th-rounder +4 OVR, a 1st +10) so most picks make a 53 or a practice squad, as in the NFL.
+
+## Current rosters (December 2026)
+- Rosters follow the latest nflverse weekly roster file (2026 Week 15): in-season trades (Marvin Harrison Jr. to Houston, Quenton Nelson to Seattle...), signings, releases, full practice squads and reserve lists. A new franchise starts the 2026 schedule from Week 1 with these current rosters.
+- Game-day inactives (nflverse status INA) are on the 53. Players on the exempt list or cut are left off.
+- Practice squads above 16 in the data (international exemptions) are trimmed at league creation by releasing the weakest.
+- Ratings come from EA's latest Madden 27 update (Week 14); players missing from it (mostly the injured) keep their Week 1 ratings. Nicknames are matched within a team (Cam / Cameron Heyward, Mike / Michael Danna).
+- To refresh: download roster_weekly_2026.csv from the nflverse-data releases, keep the latest week, run `ROSTER_FILE=week.csv CALIBRATE=1 npx vitest run src/dev/rebuildRosters.test.ts`, then `python3 -I src/dev/applyEaRatings.py` with the Week 1 and the latest EA ratings JSON.
+- Draft picks get a little more cutdown protection now that practice squads are full of real players (a 7th-rounder +6 OVR, a 1st +12).

@@ -75,8 +75,10 @@ it('rebuild bundled rosters', () => {
     });
   }
   let psKept = 0;
+  // Old practice squads are kept only when the file has none of its own (a Week 1 file may list them, a later week always does).
+  const fileHasPs = incoming.some((r) => r.ps);
   for (const r of oldPs) {
-    if (inFile.has(key(r.first, r.last))) continue;
+    if (fileHasPs || inFile.has(key(r.first, r.last))) continue;
     out[r.abbr].push(r);
     psKept++;
   }
@@ -84,7 +86,7 @@ it('rebuild bundled rosters', () => {
   for (const [abbr, rows] of Object.entries(out)) {
     rows.sort((a, b) => order(a) - order(b) || POSITIONS.indexOf(a.pos) - POSITIONS.indexOf(b.pos) || b.ovr - a.ovr);
     const lines = [
-      `# ${titles[abbr]} 2026 roster. APPROXIMATE: team, position, age and reserve status from the ${source}; ratings, attributes, archetypes and dev traits from Madden NFL 27 (Week 1 ratings) where the player is in it, otherwise estimated; contracts are estimates. Edit freely.`,
+      `# ${titles[abbr]} 2026 roster. APPROXIMATE: team, position, age and reserve status from the ${source}; ratings, attributes, archetypes and dev traits from Madden NFL 27 (latest ratings update) where the player is in it, otherwise estimated; contracts are estimates. Edit freely.`,
       '# status: 53 = active roster, PS = practice squad, IR / PUP / NFI / SUS = reserve lists (on the team and its cap, off the 53). dev: X, SS, S or blank (Normal).',
       '# draft: year-round-pick (e.g. 2018-1-7) or year-UDFA. Contract: apy and bonus in $M, len = total years, signed = first season. Blank contract = estimated.',
       ['status,pos,name,age,exp,ovr,dev,draft,apy,len,signed,bonus,archetype,jersey,college', ...ATTRS.map((a) => a.toLowerCase())].join(','),

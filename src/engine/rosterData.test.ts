@@ -20,7 +20,8 @@ describe('roster data files', () => {
       const { rows, errors } = parseRosterCsv(TEAM_ROSTER_CSV[t.abbr], t.abbr);
       expect(errors, t.abbr).toEqual([]);
       expect(rows.length, t.abbr).toBeGreaterThanOrEqual(40);
-      expect(rows.length, t.abbr).toBeLessThanOrEqual(CONFIG.roster.maxActive + CONFIG.roster.practiceSquad);
+      // Reserve lists don't count; real data can list a few extra practice squad players (trimmed at league creation).
+      expect(rows.filter((r) => !r.reserve).length, t.abbr).toBeLessThanOrEqual(CONFIG.roster.maxActive + CONFIG.roster.practiceSquad + 6);
       const names = rows.map((r) => `${r.first} ${r.last}`);
       expect(new Set(names).size, `${t.abbr} duplicate names`).toBe(names.length);
       for (const r of rows) {
@@ -41,6 +42,8 @@ describe('roster data files', () => {
     const l = createLeague(3, 0);
     const find = (first: string, last: string) => Object.values(l.players).find((p) => p.first === first && p.last === last)!;
     expect(l.teams[find('DJ', 'Moore').teamId!].abbr).toBe('BUF');
+    expect(l.teams[find('Marvin', 'Harrison Jr.').teamId!].abbr).toBe('HOU'); // traded during the 2026 season
+    expect(l.teams[find('Quenton', 'Nelson').teamId!].abbr).toBe('SEA');
     // Every team carries its reserve list: on the team (and its cap), off the 53.
     const onIr = Object.values(l.players).filter((p) => p.ir && p.teamId !== null);
     expect(onIr.length).toBeGreaterThan(150);

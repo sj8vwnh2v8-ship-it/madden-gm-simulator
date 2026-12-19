@@ -18,8 +18,8 @@ export const CONFIG = {
     practiceSquad: 16,
     psMaxYearsPro: 3, // players with more accrued seasons can't be moved to the practice squad (veteran exceptions simplified)
     psSalary: 280, // $K per season (about $16K a week)
-    // Cutdown protection for this year's draft picks, in OVR points: base minus per round (a 1st gets 10, a 7th 4).
-    draftCapitalBase: 11,
+    // Cutdown protection for this year's draft picks, in OVR points: base minus per round (a 1st gets 12, a 7th 6).
+    draftCapitalBase: 13,
     draftCapitalPerRound: 1,
   },
 
@@ -96,7 +96,7 @@ export const CONFIG = {
     qbMobilityFloor: 72,
     qbMobilityRange: 24,
     // Share of team run calls that are designed QB runs, at full mobility, by archetype.
-    qbDesignedRun: { Scrambler: 0.14, Improviser: 0.17, 'Field General': 0.02, 'Strong Arm': 0.03 } as Record<string, number>,
+    qbDesignedRun: { Scrambler: 0.14, Improviser: 0.15, 'Field General': 0.02, 'Strong Arm': 0.03 } as Record<string, number>,
     // Scramble chance per dropback: base + archetype rate x mobility.
     scrambleBase: 0.018,
     qbScramble: { Scrambler: 0.085, Improviser: 0.12, 'Field General': 0.025, 'Strong Arm': 0.03 } as Record<string, number>,
