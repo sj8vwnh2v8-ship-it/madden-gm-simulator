@@ -58,6 +58,7 @@ export function basePlayerValue(league: League, p: Player): number {
   const ageF = p.age <= peak + 1 ? 1 + 0.03 * Math.min(5, peak + 1 - p.age) : Math.max(0.1, 1 - 0.2 * (p.age - peak - 1));
   const upside = p.age < peak ? t.youthUpside * Math.max(0, ovrPoints(estimatedPotential(p)) - now) : 0;
   let v = (now * ageF + upside) * (t.positionPremium[p.pos] ?? 0.5) * (1 + (t.devBonus[p.dev] ?? 0));
+  const talent = v;
   const c = p.contract;
   if (c) {
     const left = yearsLeft(c, league.season);
@@ -71,7 +72,8 @@ export function basePlayerValue(league: League, p: Player): number {
     v += surplus * t.surplusPerMillion;
     if (left === 1) v *= t.rentalFactor;
   }
-  return Math.round(v);
+  // A big contract lowers a player's value but never below a share of his talent: good players always draw interest.
+  return Math.max(1, Math.round(Math.max(v, talent * t.contractValueFloor)));
 }
 
 /** Where the player would rank at his position on the given team (0 = starter #1). */
@@ -94,7 +96,7 @@ function rankOn(ctx: TradeContext, teamId: number, p: Player): number {
 export function playerValueFor(ctx: TradeContext, p: Player, teamId: number): number {
   const t = CONFIG.trade;
   let v = basePlayerValue(ctx.league, p);
-  if (v <= 0) return v;
+  if (v <= 0) return v; // only free agents without a contract value can land here
   const mode = ctx.mode.get(teamId);
   const m = mode === 'contend' ? t.contender : mode === 'rebuild' ? t.rebuilder : null;
   if (m) {

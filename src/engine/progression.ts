@@ -1,6 +1,7 @@
 import { CONFIG } from '../config';
 import { clampRating, computeOvr, weightedAttrIndices } from './ratings';
 import { ATTR_INDEX, type Player } from './types';
+import { shiftAttrsToOvr } from './editPlayer';
 import type { Rng } from './rng';
 
 /** Share of a season a player started (0..1), from games started. */
@@ -45,6 +46,12 @@ export function progressPlayer(p: Player, rng: Rng, speed: number, season: numbe
   }
   p.attrs[ATTR_INDEX.AWR] = clampRating(p.attrs[ATTR_INDEX.AWR] + (p.age < 30 ? 1 : 0));
   p.ovr = computeOvr(p.pos, p.attrs);
+  // Land the overall on the intended change: the speed loss is part of the decline, not on top of it.
+  const target = Math.max(1, Math.min(99, Math.round(before + change)));
+  if (Math.abs(p.ovr - target) > 1) {
+    p.attrs = shiftAttrsToOvr(p.pos, p.attrs, target);
+    p.ovr = computeOvr(p.pos, p.attrs);
+  }
   // Potential: young players' ceilings get revised (booms and busts); past the prime the
   // ceiling is simply where the player is now.
   if (p.age < peak) p.pot = Math.round(Math.min(99, p.pot + rng.normal(0, c.potRevisionSd)));

@@ -66,6 +66,13 @@ export const CONFIG = {
     ageDiscountPerYear: 0.07,
   },
 
+  powerRankings: {
+    ratingGames: 4, // results get half the weight after this many games, more after that
+    pointsPerOvr: 2.5, // point differential per game worth one team-rating point
+    winPctOvr: 10, // going from .500 to 1.000 is worth this many rating points
+    recentGames: 4, // "recent form" window
+    recentWeight: 0.3, // share of the results score that comes from recent form
+  },
   sim: {
     randomness: 1.0, // multiplier on noise; settings can change it
     // Scales every rating-difference effect. Tuned so a ~6-point starter OVR edge wins ~70%.
@@ -119,7 +126,7 @@ export const CONFIG = {
     speed: 1.0,
     // Age at which each position stops improving; decline starts two seasons later.
     peakAge: {
-      QB: 30, HB: 25, FB: 27, WR: 27, TE: 28, LT: 29, LG: 29, C: 29, RG: 29, RT: 29,
+      QB: 30, HB: 26, FB: 27, WR: 27, TE: 28, LT: 29, LG: 29, C: 29, RG: 29, RT: 29,
       LE: 28, RE: 28, DT: 28, LOLB: 27, MLB: 27, ROLB: 27, CB: 27, FS: 28, SS: 28, K: 33, P: 33, LS: 33,
     } as Record<string, number>,
     // Growth phase: share of the gap to potential closed each offseason, by age (age <= key).
@@ -132,15 +139,15 @@ export const CONFIG = {
     playingTimeMin: 0.75,
     playingTimeMax: 1.2,
     fullTimeStarts: 12,
-    declineBase: 1.0,
-    declinePerYear: 1.3,
+    declineBase: 0.8,
+    declinePerYear: 1.1,
     devDeclineRelief: { Normal: 0, Star: 0.3, Superstar: 0.6, 'X-Factor': 0.8 } as Record<string, number>,
     youngNoise: 1.8,
     oldNoise: 1.6,
     potRevisionSd: 1.5,
     // New players: [max age, mean headroom, sd] above current OVR, plus a dev-trait bonus.
-    headroomByAge: [[22, 13, 6], [23, 11, 5], [24, 7, 4.5], [25, 5, 4], [26, 3.5, 3], [27, 2, 2], [28, 1, 1.5]] as [number, number, number][],
-    devHeadroom: { Normal: 0, Star: 3, Superstar: 6, 'X-Factor': 8 } as Record<string, number>,
+    headroomByAge: [[22, 10, 5], [23, 8, 4.5], [24, 5, 4], [25, 3.5, 3], [26, 2.5, 2.5], [27, 1.5, 2], [28, 0.5, 1.5]] as [number, number, number][],
+    devHeadroom: { Normal: 0, Star: 2, Superstar: 4, 'X-Factor': 5 } as Record<string, number>,
     // Scouting confidence: +/- error band on displayed potential by accrued seasons.
     potBandByYears: [8, 6, 4, 2] as number[],
     potExactAfterYears: 4,
@@ -195,6 +202,7 @@ export const CONFIG = {
   },
 
   trade: {
+    contractValueFloor: 0.35, // an overpaid player is still worth at least this share of his talent value (never negative)
     maxAssets: 6,
     maxPlayers: 3,
     deadlineWeek: 9, // trades allowed until the Week 9 games kick off (deadline after Week 8)

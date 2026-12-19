@@ -5,8 +5,9 @@ import { computeRecords, conferenceSeeds, divisionStandings, fmtRecord, pct, rec
 import type { Conference, Game, Player, StatKey } from '../../engine/types';
 import { ResultText } from './Home';
 import { statSeason } from '../../engine/season';
+import { powerRankings, type PowerRow } from '../../engine/powerRankings';
 
-type LTab = 'schedule' | 'standings' | 'leaders';
+type LTab = 'schedule' | 'standings' | 'power' | 'leaders';
 
 export function LeagueScreen({ tab }: { tab?: LTab }) {
   const [t, setT] = useState<LTab>(tab ?? 'schedule');
@@ -20,11 +21,13 @@ export function LeagueScreen({ tab }: { tab?: LTab }) {
           options={[
             { value: 'schedule', label: 'Schedule' },
             { value: 'standings', label: 'Standings' },
+            { value: 'power', label: 'Power' },
             { value: 'leaders', label: 'Leaders' },
           ]}
         />
         {t === 'schedule' && <Schedule />}
         {t === 'standings' && <Standings />}
+        {t === 'power' && <Power />}
         {t === 'leaders' && <Leaders />}
       </div>
     </>
@@ -174,6 +177,60 @@ function Standings() {
         </>
       )}
       <p className="small muted">Win pct counts ties as half a win: {pct(1, 0, 1).toFixed(3)} for 1-0-1.</p>
+    </>
+  );
+}
+
+function Power() {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const rows = useMemo(() => powerRankings(league), [league, league.week, league.phase]);
+  const played = rows.some((r) => r.rec.w + r.rec.l + r.rec.t > 0);
+  const columns: Column<PowerRow>[] = [
+    { key: 'rank', label: '#', sort: (r) => r.rank, render: (r) => <b>{r.rank}</b> },
+    {
+      key: 'chg',
+      label: '±',
+      align: 'right',
+      sort: (r) => (r.prev ?? r.rank) - r.rank,
+      render: (r) => {
+        const d = (r.prev ?? r.rank) - r.rank;
+        return <span className={d > 0 ? 'good' : d < 0 ? 'bad' : 'muted'}>{d > 0 ? `▲${d}` : d < 0 ? `▼${-d}` : '–'}</span>;
+      },
+    },
+    { key: 'team', label: 'Team', sticky: true, render: (r) => <TeamChip team={league.teams[r.teamId]} small /> },
+    { key: 'rec', label: 'W-L-T', align: 'right', sort: (r) => recPct(r.rec), render: (r) => `${r.rec.w}-${r.rec.l}-${r.rec.t}` },
+    { key: 'ovr', label: 'OVR', align: 'right', sort: (r) => r.ratings.overall, render: (r) => r.ratings.overall.toFixed(1) },
+    { key: 'off', label: 'OFF', align: 'right', sort: (r) => r.ratings.offense, render: (r) => Math.round(r.ratings.offense) },
+    { key: 'def', label: 'DEF', align: 'right', sort: (r) => r.ratings.defense, render: (r) => Math.round(r.ratings.defense) },
+    {
+      key: 'net',
+      label: 'NET',
+      align: 'right',
+      sort: (r) => r.rec.pf - r.rec.pa,
+      render: (r) => {
+        const n = r.rec.pf - r.rec.pa;
+        return <span className={n > 0 ? 'good' : n < 0 ? 'bad' : ''}>{n > 0 ? '+' : ''}{n}</span>;
+      },
+    },
+    {
+      key: 'last',
+      label: 'Last 5',
+      render: (r) => (
+        <span className="num small">
+          {r.last.length ? r.last.map((x, i) => <span key={i} className={x === 'W' ? 'good' : x === 'L' ? 'bad' : 'muted'}>{x}</span>) : '—'}
+        </span>
+      ),
+    },
+  ];
+  return (
+    <>
+      <DataTable rows={rows} columns={columns} rowKey={(r) => r.teamId} initialSort="rank" initialDir="asc" maxHeight="none" onRowClick={(r) => navigate({ name: 'roster', teamId: r.teamId })} rowClass={(r) => (r.teamId === league.userTeamId ? 'user-row' : '')} />
+      <p className="small muted">
+        {played
+          ? 'Ranked by results (record, point differential, last 4 games) blended with roster strength. Results count for more as the season goes on. ± is the change since last week.'
+          : 'No games yet: ranked by roster strength (starting lineup OVR). Results take over as the season is played.'}
+      </p>
     </>
   );
 }

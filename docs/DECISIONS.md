@@ -191,3 +191,12 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Ratings come from EA's latest Madden 27 update (Week 14); players missing from it (mostly the injured) keep their Week 1 ratings. Nicknames are matched within a team (Cam / Cameron Heyward, Mike / Michael Danna).
 - To refresh: download roster_weekly_2026.csv from the nflverse-data releases, keep the latest week, run `ROSTER_FILE=week.csv CALIBRATE=1 npx vitest run src/dev/rebuildRosters.test.ts`, then `python3 -I src/dev/applyEaRatings.py` with the Week 1 and the latest EA ratings JSON.
 - Draft picks get a little more cutdown protection now that practice squads are full of real players (a 7th-rounder +6 OVR, a 1st +12).
+
+## Answers, free agency stars, aging and trade value (December 2026)
+- Re-signs, extensions and free agent offers get an answer right away. A free agent says yes if the offer beats what he wants and every rival offer, no if it is far below (under 90% of his ask), otherwise he thinks about it until the next hour/day. Stars (85+) usually wait for the market unless the offer is clearly the best.
+- CPU teams keep young stars like real teams do: 5th-year options for 84+ first-rounders, the franchise tag for 88+ players 28 and under (they make cap room first), and they don't let 90+ players under 32 walk. Tagged players can still be signed to offer sheets but are listed apart from true free agents.
+- CPU teams don't chase an 80+ free agent at a position where their weakest starter is already 78+.
+- Position need (Draft Room and CPU logic) = (75 − starter OVR)/10 plus 0.25 per missing backup, capped at 2.
+- Aging: the drop is spread over attributes so the overall lands where the curve says (speed used to fall twice, once on its own and again inside the overall). RBs peak at 26 and decline less steeply. Young players' growth headroom above their potential is smaller, so the league doesn't get stronger every year.
+- Trade value: a big contract lowers a player's value but never below 35% of his talent value. Every rostered player has some positive value; good players on bad deals still draw interest.
+- Power rankings blend roster strength (starting lineup OVR) with results (record, point differential per game, last 4 games). Results weigh gp/(gp+4) of the score: half after 4 games, ~80% by the end of the season.

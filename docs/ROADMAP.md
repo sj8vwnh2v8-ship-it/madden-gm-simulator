@@ -77,4 +77,15 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Madden NFL 27 ratings (latest update, Week 1 fallback) for every matched player (overall, all attributes, archetype, dev trait, jersey, college)
 - [x] Fantasy draft start option; roster CSV import at new game
 - [x] Remaining settings: GM can be fired, holdouts, wear and tear
-- [ ] Archetypes driving progression (next)
+- [x] Instant answers: re-signs, extensions and free agent offers say yes, "thinking about it" or no right away
+- [x] Playoff bracket card on Home when my team is out; team needs in the Draft Room; Power Rankings (League tab)
+- [x] CPU teams keep their young stars (options, tags, re-sign news); tagged players listed apart from free agents
+- [x] Gentler aging (no speed double-dip), smaller growth headroom; trade value never negative
+
+## Phase 4: Realism and polish (next)
+- [ ] Archetypes driving progression (a Power Back gains TRK/BCV, a Speed Back SPD/ELU) and archetype changes as attributes move
+- [ ] Weekly player of the week / milestones in the news; season recap screen after the Super Bowl
+- [ ] Team stats pages (offense/defense ranks, yards per play) and head-to-head history
+- [ ] Contract details on the trade screen (cap hit after the trade, dead money left behind)
+- [ ] Draft: mock drafts before the draft and pick-by-pick grades
+- [ ] Balance pass on a 20-season auto-sim (talent drift, cap health, retirements) with tests
