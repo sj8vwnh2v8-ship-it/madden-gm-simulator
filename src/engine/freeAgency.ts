@@ -2,7 +2,7 @@ import { CONFIG } from '../config';
 import { collegeRegion, teamInfo } from '../data/teams';
 import { buildContract, canAfford, contractGuaranteed, contractTotal, defaultTerms, marketApy, minSalary, teamCapSpace, teamPlayers, type ContractTerms } from './contracts';
 import { syncDepth } from './depth';
-import { ROSTER_MINIMUMS, ROSTER_TEMPLATE, STARTERS } from './positions';
+import { positionNeed, ROSTER_MINIMUMS, ROSTER_TEMPLATE, STARTERS } from './positions';
 import { teamRating } from './teamRating';
 import type { Rng } from './rng';
 import { POSITIONS, type FaOffer, type League, type Player, type Pos, type Team } from './types';
@@ -98,10 +98,7 @@ export function depthRank(league: League, teamId: number, p: Player, roster = te
 
 /** 0..2: how much the roster needs a body or a better starter at the position. */
 function posNeed(roster: Player[], pos: Pos): number {
-  const at = roster.filter((p) => p.pos === pos).sort((a, b) => b.ovr - a.ovr);
-  const short = Math.max(0, ROSTER_TEMPLATE[pos] - at.length);
-  const starterOvr = at[STARTERS[pos] - 1]?.ovr ?? 50;
-  return Math.min(2, short * 0.6 + Math.max(0, (75 - starterOvr) / 10));
+  return positionNeed(roster.filter((p) => p.pos === pos), pos);
 }
 
 export function motivationFit(ctx: FaContext, p: Player, teamId: number, m: Motivation): number {
@@ -239,6 +236,8 @@ export function sheetCompensation(league: League, p: Player, signingTeam: number
 export interface OfferResult {
   ok: boolean;
   msg: string;
+  /** For the user's offers in free agency: signed now, thinking it over, or turned down now. */
+  answer?: 'signed' | 'thinking' | 'rejected';
 }
 
 /** The user (or a CPU team) makes or replaces an offer during free agency. */
@@ -257,7 +256,46 @@ export function makeOffer(league: League, o: Omit<FaOffer, 'hour'>): OfferResult
   if (o.apy < minSalary(p.yearsPro)) return { ok: false, msg: 'Below the league minimum.' };
   fa.offers = fa.offers.filter((x) => !(x.playerId === o.playerId && x.teamId === o.teamId));
   fa.offers.push({ ...o, sheet: restricted || undefined, hour: (fa.day - 1) * 12 + fa.hour });
-  return { ok: true, msg: restricted ? 'Offer sheet submitted.' : 'Offer made.' };
+  if (restricted) return { ok: true, msg: `Offer sheet submitted. ${league.teams[p.teamId!].abbr} decide whether to match when the clock moves.`, answer: 'thinking' };
+  if (o.teamId !== league.userTeamId) return { ok: true, msg: 'Offer made.' };
+  return answerUserOffer(league, p, o.teamId);
+}
+
+/** The player answers the user's offer right away: yes, no, or he'll think it over (and why). */
+function answerUserOffer(league: League, p: Player, teamId: number): OfferResult {
+  const fa = league.fa!;
+  const cfg = CONFIG.freeAgency;
+  const ctx = faContext(league);
+  const mine = fa.offers.find((x) => x.playerId === p.id && x.teamId === teamId)!;
+  const terms = offerTerms(mine, league.season);
+  const score = offerScore(ctx, p, terms, teamId);
+  const ask = askScore(league, p);
+  const rivals = fa.offers.filter((x) => x.playerId === p.id && x.teamId !== teamId);
+  const rivalBest = Math.max(0, ...rivals.map((x) => offerScore(ctx, p, offerTerms(x, league.season), x.teamId)));
+  const who = `${p.pos} ${p.first} ${p.last}`;
+  const wants = `He wants about ${fmtM(askApy(league, p))}/yr for ${preferredYears(p)} yr.`;
+  if (score < ask * cfg.instantNoShare) {
+    fa.offers = fa.offers.filter((x) => x !== mine);
+    return { ok: false, answer: 'rejected', msg: `✗ ${who} turns it down. ${wants}` };
+  }
+  const frenzy = fa.day === 1;
+  const starWaits = frenzy && p.ovr >= cfg.starWaitOvr && score < ask * cfg.starInstantShare;
+  const roomOnRoster = (ctx.rosters.get(teamId)?.length ?? 0) < rosterMax(league);
+  if (score >= ask && score >= rivalBest * cfg.instantYesOverRivals && !starWaits && roomOnRoster) {
+    fa.offers = fa.offers.filter((x) => x !== mine);
+    signWith(league, p, teamId, terms);
+    logFa(league, `${league.teams[teamId].abbr} sign ${who} (${p.ovr}): ${mine.years} yr, ${fmtM(mine.apy)}/yr.`, true);
+    return { ok: true, answer: 'signed', msg: `✓ ${who} signs: ${mine.years} yr, ${fmtM(mine.apy)}/yr.` };
+  }
+  const why =
+    score < ask
+      ? `It's a little under what he wants. ${wants}`
+      : rivals.length && rivalBest * cfg.instantYesOverRivals > score
+        ? `${rivals.length} other team${rivals.length > 1 ? 's have' : ' has'} made ${rivals.length > 1 ? 'offers' : 'an offer'} close to or better than yours.`
+        : starWaits
+          ? 'He wants to see what the rest of the market offers first.'
+          : 'Your roster is full.';
+  return { ok: true, answer: 'thinking', msg: `… ${who} will think it over. ${why} He decides as the clock moves.` };
 }
 
 export function withdrawOffer(league: League, playerId: number, teamId: number) {
@@ -346,20 +384,26 @@ function cpuMakeOffers(league: League, rng: Rng, perTeam: number) {
     let budget = ctx.space.get(team.id)! - cpuReserve(league, team.id) - pending.reduce((s, o) => s + o.apy, 0);
     if (roster >= CONFIG.offseason.cpuTargetRoster || budget < minSalary(1)) continue;
     let made = 0;
-    const need = Object.fromEntries(POSITIONS.map((pos) => [pos, posNeed(rosterList, pos)])) as Record<Pos, number>;
+    // Pending offers count as if signed, so a team doesn't chase two starters for one spot.
+    const plus = [...rosterList, ...pending.map((o) => league.players[o.playerId])];
+    const need = Object.fromEntries(POSITIONS.map((pos) => [pos, posNeed(plus, pos)])) as Record<Pos, number>;
     const cands = top
       .filter((p) => !pending.some((o) => o.playerId === p.id))
       .map((p) => ({ p, s: p.ovr + need[p.pos] * 6 - Math.max(0, p.age - 30) * 1.5 + rng.normal(0, 2) }))
       .sort((a, b) => b.s - a.s);
     for (const { p } of cands) {
       if (made >= perTeam) break;
-      const rank = depthRank(league, team.id, p, rosterList);
+      const rank = depthRank(league, team.id, p, plus);
       // Only chase players who would play: a starter, or depth below the template.
       if (rank >= ROSTER_TEMPLATE[p.pos]) continue;
-      const terms = cpuTerms(league, p, team.id, rng, rosterList);
+      // No star money at a position that already has good starters (no second star running back).
+      const weakestStarter = plus.filter((x) => x.pos === p.pos).sort((a, b) => b.ovr - a.ovr)[STARTERS[p.pos] - 1];
+      if (p.ovr >= 80 && weakestStarter && weakestStarter.ovr >= CONFIG.freeAgency.cpuFilledStarterOvr) continue;
+      const terms = cpuTerms(league, p, team.id, rng, plus);
       const hit = buildContract(terms).years[0];
       if (hit.base + hit.proration > budget) continue;
       budget -= hit.base + hit.proration;
+      plus.push(p);
       league.fa!.offers.push({ playerId: p.id, teamId: team.id, years: terms.years, apy: terms.apy, bonusPct: terms.bonusPct, gtdYears: terms.gtdYears, hour: (league.fa!.day - 1) * 12 + league.fa!.hour });
       made++;
     }
@@ -404,8 +448,7 @@ function decide(league: League, rng: Rng, chance: (p: Player) => number) {
       ctx.rosters.get(best.o.teamId)!.push(p);
       ctx.space.set(best.o.teamId, ctx.space.get(best.o.teamId)! - (p.contract!.years[0].base + p.contract!.years[0].proration));
       const user = best.o.teamId === league.userTeamId;
-      const big = p.ovr >= 80 || user || offers.some((o) => o.teamId === league.userTeamId);
-      logFa(league, `${league.teams[best.o.teamId].abbr} sign ${p.pos} ${p.first} ${p.last} (${p.ovr}): ${best.o.years} yr, ${fmtM(best.o.apy)}/yr.`, big && (user || p.ovr >= 84));
+      logFa(league, `${league.teams[best.o.teamId].abbr} sign ${p.pos} ${p.first} ${p.last} (${p.ovr}): ${best.o.years} yr, ${fmtM(best.o.apy)}/yr.`, user || p.ovr >= CONFIG.freeAgency.signingNewsOvr);
       if (!user && offers.some((o) => o.teamId === league.userTeamId)) logFa(league, `${p.first} ${p.last} chose ${league.teams[best.o.teamId].abbr} over your offer.`, true);
     }
   }

@@ -171,6 +171,7 @@ export function resignPlayer(league: League, p: Player, terms: Omit<ContractTerm
   if (!a.ok) return a;
   p.contract = c;
   if (p.teamId === league.userTeamId) news(league, `Re-signed ${p.pos} ${p.first} ${p.last}: ${terms.years} yr, ${fmtM(terms.apy)}/yr.`);
+  else if (p.ovr >= 80 && p.teamId !== null) news(league, `${league.teams[p.teamId].abbr} re-sign ${p.pos} ${p.first} ${p.last} (${p.ovr}): ${terms.years} yr, ${fmtM(terms.apy)}/yr.`);
   return { ok: true, msg: `Re-signed ${p.first} ${p.last}.` };
 }
 
@@ -321,12 +322,29 @@ export function autoResign(league: League, team: Team, rebuilding = false) {
   const reserve = league.picks.filter((p) => p.owner === team.id && p.season === league.draftYear).length * CONFIG.offseason.rookieReservePerPick;
   const room = () => teamCapSpace(league, team) - reserve - CONFIG.offseason.cpuCapBuffer;
   // 5th-year options on good first-rounders.
-  for (const p of roster.filter((x) => optionEligible(league, x))) decideOption(league, p, p.ovr >= 76 && room() > 0);
+  for (const p of roster.filter((x) => optionEligible(league, x))) {
+    // Stars always get the option: clear room for it if needed.
+    if (cpu && p.ovr >= CONFIG.tags.cpuOptionMustOvr && room() < optionAmount(league, p)) makeRoom(league, team, optionAmount(league, p) + reserve + CONFIG.offseason.cpuCapBuffer, new Set([p.id]));
+    decideOption(league, p, p.ovr >= 76 && room() > (p.ovr >= CONFIG.tags.cpuOptionMustOvr ? optionAmount(league, p) : 0));
+  }
+  const starTag = (p: Player) =>
+    (p.ovr >= CONFIG.tags.cpuStarTagOvr && p.age <= CONFIG.tags.cpuStarTagMaxAge) || (p.ovr >= CONFIG.tags.cpuEliteOvr && p.age <= CONFIG.tags.cpuEliteMaxAge);
+  /** Tag a young star rather than lose him for nothing; for 88+ stars, clear the room first. */
+  const tagStar = (p: Player): boolean => {
+    if (!cpu || !canTag(league, p)) return false;
+    const premium = p.ovr >= 82 && p.age <= 29 && PREMIUM_TAG.has(p.pos);
+    if (!premium && !starTag(p)) return false;
+    const amt = tagAmount(league, p, 'franchise');
+    if (room() < amt && starTag(p)) makeRoom(league, team, amt + reserve + CONFIG.offseason.cpuCapBuffer, new Set([p.id]));
+    if (room() < amt) return false;
+    applyTag(league, p, 'franchise');
+    return true;
+  };
   const expiring = roster.filter((p) => isExpiring(league, p)).sort((a, b) => b.ovr - a.ovr);
   // Clear room for the core first: expiring starters rated 78+.
   const walk = new Map<number, string>();
   if (cpu) for (const p of expiring) {
-    const why = p.ovr >= 74 && faStatus(p) === 'UFA' ? teamMovesOn(league, p, roster, rebuilding) : null;
+    const why = p.ovr >= 74 && faStatus(p) === 'UFA' && !starTag(p) ? teamMovesOn(league, p, roster, rebuilding) : null;
     if (why) walk.set(p.id, why);
   }
   const core = expiring.filter((p) => p.ovr >= 78 && !walk.has(p.id) && worthKeeping(league, p, roster) === 'starter');
@@ -353,18 +371,20 @@ export function autoResign(league: League, team: Team, rebuilding = false) {
     const terms = { years, apy: ask.apy, bonusPct: role === 'depth' ? Math.min(0.1, ask.bonusPct) : ask.bonusPct, gtdYears: role === 'depth' ? 0 : Math.min(ask.gtdYears, years) };
     const hit = buildContract({ ...terms, startSeason: league.season }).years[0];
     const tagIt = () => {
-      // Tags go to young stars at premium positions, and only with the room for them.
-      if (p.ovr >= 84 && p.age <= 29 && PREMIUM_TAG.has(p.pos) && canTag(league, p) && room() > tagAmount(league, p, 'franchise')) applyTag(league, p, 'franchise');
-      else if (p.ovr >= 82 && cpu) news(league, `${p.pos} ${p.first} ${p.last} (${p.ovr}) is headed to free agency: ${team.abbr} couldn't fit him under the cap.`);
+      // Tags go to young stars (premium positions from 82, any position from 88), with room made for the best.
+      if (tagStar(p)) return;
+      if (p.ovr >= 82 && cpu) news(league, `${p.pos} ${p.first} ${p.last} (${p.ovr}) is headed to free agency: ${team.abbr} couldn't fit him under the cap.`);
     };
+    if (hit.base + hit.proration > room() && cpu && starTag(p)) makeRoom(league, team, hit.base + hit.proration + reserve + CONFIG.offseason.cpuCapBuffer, new Set([p.id]));
     if (hit.base + hit.proration > room()) {
       if (p.ovr >= 80) tagIt();
       continue;
     }
     const r = resignPlayer(league, p, terms);
     if (!r.ok && wantsToTestMarket(league, p)) {
-      if (p.ovr >= 82 && p.age <= 29 && PREMIUM_TAG.has(p.pos) && canTag(league, p) && room() > tagAmount(league, p, 'franchise')) applyTag(league, p, 'franchise');
-      else if (p.ovr >= 82 && cpu) news(league, `${p.pos} ${p.first} ${p.last} (${p.ovr}) won't re-sign with ${team.abbr}: he wants ${lastWinPct(league, team.id) < 0.5 ? 'to play for a winner' : 'to test the market'}.`);
+      if (tagStar(p)) {
+        // tagged
+      } else if (p.ovr >= 82 && cpu) news(league, `${p.pos} ${p.first} ${p.last} (${p.ovr}) won't re-sign with ${team.abbr}: he wants ${lastWinPct(league, team.id) < 0.5 ? 'to play for a winner' : 'to test the market'}.`);
     }
   }
 }

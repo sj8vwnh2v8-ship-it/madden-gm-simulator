@@ -148,3 +148,26 @@ describe('fantasy draft', () => {
     }
   }, 30000);
 });
+
+describe('free agency answers', () => {
+  it("the user's offer gets an instant yes or no", async () => {
+    const { makeOffer: faOffer, askApy } = await import('./freeAgency');
+    const { defaultTerms } = await import('./contracts');
+    const l = createLeague(21, 0);
+    while (l.phase !== 'freeAgency') advance(l);
+    const me = l.userTeamId;
+    const free = Object.values(l.players)
+      .filter((p) => p.teamId === null && !p.retired && p.yearsPro > 0 && p.ovr < 80 && p.ovr >= 65 && !l.fa!.offers.some((o) => o.playerId === p.id))
+      .slice(0, 2);
+    const [a, b] = free;
+    const low = faOffer(l, { ...defaultTerms(a, l.season), apy: Math.round(askApy(l, a) * 0.5), playerId: a.id, teamId: me });
+    if (low.ok || low.msg.includes('minimum')) expect(['rejected', undefined]).toContain(low.answer);
+    else expect(low.answer).toBe('rejected');
+    expect(l.fa!.offers.some((o) => o.playerId === a.id && o.teamId === me)).toBe(false);
+    const high = faOffer(l, { ...defaultTerms(b, l.season), apy: Math.round(askApy(l, b) * 1.25), playerId: b.id, teamId: me });
+    if (high.ok) {
+      expect(high.answer).toBe('signed');
+      expect(b.teamId).toBe(me);
+    } else expect(high.msg).toMatch(/cap/i);
+  }, 60000);
+});

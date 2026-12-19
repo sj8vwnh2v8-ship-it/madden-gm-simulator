@@ -42,7 +42,7 @@ export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
   const version = useGame((s) => s.version);
   const mutate = useGame((s) => s.mutate);
   const [pos, setPos] = useState('All');
-  const [show, setShow] = useState<'All' | 'Rookies' | 'My offers'>(league.phase === 'udfa' ? 'Rookies' : 'All');
+  const [show, setShow] = useState<'All' | 'Rookies' | 'My offers' | 'Tagged (offer sheets)'>(league.phase === 'udfa' ? 'Rookies' : 'All');
   const [sel, setSel] = useState<number | null>(focusId ?? null);
   const [msg, setMsg] = useState<OfferResult | null>(null);
   const showToast = useGame((s) => s.showToast);
@@ -59,7 +59,10 @@ export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
   const myOffers = new Set((fa?.offers ?? []).filter((o) => o.teamId === team.id).map((o) => o.playerId));
   const rows = pool
     .filter((p) => pos === 'All' || p.pos === pos)
-    .filter((p) => (show === 'Rookies' ? isUdfa(league, p) : show === 'My offers' ? myOffers.has(p.id) : true))
+    // Tagged/tendered players belong to their team: they only show under their own filter (or once you've sent a sheet).
+    .filter((p) =>
+      show === 'Rookies' ? isUdfa(league, p) : show === 'My offers' ? myOffers.has(p.id) : show === 'Tagged (offer sheets)' ? p.teamId !== null : p.teamId === null,
+    )
     .slice(0, 250);
   const selected = sel !== null ? league.players[sel] : null;
 
@@ -70,7 +73,7 @@ export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
     { key: 'pos', label: 'Pos', render: (p) => p.pos, sort: (p) => p.pos },
     { key: 'ovr', label: 'OVR', align: 'center', render: (p) => <span className={ovrClass(p.ovr)}>{p.ovr}</span>, sort: (p) => p.ovr },
     { key: 'age', label: 'Age', align: 'right', render: (p) => p.age, sort: (p) => p.age },
-    { key: 'st', label: 'Type', render: (p) => (p.teamId !== null ? <span className="pill warn">{league.teams[p.teamId].abbr} sheet</span> : isUdfa(league, p) ? 'Rookie' : faStatus(p)), sort: (p) => (p.teamId !== null ? 'Sheet' : faStatus(p)) },
+    { key: 'st', label: 'Type', render: (p) => (p.teamId !== null ? <span className="pill warn">Tagged · {league.teams[p.teamId].abbr}</span> : isUdfa(league, p) ? 'Rookie' : faStatus(p)), sort: (p) => (p.teamId !== null ? 'Sheet' : faStatus(p)) },
     { key: 'ask', label: 'Ask/yr', align: 'right', render: (p) => money(isUdfa(league, p) ? udfaTerms(league.season, p).apy : askApy(league, p)), sort: (p) => askApy(league, p) },
     {
       key: 'int',
@@ -166,11 +169,11 @@ export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
         {msg && msg.msg && <div className={`attn ${msg.ok ? 'info' : 'block'}`}>{msg.msg}</div>}
         {selected && <PlayerOffer p={selected} ctx={ctx} onResult={(r) => { setMsg(r); if (r?.msg) showToast(r.ok, r.msg); }} onClose={() => setSel(null)} />}
 
-        <Chips value={show} options={inFa ? ['All', 'Rookies', 'My offers'] : ['All', 'Rookies']} onChange={setShow} />
+        <Chips value={show} options={inFa ? ['All', 'Rookies', 'My offers', 'Tagged (offer sheets)'] : ['All', 'Rookies']} onChange={setShow} />
         <Chips value={pos} options={['All', ...POSITIONS]} onChange={setPos} />
         <DataTable rows={rows} columns={cols} rowKey={(p) => p.id} onRowClick={(p) => setSel(p.id)} initialSort="ovr" maxHeight="60vh" rowClass={(p) => (p.id === sel ? 'user-row' : '')} />
         <div className="small muted" style={{ marginTop: 6 }}>
-          {pool.length} available. Tap a player to make an offer. Interest is how your offer (or a market offer) stacks up against his ask and other teams.
+          {pool.filter((p) => p.teamId === null).length} free agents. Tap a player to make an offer. Interest is how your offer (or a market offer) stacks up against his ask and other teams.
         </div>
       </div>
     </>
@@ -230,7 +233,7 @@ function PlayerOffer({ p, ctx, onResult, onClose }: { p: Player; ctx: FaContext;
       )}
       {p.teamId !== null && (
         <div className="attn warn">
-          Restricted: {league.teams[p.teamId].abbr} can match your offer sheet.{' '}
+          Not a free agent: {league.teams[p.teamId].abbr} tagged or tendered him, so he stays there unless you send an offer sheet they don't match.{' '}
           {comp === null ? "You don't own the compensation picks." : comp.length ? `If they don't, you send ${comp.map((id) => pickLabel(league, league.picks.find((x) => x.id === id)!)).join(' and ')}.` : 'No pick compensation.'}
         </div>
       )}
@@ -251,7 +254,7 @@ function PlayerOffer({ p, ctx, onResult, onClose }: { p: Player; ctx: FaContext;
           onSubmit={(t) => run(() => (inFa ? makeOffer(league, { ...t, playerId: p.id, teamId: team.id }) : signFreeAgent(league, p, team.id, t)))}
           extra={
             <div className="small muted" style={{ marginTop: 4 }}>
-              He asks about {money(askApy(league, p))}/yr.{inFa ? ' He decides when the hour or day is played; the best offer times fit wins.' : ' He signs now if the offer meets his ask.'}
+              He asks about {money(askApy(league, p))}/yr.{inFa ? ' He answers right away: signs, says no, or thinks it over while other teams bid (he decides as the clock moves).' : ' He signs now if the offer meets his ask.'}
             </div>
           }
         />

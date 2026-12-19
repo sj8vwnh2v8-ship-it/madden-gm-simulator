@@ -1,4 +1,5 @@
-import type { Pos } from './types';
+import { CONFIG } from '../config';
+import type { Player, Pos } from './types';
 
 /** Roster spots per position when a full 53-man roster is generated. Sums to 53. */
 export const ROSTER_TEMPLATE: Record<Pos, number> = {
@@ -40,3 +41,11 @@ export const JERSEY_RANGES: Record<Pos, [number, number]> = {
   LE: [90, 99], RE: [90, 99], DT: [90, 99], LOLB: [40, 59], MLB: [40, 59], ROLB: [40, 59],
   CB: [20, 39], FS: [20, 49], SS: [20, 49], K: [1, 19], P: [1, 19], LS: [40, 59],
 };
+
+/** 0..2 for one position's players: a weak or missing starter is a real need; a thin bench only a small one. */
+export function positionNeed(at: Pick<Player, 'ovr'>[], pos: Pos): number {
+  const sorted = [...at].sort((a, b) => b.ovr - a.ovr);
+  const starterOvr = sorted[STARTERS[pos] - 1]?.ovr ?? 50;
+  const missingBackups = Math.max(0, ROSTER_TEMPLATE[pos] - Math.max(sorted.length, STARTERS[pos]));
+  return Math.min(2, Math.max(0, (75 - starterOvr) / 10) + missingBackups * CONFIG.draft.backupNeedWeight);
+}

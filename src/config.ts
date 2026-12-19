@@ -37,6 +37,9 @@ export const CONFIG = {
 
   draft: {
     rounds: 7,
+    // Positional need (0..2, used by the draft, free agency and the Team needs card): a weak or missing
+    // starter counts (75 - starter OVR) / 10; each missing backup only this much.
+    backupNeedWeight: 0.25,
     classSize: 256,
     // Generated prospects: OVR ~ normal(mean, sd), clamped.
     ovrMean: 60,
@@ -241,6 +244,11 @@ export const CONFIG = {
     tender: { '1st': 7_460, '2nd': 5_350, original: 3_410, rofr: 3_330 } as Record<string, number>,
     optionTopPick: 0.9, // 5th-year option for top-10 picks: share of the transition tag
     optionOther: 0.7, // other first-rounders
+    cpuOptionMustOvr: 84, // CPU teams always pick up the option at this OVR, clearing cap room if needed
+    cpuStarTagOvr: 88, // CPU teams tag stars this good (28 or younger) at any position, not just premium ones
+    cpuStarTagMaxAge: 28,
+    cpuEliteOvr: 90, // ...and keep elite players (re-sign, clear room, or tag) up to this age:
+    cpuEliteMaxAge: 31,
   },
 
   freeAgency: {
@@ -259,6 +267,16 @@ export const CONFIG = {
     contenderPull: 0.06, // veterans 78+ value a contender this much more (and a bad team this much less)
     ringChase: 0.22, // extra chance a good veteran on a losing team tests the market (scaled by how bad the team was)
     cpuOffersPerHour: 2,
+    // Instant answers to the user's offers: below this share of his ask he says no on the spot...
+    instantNoShare: 0.9,
+    // ...at or above his ask and this much better than any rival offer, he signs on the spot...
+    instantYesOverRivals: 1.05,
+    // ...except stars this good during the Frenzy, who wait for the market unless the offer is this far above the ask.
+    starWaitOvr: 85,
+    starInstantShare: 1.08,
+    // CPU teams don't chase an 80+ free agent at a position whose weakest starter is already this good.
+    cpuFilledStarterOvr: 78,
+    signingNewsOvr: 78, // free-agent signings this good make the News feed (all of them are in the FA log)
     udfaPerTeam: 8,
   },
 

@@ -9,7 +9,7 @@ import { rookieContract, teamPlayers } from './contracts';
 import { chartValue, ensurePicks, pickLabel, pickValue } from './picks';
 import { executeTrade, offerKey } from './trade';
 import { resetScouting, scoutedBoard } from './scouting';
-import { ROSTER_TEMPLATE, STARTERS } from './positions';
+import { positionNeed } from './positions';
 import { splitName } from './rosterCsv';
 import type { Rng } from './rng';
 import { DEV_TRAITS, POSITIONS, type DevTrait, type DraftSlot, type League, type PickAsset, type Player, type Pos, type TradeOffer } from './types';
@@ -181,22 +181,15 @@ export function draftOrder(league: League, rng: Rng): number[] {
 
 /** How much a team needs a position: below its template count, or a weak starter. */
 export function needAt(league: League, teamId: number, pos: Pos, taken: Player[]): number {
-  const roster = [...teamPlayers(league, teamId), ...taken].filter((p) => p.pos === pos).sort((a, b) => b.ovr - a.ovr);
-  const short = Math.max(0, ROSTER_TEMPLATE[pos] - roster.length);
-  const starterOvr = roster[STARTERS[pos] - 1]?.ovr ?? 50;
-  return Math.min(2, short * 0.6 + Math.max(0, (75 - starterOvr) / 10));
+  return positionNeed([...teamPlayers(league, teamId), ...taken].filter((p) => p.pos === pos), pos);
 }
+
 
 /** Need at every position for one team (one roster scan). */
 export function needMap(league: League, teamId: number): Record<Pos, number> {
   const roster = teamPlayers(league, teamId);
   const out = {} as Record<Pos, number>;
-  for (const pos of POSITIONS) {
-    const at = roster.filter((p) => p.pos === pos).sort((a, b) => b.ovr - a.ovr);
-    const short = Math.max(0, ROSTER_TEMPLATE[pos] - at.length);
-    const starterOvr = at[STARTERS[pos] - 1]?.ovr ?? 50;
-    out[pos] = Math.min(2, short * 0.6 + Math.max(0, (75 - starterOvr) / 10));
-  }
+  for (const pos of POSITIONS) out[pos] = positionNeed(roster.filter((p) => p.pos === pos), pos);
   return out;
 }
 
