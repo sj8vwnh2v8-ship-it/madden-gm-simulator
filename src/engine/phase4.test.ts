@@ -278,3 +278,33 @@ describe('hall of fame and franchise history', () => {
     expect(lead.career.find((x) => x.key === 'py')!.top[0].value).toBeGreaterThan(1500);
   });
 });
+
+describe('rivalries', () => {
+  it('seeds real rivalries, heats up with big games and cools over time', async () => {
+    const { rivalryInfo, recordRivalryGame, coolRivalries, listRivalries } = await import('./rivalry');
+    const l = createLeague(61, 0);
+    const id = (abbr: string) => l.teams.find((t) => t.abbr === abbr)!.id;
+    expect(rivalryInfo(l, id('KC'), id('BUF'))!.level).toBe(3);
+    expect(rivalryInfo(l, id('KC'), id('BUF'))!.seed!.origin).toMatch(/Mahomes|quarterbacks/);
+    expect(rivalryInfo(l, id('NE'), id('IND'))!.label).toBe('Classic rivalry');
+    expect(rivalryInfo(l, id('GB'), id('CHI'))!.level).toBe(3);
+    // Every division pair is at least a rivalry.
+    for (const a of l.teams) for (const b of l.teams) if (a.id < b.id && a.conf === b.conf && a.div === b.div) expect(rivalryInfo(l, a.id, b.id)!.level).toBeGreaterThanOrEqual(1);
+    // Random non-rivals aren't.
+    expect(rivalryInfo(l, id('JAX'), id('SEA'))).toBeNull();
+
+    // Two conference title games make a new rivalry, with moments and a news story.
+    const [a, b] = [id('JAX'), id('DEN')];
+    for (const season of [2026, 2027]) recordRivalryGame(l, { id: 1, season, week: 21, home: a, away: b, hs: 27, as: 24, played: true, round: 'Conference' });
+    const r = rivalryInfo(l, a, b)!;
+    expect(r.level).toBeGreaterThanOrEqual(2);
+    expect(r.moments[0]).toBe('2026 AFC Championship: JAX 27, DEN 24');
+    expect(l.news.some((n) => n.text.startsWith('A rivalry is born'))).toBe(true);
+    // Without new big games it cools off; division rivals never drop below a rivalry.
+    for (let i = 0; i < 15; i++) coolRivalries(l);
+    expect(rivalryInfo(l, a, b)?.level ?? 0).toBeLessThan(2);
+    expect(rivalryInfo(l, id('BUF'), id('MIA'))!.level).toBeGreaterThanOrEqual(1);
+    expect(rivalryInfo(l, id('KC'), id('BUF'))!.level).toBeLessThan(3); // current rivalries cool without new meetings
+    expect(listRivalries(l, id('KC')).length).toBeGreaterThan(4);
+  });
+});

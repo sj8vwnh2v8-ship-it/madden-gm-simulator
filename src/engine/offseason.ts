@@ -1,4 +1,5 @@
 import { CONFIG, capForSeason } from '../config';
+import { coolRivalries } from './rivalry';
 import { addLegacyAll, hallOfFameVote } from './legacy';
 import { askMultiplier } from './contractMarket';
 import { startHoldouts } from './morale';
@@ -476,6 +477,7 @@ export function beginLeagueYear(league: League, rng: Rng) {
   for (const team of league.teams) if (team.id !== user) cpuCutOverpaid(league, team);
   ensurePicks(league);
   hallOfFameVote(league);
+  coolRivalries(league);
   news(league, `The ${season} league year begins. Re-sign your players, use a tag or tender, and decide 5th-year options.`);
 }
 

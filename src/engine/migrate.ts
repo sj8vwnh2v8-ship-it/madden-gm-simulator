@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { seedRivalries } from './rivalry';
 import { seedCoaches } from './coaches';
 import { Rng } from './rng';
 import { initialPotential } from './progression';
@@ -89,6 +90,10 @@ export function migrateLeague(league: League): League {
       const played = Object.keys(p.stats).map(Number).filter((s) => (p.stats[s].gp ?? 0) > 0);
       p.retiredSeason = played.length ? Math.max(...played) : league.season - 1;
     }
+  }
+  if ((league.version ?? 1) < 9) {
+    // v9: rivalries from real NFL history.
+    if (!league.rivalries) seedRivalries(league);
   }
   league.version = CONFIG.saveVersion;
   return league;

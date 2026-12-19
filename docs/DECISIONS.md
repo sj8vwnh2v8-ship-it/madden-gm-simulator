@@ -252,3 +252,9 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Real players get credit for their careers before 2026: (years pro - 1) x (2026 OVR - 80) x 0.7, at most 90. Kickers and punters earn half; long snappers don't make it.
 - Franchise history counts a player's season for the team he finished it with. A Hall of Famer belongs to the team he played the most seasons with (since 2026).
 - Old saves (v8): players who had already retired get the last season they played as their retirement year.
+
+## Rivalries (Phase 6)
+- Researched from NFL rivalry histories (NFL.com, Wikipedia's NFL rivalries pages, CBS Sports, ESPN, Fox Sports). src/data/rivalries.ts holds 21 division feuds and 26 non-division rivalries from the last 50 years with how they started and their big games (Chiefs–Bills, Patriots–Colts, Cowboys–49ers, Patriots–Broncos, Chiefs–Bengals, Eagles–49ers...). Stories are summaries; mark them approximate.
+- Every division pair is a rivalry forever. Real rivalries start with heat by intensity; "classic" ones (Patriots–Colts) start cooler but are never forgotten; "current" ones (Chiefs–Bills) cool off unless the teams keep meeting in big games.
+- Heat in this league: playoff meetings (+1.5 Wild Card up to +4 Super Bowl) and close or overtime games (+0.3). Heat above the floor cools 20% a year. Two conference title games between new teams create "A rivalry is born".
+- Effects: rivalry games are less predictable (game-day form swings up to 36% more for a fierce rivalry), the owner adds up to ±3 approval for the season record against heated rivals, and rivalry games get a 🔥 on the schedule and a story card before kickoff.

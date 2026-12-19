@@ -1,4 +1,5 @@
 import { CONFIG, capForSeason } from '../config';
+import { seedRivalries } from './rivalry';
 import { seedCoaches } from './coaches';
 import { TEAMS } from '../data/teams';
 import { TEAM_ROSTER_CSV } from '../data/rosters';
@@ -221,6 +222,7 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
   }
   seedCoaches(league, rng);
   for (const team of league.teams) pickBestSchemes(league, team);
+  seedRivalries(league);
   league.draftClass = buildDraftClass(league, rng, league.draftYear);
   ensurePicks(league);
 

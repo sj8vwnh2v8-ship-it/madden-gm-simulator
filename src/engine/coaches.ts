@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { rivalRecord } from './rivalry';
 import { scoreOwnerGoals } from './goals';
 import { postNews } from './news';
 import { HEAD_COACHES } from '../data/coaches';
@@ -253,6 +254,13 @@ export function updateApproval(league: League, res = seasonResults(league)): App
   if (res.champ === id) {
     v += c.titleBonus;
     reasons.push(`Super Bowl title (+${c.titleBonus})`);
+  }
+  const rr = rivalRecord(league, id);
+  if (rr.w + rr.l > 0) {
+    const rc = CONFIG.rivalry;
+    const d = Math.max(-rc.approvalCap, Math.min(rc.approvalCap, rr.w * rc.approvalPerWin - rr.l * rc.approvalPerLoss));
+    v += d;
+    reasons.push(`${rr.w}-${rr.l} vs rivals (${d >= 0 ? '+' : ''}${d.toFixed(1).replace(/\.0$/, '')})`);
   }
   const goals = scoreOwnerGoals(league);
   v += goals.delta;

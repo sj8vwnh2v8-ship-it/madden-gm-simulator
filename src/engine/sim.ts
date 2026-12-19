@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { rivalry, rivalryLevel } from './rivalry';
 import { gameWeather, homeEdge, resolvePlan, suggestPlan, weatherEffects, type DefPlan, type OffPlan, type Weather } from './gameDay';
 import { coachInjuryMult, coachUnitBonus } from './coaches';
 import { schemeEffects } from './schemes';
@@ -200,11 +201,14 @@ class GameSim {
     this.noise = s.simRandomness * CONFIG.sim.randomness;
     this.injuryRate = s.injuries ? CONFIG.sim.injuryPerPlay * s.injuryRate : 0;
     this.wx = gameWeather(league, game);
+    // Rivalry games: throw out the records (form swings more).
+    const rivalLevel = rivalryLevel(rivalry(league, game.home, game.away)?.heat ?? 0);
+    const formSd = 2.2 * this.noise * (1 + CONFIG.rivalry.noisePerLevel * rivalLevel);
     const wx = weatherEffects(this.wx);
     const mk = (teamId: number): SideState => {
       const team = league.teams[teamId];
       const lineup = buildLineup(league, team);
-      const form = rng.normal(0, 2.2 * this.noise);
+      const form = rng.normal(0, formSd);
       const coach = coachUnitBonus(league, teamId);
       const scheme = schemeEffects(league, team, lineup);
       const extra: SideState['extra'] = { ...scheme.units };

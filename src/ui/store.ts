@@ -21,6 +21,7 @@ export type Route =
   | { name: 'news' }
   | { name: 'history' }
   | { name: 'hof' }
+  | { name: 'rivalries' }
   | { name: 'franchise'; teamId?: number }
   | { name: 'recap'; season?: number }
   | { name: 'compare'; a: number; b: number }

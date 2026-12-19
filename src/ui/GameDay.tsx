@@ -4,6 +4,7 @@ import { gamePreview } from '../engine/sim';
 import { DEF_PLANS, OFF_PLANS, PLAN_TEXT, injuryReport, type GamePlan } from '../engine/gameDay';
 import type { Game } from '../engine/types';
 import { CONFIG } from '../config';
+import { RivalryNote } from './screens/Rivalries';
 
 const WX_ICON: Record<string, string> = { Dome: '🏟️', Clear: '☀️', Rain: '🌧️', Wind: '💨', Snow: '❄️', Cold: '🥶' };
 
@@ -34,7 +35,8 @@ export function GameDayPanel({ game }: { game: Game }) {
   ];
   return (
     <div style={{ marginTop: 10 }}>
-      <div className="small">
+      <RivalryNote home={game.home} away={game.away} />
+      <div className="small" style={{ marginTop: 8 }}>
         {WX_ICON[prev.weather.kind]} {prev.weather.text}
         {prev.weather.kind !== 'Dome' && prev.weather.kind !== 'Clear' && <span className="muted"> · {wxEffect(prev.weather.kind)}</span>}
       </div>

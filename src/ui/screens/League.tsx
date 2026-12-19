@@ -1,4 +1,5 @@
 import { useMemo, useState } from 'react';
+import { rivalry, rivalryLevel } from '../../engine/rivalry';
 import { useGame, useLeague } from '../store';
 import { Chips, DataTable, Header, Segmented, TeamChip, type Column } from '../components';
 import { computeRecords, conferenceSeeds, divisionStandings, fmtRecord, pct, recPct, type TeamRecord } from '../../engine/standings';
@@ -98,6 +99,7 @@ function Schedule() {
                 <TeamChip team={h} small />
                 <b className="num" style={{ width: 24 }}>{g.played ? g.hs : ''}</b>
                 {g.ot && <span className="small muted">OT</span>}
+                {!g.preseason && rivalryLevel(rivalry(league, g.home, g.away)?.heat ?? 0) >= 2 && <span className="small" title="Rivalry game">🔥</span>}
               </span>
               <span className="muted small">{g.played ? 'Final ›' : 'Upcoming'}</span>
             </button>

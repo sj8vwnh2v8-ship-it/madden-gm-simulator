@@ -2,7 +2,7 @@
 
 export const CONFIG = {
   startSeason: 2026,
-  saveVersion: 8,
+  saveVersion: 9,
 
   cap: {
     base2026: 301_200, // $301.2M
@@ -505,6 +505,25 @@ export const CONFIG = {
     preWeight: 0.7,
     preCap: 90,
     specialistMult: { K: 0.5, P: 0.5, LS: 0 } as Record<string, number>,
+  },
+
+  /** Rivalries (Phase 6): heat from real history, division games and big games in this league. */
+  rivalry: {
+    divisionHeat: 2, // every division pair, forever
+    seedHeat: { 1: 3, 2: 5, 3: 8 } as Record<number, number>, // real rivalries by intensity
+    classicShare: 0.45, // classic (past) rivalries start at this share of their heat
+    classicFloor: 1.5, // ...and are never forgotten
+    currentFloor: 1.5, // current rivalries cool toward this (still remembered) unless the teams keep meeting
+    levels: [1.5, 4, 7] as number[], // heat for rivalry, heated, fierce
+    playoffHeat: { 'Wild Card': 1.5, Divisional: 2, Conference: 3, 'Super Bowl': 4 } as Record<string, number>,
+    closeGameHeat: 0.3, // regular-season game decided by 3 or fewer, or in overtime
+    coolPerYear: 0.2, // share of heat above the floor lost each year
+    maxHeat: 12,
+    maxMoments: 6,
+    noisePerLevel: 0.12, // "throw out the records": game-to-game form swings more in rivalry games
+    approvalPerWin: 1, // owner and fans: wins over heated or fierce rivals
+    approvalPerLoss: 0.5,
+    approvalCap: 3,
   },
 
   injury: {

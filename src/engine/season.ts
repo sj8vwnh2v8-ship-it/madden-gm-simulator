@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { recordRivalryGame } from './rivalry';
 import { postNews } from './news';
 import { giveAwards } from './awards';
 import { updateRecords } from './records';
@@ -72,7 +73,7 @@ function playWeek(league: League, rng: Rng, week: number, preseason = false, opt
     const { box, injured, plays } = simulateGame(league, g, rng, { keepPbp: userGame, playoff: !!g.round, preseason, watch });
     if (watch && plays) opts.onWatch!(g.id, plays);
     league.boxScores[g.id] = box;
-    if (!preseason) recordHeadToHead(league, g);
+    if (!preseason) recordHeadToHead(league, g), recordRivalryGame(league, g);
     if (!g.round) {
       for (const [pid, line] of Object.entries(box.players)) {
         const p = league.players[Number(pid)];
