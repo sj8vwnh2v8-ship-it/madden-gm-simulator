@@ -204,3 +204,41 @@ describe('contract realism', () => {
     expect(all.some((p) => seasonFreeze(l, p))).toBe(false);
   });
 });
+
+describe('game day', () => {
+  it('weather is fixed per game, domes stay indoors, and my game plan is used', async () => {
+    const { gameWeather, injuryReport } = await import('./gameDay');
+    const { simulateGame, gamePreview } = await import('./sim');
+    const { Rng } = await import('./rng');
+    const l = createLeague(41, 0);
+    const kinds: Record<string, number> = {};
+    for (let i = 0; i < 400; i++) {
+      const g = { id: 900000 + i, season: 2026, week: 1 + (i % 18), home: i % 32, away: (i + 5) % 32, played: false };
+      const w = gameWeather(l, g);
+      expect(gameWeather(l, g)).toEqual(w);
+      if (['ATL', 'DET', 'NO', 'LV', 'IND'].includes(l.teams[g.home].abbr)) expect(w.kind).toBe('Dome');
+      if (w.kind === 'Snow') expect(w.temp!).toBeLessThanOrEqual(34);
+      kinds[w.kind] = (kinds[w.kind] ?? 0) + 1;
+    }
+    expect(kinds.Clear).toBeGreaterThan(150);
+    expect((kinds.Rain ?? 0) + (kinds.Wind ?? 0) + (kinds.Snow ?? 0)).toBeGreaterThan(20);
+    expect(gameWeather(l, { id: 1, season: 2026, week: 22, home: 0, away: 20, played: false, neutral: true }).kind).toBe('Dome');
+
+    // My plan is used; CPU teams use the suggestion.
+    const g = { id: 990001, season: 2026, week: 3, home: l.userTeamId, away: 7, played: false };
+    l.gamePlan = { off: 'Ball Control', def: 'Blitz' };
+    const prev = gamePreview(l, g);
+    const r = simulateGame(l, g, Rng.fromSeed(3));
+    expect(r.box.plans!.home).toBe('Ball Control / Blitz');
+    expect(r.box.plans!.away).toBe(`${prev.suggested[1].off} / ${prev.suggested[1].def}`);
+    expect(r.box.weather).toBe(prev.weather.text);
+    expect(prev.edge).toBeGreaterThan(0);
+    expect(gamePreview(l, { ...g, neutral: true }).edge).toBe(0);
+
+    // Injury report lists injured players, best first.
+    const p = teamPlayers(l, 0).sort((a, b) => b.ovr - a.ovr)[3];
+    p.injury = { weeks: 3, desc: 'Ankle sprain', lo: 2, hi: 4 };
+    const rep = injuryReport(l, 0);
+    expect(rep.some((x) => x.player.id === p.id && x.status === 'Out' && x.note.includes('2-4 wks'))).toBe(true);
+  });
+});

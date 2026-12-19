@@ -451,6 +451,44 @@ export const CONFIG = {
     comparables: 4,
   },
 
+  /** Game day (Phase 5): weather, home field and game plans. */
+  gameDay: {
+    homeEdge: 0.8, // unit boost for the home team (none at neutral sites)
+    loudEdge: 0.4, // extra for the loudest stadiums
+    loud: ['SEA', 'KC', 'NO', 'MIN', 'BUF', 'PHI', 'GB', 'BAL', 'DEN'] as string[],
+    // Domes and retractable roofs (closed in bad weather).
+    domes: ['ATL', 'DET', 'MIN', 'NO', 'LV', 'LAR', 'LAC', 'IND', 'HOU', 'DAL', 'ARI'] as string[],
+    // Typical game-time temperature (F) in September by region; drops ~4 degrees a week from Week 6.
+    septemberTemp: { West: 72, Central: 74, Northeast: 70, Southeast: 84 } as Record<string, number>,
+    warmFloor: 52, // warm-weather cities don't get colder than this
+    rainChance: 0.12,
+    windChance: 0.1,
+    snowChance: 0.35, // of games at or below 34 degrees
+    coldTemp: 25,
+    // Effects on both teams: unit changes, pass rate, fumble multiplier, field goal range (yards) and accuracy multiplier.
+    weather: {
+      Rain: { qbAcc: -2, back: 0, passTilt: -0.03, fumble: 1.35, fgRange: -3, fgMult: 0.97 },
+      Wind: { qbAcc: -2.5, back: 0, passTilt: -0.03, fumble: 1.0, fgRange: -7, fgMult: 0.92 },
+      Snow: { qbAcc: -3, back: -1.5, passTilt: -0.05, fumble: 1.4, fgRange: -6, fgMult: 0.93 },
+      Cold: { qbAcc: -1, back: 0, passTilt: -0.01, fumble: 1.1, fgRange: -3, fgMult: 0.98 },
+    } as Record<string, { qbAcc: number; back: number; passTilt: number; fumble: number; fgRange: number; fgMult: number }>,
+    // Game plans: unit changes, pass-rate tilt and turnover multipliers. Each trades one strength for another.
+    offPlans: {
+      Balanced: {},
+      'Run Heavy': { passTilt: -0.07, runBlock: 1, back: 0.5, passBlock: -1 },
+      'Pass Heavy': { passTilt: 0.05, qbAcc: 0.5, runBlock: -1, intMult: 1.08 },
+      'Ball Control': { passTilt: -0.04, qbAcc: -1.5, turnoverMult: 0.8 },
+    } as Record<string, { passTilt?: number; runBlock?: number; back?: number; passBlock?: number; qbAcc?: number; intMult?: number; turnoverMult?: number }>,
+    defPlans: {
+      Balanced: {},
+      Blitz: { passRush: 2.5, coverage: -2 },
+      'Stop the Run': { runDef: 2.5, coverage: -1.5 },
+      Coverage: { coverage: 2.5, passRush: -2 },
+    } as Record<string, { passRush?: number; coverage?: number; runDef?: number }>,
+    blitzEdge: 8, // pass rush over pass protection before Blitz is suggested
+    suggestEdge: 3, // matchup gap (rating points) before a plan other than Balanced is suggested
+  },
+
   injury: {
     irMinWeeks: 4, // injury must keep him out at least this long to go on IR
     irMinGames: 4, // weeks he must stay on IR before returning

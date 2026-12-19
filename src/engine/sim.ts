@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { gameWeather, homeEdge, resolvePlan, suggestPlan, weatherEffects, type DefPlan, type OffPlan, type Weather } from './gameDay';
 import { coachInjuryMult, coachUnitBonus } from './coaches';
 import { schemeEffects } from './schemes';
 import { buildLineup, type Lineup } from './depth';
@@ -99,6 +100,9 @@ interface SideState {
   units: Units;
   coach: Partial<Record<string, number>>;
   scheme: { passTilt: number; qbRunMult: number };
+  /** Unit changes on top of the lineup: scheme, home field, weather and game plan (kept when the lineup is rebuilt). */
+  extra: Partial<Record<keyof Units, number>>;
+  plan: { off: OffPlan; def: DefPlan; passTilt: number; intMult: number; toMult: number };
   injMult: number;
   form: number;
   stats: TeamGameStats;
@@ -180,6 +184,11 @@ class GameSim {
   injuryRate: number;
   /** Players held out of the lineup (preseason starters after the first quarter). */
   benched: Set<number> | null = null;
+  wx!: Weather;
+  /** Weather and the offense's plan change how often the ball comes out. */
+  fumbleMult(): number {
+    return weatherEffects(this.wx).fumble * this.off.plan.toMult;
+  }
 
   constructor(
     private league: League,
@@ -190,20 +199,42 @@ class GameSim {
     const s = league.settings;
     this.noise = s.simRandomness * CONFIG.sim.randomness;
     this.injuryRate = s.injuries ? CONFIG.sim.injuryPerPlay * s.injuryRate : 0;
+    this.wx = gameWeather(league, game);
+    const wx = weatherEffects(this.wx);
     const mk = (teamId: number): SideState => {
       const team = league.teams[teamId];
       const lineup = buildLineup(league, team);
       const form = rng.normal(0, 2.2 * this.noise);
       const coach = coachUnitBonus(league, teamId);
       const scheme = schemeEffects(league, team, lineup);
+      const extra: SideState['extra'] = { ...scheme.units };
+      const add = (k: keyof Units, v: number) => (extra[k] = (extra[k] ?? 0) + v);
+      add('qbAcc', wx.qbAcc);
+      add('back', wx.back);
       const units = computeUnits(lineup, form, coach);
-      for (const [k, v] of Object.entries(scheme.units)) (units as unknown as Record<string, number>)[k] += v;
-      return { team, lineup, units, coach, scheme, injMult: coachInjuryMult(league, teamId), form, stats: emptyTeamStats(), quarters: [0, 0, 0, 0] };
+      const plan = { off: 'Balanced' as OffPlan, def: 'Balanced' as DefPlan, passTilt: 0, intMult: 1, toMult: 1 };
+      return { team, lineup, units, coach, scheme, extra, plan, injMult: coachInjuryMult(league, teamId), form, stats: emptyTeamStats(), quarters: [0, 0, 0, 0] };
     };
     this.sides = [mk(game.home), mk(game.away)];
-    // Home-field edge.
-    const h = this.sides[0].units;
-    for (const k of Object.keys(h) as (keyof Units)[]) if (k !== 'qbSpd') h[k] += 0.8;
+    // Home-field edge (none at a neutral site).
+    const edge = homeEdge(league, game);
+    for (const k of Object.keys(this.sides[0].units) as (keyof Units)[]) if (k !== 'qbSpd') this.sides[0].extra[k] = (this.sides[0].extra[k] ?? 0) + edge;
+    // Game plans: each side attacks the matchup (my team uses my plan; Auto = the suggestion).
+    const withExtra = (sd: SideState): Units => {
+      const u = { ...sd.units };
+      for (const k in sd.extra) u[k as keyof Units] += sd.extra[k as keyof Units] ?? 0;
+      return u;
+    };
+    const pre = this.sides.map(withExtra);
+    this.sides.forEach((sd, i) => {
+      const chosen = resolvePlan(league, sd.team.id, suggestPlan(pre[i], pre[1 - i]));
+      const o = CONFIG.gameDay.offPlans[chosen.off] ?? {};
+      const d = CONFIG.gameDay.defPlans[chosen.def] ?? {};
+      for (const [k, v] of Object.entries({ runBlock: o.runBlock, back: o.back, passBlock: o.passBlock, qbAcc: o.qbAcc, passRush: d.passRush, coverage: d.coverage, runDef: d.runDef }))
+        if (v) sd.extra[k as keyof Units] = (sd.extra[k as keyof Units] ?? 0) + v;
+      sd.plan = { off: chosen.off, def: chosen.def, passTilt: o.passTilt ?? 0, intMult: o.intMult ?? 1, toMult: o.turnoverMult ?? 1 };
+      sd.units = withExtra(sd);
+    });
     this.pbp = opts.keepPbp ? [] : null;
     if (opts.watch) this.plays = [];
     for (const side of this.sides) for (const p of side.lineup.all) this.stat(p, 'gp', 1), this.stat(p, 'gs', 1);
@@ -323,7 +354,7 @@ class GameSim {
     const side = this.sides[sideIdx];
     side.lineup = buildLineup(this.league, side.team, this.benched ?? undefined);
     side.units = computeUnits(side.lineup, side.form, side.coach);
-    if (sideIdx === 0) for (const k of Object.keys(side.units) as (keyof Units)[]) if (k !== 'qbSpd') side.units[k] += 0.8;
+    for (const k in side.extra) side.units[k as keyof Units] += side.extra[k as keyof Units] ?? 0;
     for (const np of side.lineup.all) if (!this.players[np.id]?.gp) this.stat(np, 'gp', 1);
   }
 
@@ -379,11 +410,12 @@ class GameSim {
     const eff = dist - (A(k, 'KPW') - 85) * 0.35;
     let p = eff <= 25 ? 0.99 : 0.99 - 0.0004 * (eff - 25) ** 2;
     p *= 1 + (A(k, 'KAC') - 80) * 0.006;
+    p *= weatherEffects(this.wx).fgMult;
     return Math.max(0.02, Math.min(0.995, p));
   }
   fgRange(): number {
     const k = this.off.lineup.K;
-    return 47 + (A(k, 'KPW') - 70) * 0.35;
+    return 47 + (A(k, 'KPW') - 70) * 0.35 + weatherEffects(this.wx).fgRange;
   }
 
   fieldGoal(): void {
@@ -558,7 +590,7 @@ class GameSim {
     off.stats.rushAtt++;
     this.stat(carrier, 'ra', 1);
     if (this.down === 3) off.stats.thirdAtt++;
-    const fumble = this.rng.chance(s.fumbleRun * (1 + (K() * (70 - A(carrier, 'CAR'))) / 40));
+    const fumble = this.rng.chance(s.fumbleRun * (1 + (K() * (70 - A(carrier, 'CAR'))) / 40) * this.fumbleMult());
     const tk = this.tackler('run');
     this.maybeInjure(this.poss, [carrier, ...l.OL]);
     this.maybeInjure(1 - this.poss, [tk, ...def.lineup.DT, ...def.lineup.LB]);
@@ -704,7 +736,7 @@ class GameSim {
     comp = Math.max(0.12, Math.min(0.93, comp));
     const depthFactor = { short: 0.7, mid: 1.15, deep: 1.9 }[depth];
     const k = K();
-    const intP = Math.max(0.003, s.intBase * depthFactor * (1 + k * (cov - 75) * 0.03) * (1 - k * (u.qbAcc - 75) * 0.02) * (1 + k * (75 - u.qbAwr) * 0.015));
+    const intP = Math.max(0.003, s.intBase * off.plan.intMult * off.plan.toMult * depthFactor * (1 + k * (cov - 75) * 0.03) * (1 - k * (u.qbAcc - 75) * 0.02) * (1 + k * (75 - u.qbAwr) * 0.015));
 
     off.stats.passAtt++;
     this.stat(qb, 'pa', 1);
@@ -749,7 +781,7 @@ class GameSim {
       const tk = this.tackler(depth === 'deep' ? 'deep' : 'short', target);
       this.maybeInjure(this.poss, [target, target, ...l.OL.slice(0, 2)]);
       this.maybeInjure(1 - this.poss, [tk]);
-      if (this.rng.chance(s.fumbleCatch * (1 + (70 - A(target, 'CAR')) / 40)) && this.yard + gain < 100) {
+      if (this.rng.chance(s.fumbleCatch * (1 + (70 - A(target, 'CAR')) / 40) * this.fumbleMult()) && this.yard + gain < 100) {
         this.stat(target, 'fum', 1);
         this.stat(tk, 'ff', 1);
         this.tackle(tk, 'short');
@@ -855,7 +887,7 @@ class GameSim {
     if (late && diff < -8) passRate = 0.82;
     else if (late && diff > 8) passRate = 0.3;
     if (this.hurry()) passRate = 0.8;
-    else passRate += this.off.scheme.passTilt;
+    else passRate += this.off.scheme.passTilt + this.off.plan.passTilt + weatherEffects(this.wx).passTilt;
     if (this.rng.chance(passRate)) this.pass();
     else this.run();
     if (this.down > 4) {
@@ -916,6 +948,8 @@ class GameSim {
       gameId: this.game.id,
       quarters: { home: this.sides[0].quarters, away: this.sides[1].quarters },
       team: { home: this.sides[0].stats, away: this.sides[1].stats },
+      weather: this.wx.text,
+      plans: { home: `${this.sides[0].plan.off} / ${this.sides[0].plan.def}`, away: `${this.sides[1].plan.off} / ${this.sides[1].plan.def}` },
       players: this.players,
       awayIds: Object.keys(this.players).map(Number).filter((id) => this.league.players[id]?.teamId === this.game.away),
       scoring: this.scoring,
@@ -932,4 +966,27 @@ class GameSim {
 
 export function simulateGame(league: League, game: Game, rng: Rng, opts: SimOptions = {}): SimResult {
   return new GameSim(league, game, rng, opts).play();
+}
+
+/** Before kickoff: weather, home edge and the suggested plan for each side (no randomness, nothing changes). */
+export function gamePreview(league: League, game: Game) {
+  const weather = gameWeather(league, game);
+  const wx = weatherEffects(weather);
+  const edge = homeEdge(league, game);
+  const units = [game.home, game.away].map((teamId, i) => {
+    const team = league.teams[teamId];
+    const lineup = buildLineup(league, team);
+    const u = computeUnits(lineup, 0, coachUnitBonus(league, teamId));
+    for (const [k, v] of Object.entries(schemeEffects(league, team, lineup).units)) u[k as keyof Units] += v ?? 0;
+    u.qbAcc += wx.qbAcc;
+    u.back += wx.back;
+    if (i === 0) for (const k of Object.keys(u) as (keyof Units)[]) if (k !== 'qbSpd') u[k] += edge;
+    return u;
+  });
+  return {
+    weather,
+    edge,
+    units,
+    suggested: [suggestPlan(units[0], units[1]), suggestPlan(units[1], units[0])],
+  };
 }

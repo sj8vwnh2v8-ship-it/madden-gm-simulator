@@ -239,6 +239,16 @@ export function BoxScoreScreen({ gameId }: { gameId: number }) {
               </span>
             </div>
           ))}
+          {(box.weather || box.plans) && (
+            <div className="small muted" style={{ marginTop: 8 }}>
+              {box.weather && <div>Weather: {box.weather}</div>}
+              {box.plans && (
+                <div>
+                  Game plans: {away.abbr} {box.plans.away} · {home.abbr} {box.plans.home}
+                </div>
+              )}
+            </div>
+          )}
         </Card>
 
         <Card title="Scoring">

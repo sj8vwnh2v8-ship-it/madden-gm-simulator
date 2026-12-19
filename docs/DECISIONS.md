@@ -236,3 +236,11 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 - Discounts: -3% for re-signing with a team in his college's region (except Mercenaries), and -3% for Team Players, Leaders and Steady players after 4+ straight seasons with the team. These add to the existing 5% loyal-personality discount.
 - Extension window: like real players who shut down talks in Week 1, some refuse to discuss an extension once the regular season starts (Team Player 5% up to Diva 70%), unless they are holding out or demanding a deal. Talks reopen after the season. Expiring re-signs aren't affected.
 - Comparable deals: the 4 veteran contracts at the position closest in overall, and where your offer would rank. Rookie deals (flagged, or signed in the draft year) and tags are left out.
+
+## Game day (Phase 5)
+- Weather is fixed per game from the home stadium's region, the week (colder from Week 6, warm cities stay above 52°F) and the league seed, so it is known before kickoff and never uses the sim's RNG. Domes and retractable roofs (ATL, DET, MIN, NO, LV, LAR, LAC, IND, HOU, DAL, ARI) and the neutral-site Super Bowl are indoors. About 12% rain, 10% wind, snow in a third of games at 34°F or colder.
+- Weather effects hit both teams: rain and snow cause more fumbles, wind and snow shorten field goal range and accuracy, and bad weather means a little less passing.
+- Home field: +0.8 to every unit, +0.4 more at the loudest stadiums (SEA, KC, NO, MIN, BUF, PHI, GB, BAL, DEN). The Super Bowl gets no home edge (before, its "home" team got one by mistake).
+- Game plans: each one trades one strength for another (Run Heavy, Pass Heavy, Ball Control; Blitz, Stop the Run, Coverage). Every team gets a suggested plan that attacks its best matchup; CPU teams always use it, and so does mine on Auto. The pass-rate tilts are small (+5%/-7%) to keep season stat leaders in NFL ranges.
+- Fixed a sim bug: an in-game injury rebuilt the lineup without the scheme bonus. All unit bonuses (scheme, home field, weather, plan) now survive lineup changes.
+- Injury report on the next game: players out or on IR with recovery ranges, and worn-down players as Questionable.

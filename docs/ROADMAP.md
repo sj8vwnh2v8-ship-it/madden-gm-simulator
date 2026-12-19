@@ -98,5 +98,5 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Owner goals each season (results, roster and management goals by team situation), live progress on Home and Coaches, scored into approval
 - [x] Trade tools: player comparison, find a starter, trade-for-need suggestions
 - [x] Contract realism: comparable deals, agents and counter offers, in-season talk freezes, hometown and loyalty discounts
-- [ ] Game day: weather, home field, game plans
+- [x] Game day: weather, home field (loud stadiums, neutral Super Bowl), game plans with a suggested plan, injury report
 - [ ] Franchise history pages and a Hall of Fame

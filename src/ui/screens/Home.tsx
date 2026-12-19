@@ -1,6 +1,7 @@
 import { useMemo } from "react";
 import { seriesText } from "../../engine/teamStats";
 import { OwnerGoalsCard } from "../OwnerGoals";
+import { GameDayPanel } from "../GameDay";
 import { useGame, useLeague } from "../store";
 import { Card, Header, TeamChip } from "../components";
 import {
@@ -219,6 +220,7 @@ export function HomeScreen() {
                   {seriesText(league, team.id, opp(nextGame).id)} (since 2026)
                 </div>
               )}
+              <GameDayPanel game={nextGame} />
             </Card>
           )}
           {lastGame && (

@@ -269,6 +269,8 @@ export interface BoxScore {
   scoring: string[];
   injuries: string[];
   pbp?: string[]; // only kept for the user's games
+  weather?: string;
+  plans?: { home: string; away: string }; // game plans used, e.g. "Run Heavy / Blitz"
 }
 
 export interface Settings {
@@ -446,5 +448,6 @@ export interface League {
   negotiations: Record<number, Negotiation>;
   fantasy: FantasyDraft | null;
   expectedWins?: Record<number, number>; // owner's expectation this season, set at Week 1
+  gamePlan?: import('./gameDay').GamePlan; // my game plan (Auto = the suggested one)
   ownerGoals?: { season: number; teamId: number; goals: import('./goals').OwnerGoal[] }; // the owner's goals for this season, set at Week 1
 }
