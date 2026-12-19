@@ -76,7 +76,7 @@ describe('roster strength', () => {
     league.settings.injuries = false;
     const rng = Rng.fromSeed(9);
     let homeWins = 0;
-    const n = 600;
+    const n = 1500;
     for (let i = 0; i < n; i++) {
       const g: Game = { id: 300000 + i, season: 2026, week: 1, home: i % 2 ? 4 : 5, away: i % 2 ? 5 : 4, played: false };
       simulateGame(league, g, rng);

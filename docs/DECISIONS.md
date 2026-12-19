@@ -218,7 +218,7 @@ Rookies now come in at a mean of 60 OVR (SD 8). Over 12 simulated seasons, leagu
 
 ## Coaching schemes (Phase 5)
 - Each scheme wants certain archetypes at key positions (the QB counts triple). Fit is judged against the league average for that scheme, because broad schemes (4-3 Attack takes two archetypes at most spots) fit every roster a bit; without that, 30 of 32 teams picked 4-3.
-- Game effect: the scheme's two emphasized units get up to +2 at a perfect fit and lose up to 1.2 when the starters don't fit. Balanced gives a small fixed edge everywhere. Offensive schemes tilt the pass rate (Air Raid +6%, Power Run -7%) and QB designed runs (Spread Option x1.15, Power Run x0.85). League scoring is unchanged (calibration within noise).
+- Game effect: the scheme's two emphasized units get up to +2 at a perfect fit and lose up to 1.2 when the starters don't fit. Balanced gives a small fixed edge everywhere. Offensive schemes tilt the pass rate (Air Raid +4%, Power Run -5%) and QB designed runs (Spread Option x1.15, Power Run x0.85). League scoring is unchanged (calibration within noise).
 - Recommended: the best relative fit, plus the runner-up when it is within 0.12. CPU teams install their best fit at league creation and every offseason; my scheme only changes when I change it. A preseason reminder appears when another scheme fits clearly better.
 
 ## Owner goals (Phase 5)

@@ -104,7 +104,7 @@ export const CONFIG = {
       BalancedOff: ['qbAcc', 'runBlock'],
       BalancedDef: ['passRush', 'coverage'],
     } as Record<string, string[]>,
-    passTilt: { 'West Coast': 0.02, 'Air Raid': 0.06, 'Power Run': -0.07, 'Spread Option': -0.02 } as Record<string, number>,
+    passTilt: { 'West Coast': 0.01, 'Air Raid': 0.04, 'Power Run': -0.05, 'Spread Option': -0.02 } as Record<string, number>,
     qbRunMult: { 'Spread Option': 1.15, 'Power Run': 0.85 } as Record<string, number>,
   },
   balance: {
