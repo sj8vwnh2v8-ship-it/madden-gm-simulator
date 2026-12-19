@@ -6,11 +6,10 @@ import { scoutedBoard, scoutedPotential } from '../../engine/scouting';
 import { executeTrade, sideText, validateTrade } from '../../engine/trade';
 import { pickLabel, teamPicks } from '../../engine/picks';
 import { stageLabel, withRng } from '../../engine/season';
-import { POSITIONS, type Pos } from '../../engine/types';
-import { teamPlayers } from '../../engine/contracts';
-import { STARTERS, ROSTER_TEMPLATE } from '../../engine/positions';
+import { POSITIONS } from '../../engine/types';
 import { gradeClass } from '../format';
 import { rangeText } from './Scouting';
+import { needLevel, TeamNeeds } from '../TeamNeeds';
 
 export function DraftRoomScreen() {
   const league = useLeague();
@@ -196,61 +195,5 @@ export function DraftRoomScreen() {
         )}
       </div>
     </>
-  );
-}
-
-/** Need level labels (same scale the CPU drafts by: 0..2). */
-function needLevel(n: number): 'High' | 'Medium' | 'Low' | null {
-  return n >= 1.2 ? 'High' : n >= 0.6 ? 'Medium' : n >= 0.25 ? 'Low' : null;
-}
-
-/** A team's biggest needs: the positions CPU teams weigh when they pick. */
-function TeamNeeds({ defaultTeam }: { defaultTeam: number }) {
-  const league = useLeague();
-  const version = useGame((s) => s.version);
-  const [picked, setPicked] = useState<number | null>(null);
-  const teamId = picked ?? defaultTeam;
-  const team = league.teams[teamId];
-  const needs = useMemo(() => {
-    const need = needMap(league, teamId);
-    const roster = teamPlayers(league, teamId);
-    return (POSITIONS as readonly Pos[])
-      .map((pos) => {
-        const at = roster.filter((p) => p.pos === pos).sort((a, b) => b.ovr - a.ovr);
-        return { pos, n: need[pos], level: needLevel(need[pos]), starter: at[STARTERS[pos] - 1]?.ovr, count: at.length, want: ROSTER_TEMPLATE[pos] };
-      })
-      .filter((x) => x.level)
-      .sort((a, b) => b.n - a.n);
-  }, [league, version, teamId]); // eslint-disable-line react-hooks/exhaustive-deps
-  return (
-    <Card
-      title="Team needs"
-      right={
-        <select aria-label="Team" value={teamId} onChange={(e) => setPicked(Number(e.target.value))} style={{ minHeight: 36 }}>
-          {league.teams.map((t) => (
-            <option key={t.id} value={t.id}>
-              {t.abbr}
-              {t.id === league.userTeamId ? ' (you)' : ''}
-            </option>
-          ))}
-        </select>
-      }
-    >
-      <div className="small muted" style={{ marginBottom: 6 }}>
-        <TeamChip team={team} small /> {team.city} {team.name}: weak starters and thin spots. CPU teams weigh these with best available.
-      </div>
-      {needs.length === 0 && <div className="small">No real needs: they can take the best player available.</div>}
-      {needs.map((x) => (
-        <div key={x.pos} className="spread" style={{ minHeight: 32 }}>
-          <span>
-            <b>{x.pos}</b>{' '}
-            <span className="small muted">
-              starter {x.starter ?? 'none'} · {x.count} of {x.want}
-            </span>
-          </span>
-          <span className={`pill ${x.level === 'High' ? 'bad' : x.level === 'Medium' ? 'warn' : ''}`}>{x.level}</span>
-        </div>
-      ))}
-    </Card>
   );
 }

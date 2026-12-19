@@ -40,6 +40,7 @@ export const CONFIG = {
     // Positional need (0..2, used by the draft, free agency and the Team needs card): a weak or missing
     // starter counts (75 - starter OVR) / 10; each missing backup only this much.
     backupNeedWeight: 0.25,
+    needScale: { FB: 0.3 } as Record<string, number>, // many NFL teams play without a fullback
     classSize: 256,
     // Generated prospects: OVR ~ normal(mean, sd), clamped.
     ovrMean: 60,

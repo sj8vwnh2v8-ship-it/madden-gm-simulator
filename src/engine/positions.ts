@@ -47,5 +47,6 @@ export function positionNeed(at: Pick<Player, 'ovr'>[], pos: Pos): number {
   const sorted = [...at].sort((a, b) => b.ovr - a.ovr);
   const starterOvr = sorted[STARTERS[pos] - 1]?.ovr ?? 50;
   const missingBackups = Math.max(0, ROSTER_TEMPLATE[pos] - Math.max(sorted.length, STARTERS[pos]));
-  return Math.min(2, Math.max(0, (75 - starterOvr) / 10) + missingBackups * CONFIG.draft.backupNeedWeight);
+  const scale = (CONFIG.draft.needScale as Partial<Record<Pos, number>>)[pos] ?? 1;
+  return Math.min(2, Math.max(0, (75 - starterOvr) / 10) + missingBackups * CONFIG.draft.backupNeedWeight) * scale;
 }
