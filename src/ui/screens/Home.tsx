@@ -1,5 +1,6 @@
 import { useMemo } from "react";
 import { seriesText } from "../../engine/teamStats";
+import { OwnerGoalsCard } from "../OwnerGoals";
 import { useGame, useLeague } from "../store";
 import { Card, Header, TeamChip } from "../components";
 import {
@@ -182,6 +183,7 @@ export function HomeScreen() {
         <div style={{ height: 8 }} />
         <div className="home-cards">
           {league.playoffSeeds && (league.phase === "playoffs" || league.phase === "seasonEnd") && <PlayoffCard />}
+          {["regular", "playoffs", "seasonEnd"].includes(league.phase) && <OwnerGoalsCard compact />}
           {league.history.length > 0 && !["preseason", "regular", "playoffs"].includes(league.phase) && (
             <Card title={`${league.history.at(-1)!.season} season recap`}>
               <div className="small muted" style={{ marginBottom: 8 }}>The champion, your season, awards, league leaders and Players of the Week.</div>

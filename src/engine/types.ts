@@ -445,4 +445,5 @@ export interface League {
   negotiations: Record<number, Negotiation>;
   fantasy: FantasyDraft | null;
   expectedWins?: Record<number, number>; // owner's expectation this season, set at Week 1
+  ownerGoals?: { season: number; teamId: number; goals: import('./goals').OwnerGoal[] }; // the owner's goals for this season, set at Week 1
 }

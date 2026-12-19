@@ -103,3 +103,21 @@ describe('coaching schemes', () => {
     expect(sum(good.units)).toBeGreaterThan(sum(bad.units));
   });
 });
+
+describe('owner goals', () => {
+  it('sets three goals at Week 1 and scores them into approval after the season', async () => {
+    const { advance, simToEndOfRegularSeason } = await import('./season');
+    const { goalStatus } = await import('./goals');
+    const l = createLeague(51, 3);
+    simToEndOfRegularSeason(l);
+    const og = l.ownerGoals!;
+    expect(og.season).toBe(l.season);
+    expect(og.goals).toHaveLength(3);
+    for (const g of og.goals) expect(goalStatus(l, g).progress.length).toBeGreaterThan(0);
+    while (l.phase === 'playoffs') advance(l);
+    expect(l.phase).toBe('seasonEnd');
+    expect(og.goals.every((g) => g.met !== undefined)).toBe(true);
+    const owner = l.news.find((n) => /Owner approval/.test(n.text))!;
+    expect(owner.text).toMatch(/Goal "/);
+  });
+});

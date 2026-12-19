@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { scoreOwnerGoals } from './goals';
 import { postNews } from './news';
 import { HEAD_COACHES } from '../data/coaches';
 import { FIRST_NAMES, LAST_NAMES } from '../data/names';
@@ -253,6 +254,9 @@ export function updateApproval(league: League, res = seasonResults(league)): App
     v += c.titleBonus;
     reasons.push(`Super Bowl title (+${c.titleBonus})`);
   }
+  const goals = scoreOwnerGoals(league);
+  v += goals.delta;
+  reasons.push(...goals.reasons);
   if (league.settings.salaryCap && teamCapSpace(league, league.teams[id]) < 0) {
     v -= c.capPenalty;
     reasons.push(`Over the cap (-${c.capPenalty})`);

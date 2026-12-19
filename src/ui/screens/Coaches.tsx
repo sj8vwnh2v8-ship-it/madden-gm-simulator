@@ -5,6 +5,7 @@ import { CONFIG } from '../../config';
 import { ABILITIES, ROLE_NAME, acceptJob, candidates, coachName, coachUnitBonus, fireCoach, hireCoach, openJobs, staff } from '../../engine/coaches';
 import type { Coach, CoachRole } from '../../engine/types';
 import { SchemeCard } from '../Schemes';
+import { OwnerGoalsCard } from '../OwnerGoals';
 
 const UNIT_LABEL: Record<string, string> = {
   qbAcc: 'QB accuracy',
@@ -96,6 +97,7 @@ export function CoachesScreen() {
               : `Below ${a.fireBelow} at season's end and you're fired.`}
         </div>
       </Card>
+      <OwnerGoalsCard />
 
       <Card title="Your Staff">
         {(['HC', 'OC', 'DC'] as CoachRole[]).map((r) => {

@@ -4,6 +4,7 @@ import { giveAwards } from './awards';
 import { updateRecords } from './records';
 import { weeklyHonors } from './weekly';
 import { rankSchemes, teamScheme } from './schemes';
+import { setOwnerGoals } from './goals';
 import { recordHeadToHead } from './teamStats';
 import { weeklyMorale } from './morale';
 import { coachDevMult, fillVacancies, openJobs, seasonEndCoaching, setExpectations } from './coaches';
@@ -320,6 +321,7 @@ export function advance(league: League, opts: AdvanceOptions = {}): void {
         cpuCutdown(league);
         weeklyTrades(league, rng);
         setExpectations(league);
+        setOwnerGoals(league, rng);
         league.phase = 'regular';
         league.week = 1;
         addNews(league, `The ${league.season} regular season is underway.`);

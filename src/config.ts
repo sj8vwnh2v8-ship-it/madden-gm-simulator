@@ -79,6 +79,13 @@ export const CONFIG = {
     // ...and these lower ones for my team only.
     seasonUser: { py: [4000], ptd: [30], ry: [1000], recy: [1000], sacks: [10], dint: [5] } as Record<string, number[]>,
   },
+  ownerGoals: {
+    big: 8, // approval for the season's main goal
+    mid: 5,
+    small: 3,
+    franchiseQbOvr: 80,
+    capSpaceK: 10_000,
+  },
   schemes: {
     maxBonus: 2.0, // unit bonus (rating points) at a perfect fit
     maxPenalty: 1.2, // most a scheme the players don't fit can cost
