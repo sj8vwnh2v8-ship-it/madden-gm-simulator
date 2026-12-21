@@ -303,13 +303,32 @@ export function withdrawOffer(league: League, playerId: number, teamId: number) 
 }
 
 function signWith(league: League, p: Player, teamId: number, terms: ContractTerms) {
+  const seasons = Object.keys(p.statTeams ?? {}).map(Number).sort((a, b) => b - a);
+  const last = seasons.length ? p.statTeams![seasons[0]] : [];
+  const from = p.teamId ?? (last.length ? last[last.length - 1] : null);
   p.teamId = teamId;
   p.ps = false;
   p.ir = null;
   p.contract = buildContract(terms);
+  recordSigning(league, p, teamId, from);
   if (league.fa) league.fa.offers = league.fa.offers.filter((x) => x.playerId !== p.id);
   const t = league.teams[teamId];
   if (t.depthAuto || teamId !== league.userTeamId) syncDepth(league, t);
+}
+
+/** Logs a signing for the Free Agents > Signed tab (kept for this league year and the one before). */
+function recordSigning(league: League, p: Player, teamId: number, from: number | null) {
+  const c = p.contract!;
+  const fa = league.fa;
+  const when =
+    league.phase === 'freeAgency' && fa ? (fa.day === 1 ? `Frenzy hour ${Math.max(1, fa.hour)}` : `Day ${fa.day}`) : league.phase === 'udfa' ? 'Undrafted' : league.phase === 'preseason' ? 'Camp' : league.phase === 'regular' || league.phase === 'playoffs' ? `Week ${league.week}` : 'Offseason';
+  const yrs = c.years.filter((y) => !y.void);
+  const gtd = contractGuaranteed(c);
+  const total = contractTotal(c);
+  league.signings = [
+    { season: league.season, playerId: p.id, teamId, from, years: yrs.length, apy: Math.round(total / Math.max(1, yrs.length)), total, gtd, when, ovr: p.ovr, age: p.age },
+    ...(league.signings ?? []).filter((x) => x.season >= league.season - 1),
+  ].slice(0, 1500);
 }
 
 function logFa(league: League, text: string, news = false) {

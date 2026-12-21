@@ -364,6 +364,21 @@ export interface FaOffer {
   sheet?: boolean; // offer sheet to a restricted / tagged player
 }
 
+/** A free-agent signing (Free Agents > Signed). */
+export interface Signing {
+  season: number;
+  playerId: number;
+  teamId: number;
+  from: number | null; // last team he played for (null: none, e.g. an undrafted rookie)
+  years: number;
+  apy: number; // $K a year
+  total: number; // $K over the whole deal
+  gtd: number; // $K guaranteed (signing bonus + guaranteed base)
+  when: string; // "Frenzy hour 3", "Day 2", "Undrafted", ...
+  ovr: number; // at signing
+  age: number;
+}
+
 export interface FaState {
   day: number; // 1 = Frenzy day, 2-3 = open market
   hour: number; // Day 1 Frenzy hours played so far (0-12)
@@ -473,6 +488,7 @@ export interface League {
   expectedWins?: Record<number, number>; // owner's expectation this season, set at Week 1
   hallOfFame?: import('./legacy').HofEntry[];
   auto?: AutoManage;
+  signings?: Signing[]; // free-agent signings, this league year and last
   inboxRead?: number; // newsCount when the inbox was last opened
   newsCount?: number; // every news item ever posted (for unread counts)
   stories?: { season: number; flags: string[]; tradeIdx: number; gs?: Record<number, number>; started?: number[] }; // storylines already told this season

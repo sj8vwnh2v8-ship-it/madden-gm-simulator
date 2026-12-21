@@ -463,3 +463,23 @@ describe('game management', () => {
     expect(st.reduce((a, x) => a + x.fourthAtt, 0) / 32).toBeGreaterThan(12);
   });
 });
+
+describe('free agency signings log', () => {
+  it('records every signing with the new team, old team, contract and when', async () => {
+    const { simToSeasonEnd, simOffseasonUntil } = await import('./season');
+    const { offseasonStage } = await import('./offseason');
+    const l = createLeague(73, 2);
+    simToSeasonEnd(l);
+    simOffseasonUntil(l, (x) => offseasonStage(x) >= 5); // through all three free agency days
+    const s = (l.signings ?? []).filter((x) => x.season === l.season);
+    expect(s.length).toBeGreaterThan(60);
+    expect(s.some((x) => x.when.startsWith('Frenzy hour'))).toBe(true);
+    expect(s.some((x) => x.when === 'Day 2' || x.when === 'Day 3')).toBe(true);
+    // Most veterans came from another team, and the log matches the player's new deal.
+    expect(s.filter((x) => x.from !== null && x.from !== x.teamId).length).toBeGreaterThan(s.length / 3);
+    for (const x of s.slice(0, 20)) {
+      expect(x.total).toBeGreaterThanOrEqual(x.gtd);
+      expect(x.apy).toBeGreaterThan(0);
+    }
+  });
+});

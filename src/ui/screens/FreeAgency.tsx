@@ -46,7 +46,7 @@ export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
   const version = useGame((s) => s.version);
   const mutate = useGame((s) => s.mutate);
   const [pos, setPos] = useState('All');
-  const [show, setShow] = useState<'All' | 'Rookies' | 'My offers' | 'Tagged (offer sheets)'>(league.phase === 'udfa' ? 'Rookies' : 'All');
+  const [show, setShow] = useState<'All' | 'Rookies' | 'My offers' | 'Tagged (offer sheets)' | 'Signed'>(league.phase === 'udfa' ? 'Rookies' : 'All');
   const [sel, setSel] = useState<number | null>(focusId ?? null);
   const [msg, setMsg] = useState<OfferResult | null>(null);
   const showToast = useGame((s) => s.showToast);
@@ -187,12 +187,18 @@ export function FreeAgencyScreen({ focusId }: { focusId?: number }) {
         {selected && <PlayerOffer p={selected} ctx={ctx} onResult={(r) => { setMsg(r); if (r?.msg) showToast(r.ok, r.msg); }} onClose={() => setSel(null)} />}
 
         <TeamNeeds defaultTeam={league.userTeamId} note="Tap a position to see its free agents." onPick={(x) => setPos(x)} />
-        <Chips value={show} options={inFa ? ['All', 'Rookies', 'My offers', 'Tagged (offer sheets)'] : ['All', 'Rookies']} onChange={setShow} />
+        <Chips value={show} options={inFa ? ['All', 'Rookies', 'My offers', 'Tagged (offer sheets)', 'Signed'] : ['All', 'Rookies', 'Signed']} onChange={setShow} />
         <Chips value={pos} options={['All', 'My needs', ...POSITIONS]} onChange={setPos} />
-        <DataTable rows={rows} columns={cols} rowKey={(p) => p.id} onRowClick={(p) => setSel(p.id)} initialSort="ovr" maxHeight="60vh" rowClass={(p) => (p.id === sel ? 'user-row' : '')} />
-        <div className="small muted" style={{ marginTop: 6 }}>
-          {pool.filter((p) => p.teamId === null).length} free agents. Tap a player to make an offer. Interest is how your offer (or a market offer) stacks up against his ask and other teams.
-        </div>
+        {show === 'Signed' ? (
+          <SignedTable pos={pos} needPos={needPos} />
+        ) : (
+          <>
+            <DataTable rows={rows} columns={cols} rowKey={(p) => p.id} onRowClick={(p) => setSel(p.id)} initialSort="ovr" maxHeight="60vh" rowClass={(p) => (p.id === sel ? 'user-row' : '')} />
+            <div className="small muted" style={{ marginTop: 6 }}>
+              {pool.filter((p) => p.teamId === null).length} free agents. Tap a player to make an offer. Interest is how your offer (or a market offer) stacks up against his ask and other teams.
+            </div>
+          </>
+        )}
       </div>
     </>
   );
@@ -284,5 +290,59 @@ function PlayerOffer({ p, ctx, onResult, onClose }: { p: Player; ctx: FaContext;
         </button>
       )}
     </Card>
+  );
+}
+
+/** Free Agents > Signed: every free-agent signing this league year, newest first. */
+function SignedTable({ pos, needPos }: { pos: string; needPos: Set<string> }) {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const [team, setTeam] = useState<number | 'all'>('all');
+  const year = league.season;
+  const all = (league.signings ?? []).filter((s) => s.season === year);
+  const rows = all
+    .map((s, i) => ({ s, p: league.players[s.playerId], i }))
+    .filter((r) => r.p)
+    .filter((r) => team === 'all' || r.s.teamId === team)
+    .filter((r) => pos === 'All' || (pos === 'My needs' ? needPos.has(r.p.pos) : r.p.pos === pos));
+  type R = (typeof rows)[number];
+  const tm = (id: number | null) => (id === null ? <span className="muted">-</span> : <TeamChip team={league.teams[id]} small />);
+  const cols: Column<R>[] = [
+    { key: 'name', label: 'Player', sticky: true, render: (r) => `${r.p.first[0]}. ${r.p.last}`, sort: (r) => r.p.last },
+    { key: 'pos', label: 'Pos', render: (r) => r.p.pos, sort: (r) => r.p.pos },
+    { key: 'ovr', label: 'OVR', align: 'center', render: (r) => <span className={ovrClass(r.s.ovr)}>{r.s.ovr}</span>, sort: (r) => r.s.ovr },
+    { key: 'age', label: 'Age', align: 'right', render: (r) => r.s.age, sort: (r) => r.s.age },
+    { key: 'to', label: 'Signed with', render: (r) => tm(r.s.teamId), sort: (r) => league.teams[r.s.teamId].abbr },
+    { key: 'from', label: 'From', render: (r) => (r.s.from === r.s.teamId ? <span className="small muted">re-signed</span> : tm(r.s.from)), sort: (r) => (r.s.from === null ? '' : league.teams[r.s.from].abbr) },
+    { key: 'yrs', label: 'Yrs', align: 'right', render: (r) => r.s.years, sort: (r) => r.s.years },
+    { key: 'apy', label: '$/yr', align: 'right', render: (r) => money(r.s.apy), sort: (r) => r.s.apy },
+    { key: 'total', label: 'Total', align: 'right', render: (r) => money(r.s.total), sort: (r) => r.s.total },
+    { key: 'gtd', label: 'Gtd', align: 'right', render: (r) => money(r.s.gtd), sort: (r) => r.s.gtd },
+    { key: 'when', label: 'When', render: (r) => <span className="small">{r.s.when}</span>, sort: (r) => -r.i },
+  ];
+  const mine = all.filter((s) => s.teamId === league.userTeamId).length;
+  return (
+    <>
+      <div className="spread" style={{ margin: '6px 0', gap: 8 }}>
+        <span className="small muted">
+          {all.length} signings in {year}
+          {mine ? ` · ${mine} by you` : ''}
+        </span>
+        <select aria-label="Team" value={team} onChange={(e) => setTeam(e.target.value === 'all' ? 'all' : Number(e.target.value))} style={{ minHeight: 40 }}>
+          <option value="all">All teams</option>
+          {league.teams.map((t) => (
+            <option key={t.id} value={t.id}>
+              {t.abbr}
+              {t.id === league.userTeamId ? ' (you)' : ''}
+            </option>
+          ))}
+        </select>
+      </div>
+      {rows.length === 0 ? (
+        <div className="card small muted">{all.length ? 'No signings match these filters.' : 'No one has signed yet. Signings show up here as the Frenzy goes on.'}</div>
+      ) : (
+        <DataTable rows={rows} columns={cols} rowKey={(r) => `${r.s.playerId}-${r.i}`} onRowClick={(r) => navigate({ name: 'player', id: r.p.id })} initialSort="ovr" maxHeight="60vh" rowClass={(r) => (r.s.teamId === league.userTeamId ? 'user-row' : '')} />
+      )}
+    </>
   );
 }

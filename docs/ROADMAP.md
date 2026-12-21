@@ -111,6 +111,7 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 ## Play feedback
 - [x] Team needs on the Free Agents screen (Need column, My needs filter)
 - [x] Fewer injuries (NFL-level frequency; opening reserve lists trimmed)
+- [x] Free Agents > Signed tab: every signing this league year (new team, old team, years, $/yr, total, guaranteed, when), filterable by team and position
 - [x] Game management: real coach 4th-down, two-point and RB-rotation tendencies from play-by-play; my overrides plus D-line rotation and tempo; 4th-down stats
 
 ## Next ideas
