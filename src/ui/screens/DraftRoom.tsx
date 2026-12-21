@@ -1,5 +1,8 @@
 import { useMemo, useState } from 'react';
 import { MedicalTag, TradeUpCard } from '../DraftTools';
+import { characterReport, interviewsLeft } from '../../engine/draftDepth';
+import { CONFIG } from '../../config';
+import type { Player } from '../../engine/types';
 import { useGame, useLeague } from '../store';
 import { Card, Chips, DataTable, Header, TeamChip, type Column } from '../components';
 import { draftClassGrades, draftDone, makePick, mockDraft, needMap, onTheClock, simDraft, userAutoChoice, userOnClock, userTradeDownOffers } from '../../engine/draft';
@@ -20,6 +23,7 @@ export function DraftRoomScreen() {
   const runBusy = useGame((s) => s.runBusy);
   const navigate = useGame((s) => s.navigate);
   const [pos, setPos] = useState('All');
+  const [view, setView] = useState<'Board' | 'Interviewed'>('Board');
   const [msg, setMsg] = useState<string | null>(null);
   const live = league.phase === 'draft' && !!league.draft;
   const now = live ? onTheClock(league) : null;
@@ -193,7 +197,9 @@ export function DraftRoomScreen() {
             </Card>
           )}
         </div>
-        {!done && (
+        <Chips value={view} options={['Board', `Interviewed`]} onChange={(v) => setView(v as 'Board' | 'Interviewed')} />
+        {view === 'Interviewed' && <InterviewedTable board={board} />}
+        {view === 'Board' && !done && (
           <>
             <Chips value={pos} options={['All', ...POSITIONS]} onChange={setPos} />
             <DataTable rows={rows} columns={cols} rowKey={(r) => r.p.id} initialSort="rank" initialDir="asc" maxHeight="60vh" onRowClick={(r) => navigate({ name: 'player', id: r.p.id })} />
@@ -260,5 +266,60 @@ function DraftGrades() {
         Each pick is graded on value (where the consensus board had the player vs. where he went) plus need. The log shows every pick's grade.
       </div>
     </Card>
+  );
+}
+
+/** Draft Room > Interviewed: the prospects I interviewed, what I learned, and where they went. */
+function InterviewedTable({ board }: { board: Player[] }) {
+  const league = useLeague();
+  const navigate = useGame((s) => s.navigate);
+  const ids = league.scouting.interviews ?? [];
+  const rank = new Map(board.map((p, i) => [p.id, i + 1]));
+  const rows = ids
+    .map((id) => league.draftClass.find((x) => x.id === id) ?? league.players[id])
+    .filter((p): p is Player => !!p)
+    .map((p) => ({ p, rank: rank.get(p.id) }));
+  type R = (typeof rows)[number];
+  const status = (p: Player) => {
+    if (p.draft && p.draft.year === league.draftYear && p.draft.teamId !== undefined && p.draft.teamId !== null)
+      return (
+        <span className="small">
+          <TeamChip team={league.teams[p.draft.teamId]} small /> R{p.draft.round} #{p.draft.pick}
+          {p.draft.teamId === league.userTeamId ? ' (you)' : ''}
+        </span>
+      );
+    if (league.draftClass.includes(p)) return <span className="small good">Available</span>;
+    return <span className="small muted">{p.teamId !== null ? `Signed (${league.teams[p.teamId].abbr})` : 'Undrafted'}</span>;
+  };
+  const cols: Column<R>[] = [
+    { key: 'rank', label: 'Board #', align: 'right', render: (r) => r.rank ?? '-', sort: (r) => r.rank ?? 999 },
+    { key: 'name', label: 'Prospect', sticky: true, render: (r) => <span>{r.p.first[0]}. {r.p.last} <MedicalTag p={r.p} /></span>, sort: (r) => r.p.last },
+    { key: 'pos', label: 'Pos', render: (r) => r.p.pos, sort: (r) => POSITIONS.indexOf(r.p.pos) },
+    {
+      key: 'pot',
+      label: 'Pot',
+      align: 'center',
+      render: (r) => {
+        const g = scoutedPotential(r.p).grade;
+        return <span className={gradeClass(g)}>{g}</span>;
+      },
+      sort: (r) => scoutedPotential(r.p).est,
+    },
+    { key: 'pers', label: 'Personality', render: (r) => <b>{r.p.personality}</b>, sort: (r) => r.p.personality },
+    { key: 'char', label: 'Interview notes', render: (r) => <span className="small" style={{ display: 'inline-block', minWidth: 220, whiteSpace: 'normal' }}>{characterReport(r.p)}</span> },
+    { key: 'status', label: 'Status', render: (r) => status(r.p), sort: (r) => (r.p.draft?.year === league.draftYear ? r.p.draft.pick : league.draftClass.includes(r.p) ? 0 : 999) },
+  ];
+  const left = interviewsLeft(league);
+  return (
+    <>
+      <div className="small muted" style={{ margin: '6px 0' }}>
+        {ids.length} of {CONFIG.draftDepth.interviews} interviews used{left > 0 ? ` · ${left} left: interview from a prospect's card (tap a player on the Board)` : ''}.
+      </div>
+      {rows.length === 0 ? (
+        <div className="card small muted">You haven't interviewed anyone in this class yet. Tap a prospect on the Board, then Interview on his card.</div>
+      ) : (
+        <DataTable rows={rows} columns={cols} rowKey={(r) => r.p.id} initialSort="rank" initialDir="asc" maxHeight="60vh" onRowClick={(r) => navigate({ name: 'player', id: r.p.id })} />
+      )}
+    </>
   );
 }
