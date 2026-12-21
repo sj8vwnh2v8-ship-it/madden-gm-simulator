@@ -110,12 +110,7 @@ interface SideState {
   quarters: number[];
 }
 
-const INJURIES: [string, number, number, number][] = [
-  // desc, min weeks, max weeks, relative frequency
-  ['Ankle sprain', 1, 2, 18], ['Hamstring strain', 1, 3, 16], ['Concussion', 1, 2, 10], ['Knee sprain', 1, 4, 10],
-  ['Shoulder sprain', 1, 3, 9], ['High ankle sprain', 2, 6, 8], ['Broken hand', 2, 5, 5], ['Rib injury', 1, 3, 6],
-  ['MCL tear', 4, 8, 5], ['Broken leg', 8, 14, 2], ['ACL tear', 18, 18, 3], ['Achilles tear', 18, 18, 2],
-];
+const INJURIES = CONFIG.injury.types;
 
 function emptyTeamStats(): TeamGameStats {
   return { firstDowns: 0, plays: 0, yards: 0, passYds: 0, rushYds: 0, rushAtt: 0, passAtt: 0, passCmp: 0, sacked: 0, turnovers: 0, penalties: 0, thirdAtt: 0, thirdConv: 0, top: 0 };
@@ -203,7 +198,7 @@ class GameSim {
     this.wx = gameWeather(league, game);
     // Rivalry games: throw out the records (form swings more).
     const rivalLevel = rivalryLevel(rivalry(league, game.home, game.away)?.heat ?? 0);
-    const formSd = 2.2 * this.noise * (1 + CONFIG.rivalry.noisePerLevel * rivalLevel);
+    const formSd = CONFIG.sim.formSd * this.noise * (1 + CONFIG.rivalry.noisePerLevel * rivalLevel);
     const wx = weatherEffects(this.wx);
     const mk = (teamId: number): SideState => {
       const team = league.teams[teamId];

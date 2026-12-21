@@ -44,9 +44,10 @@ describe('roster data files', () => {
     expect(l.teams[find('DJ', 'Moore').teamId!].abbr).toBe('BUF');
     expect(l.teams[find('Marvin', 'Harrison Jr.').teamId!].abbr).toBe('HOU'); // traded during the 2026 season
     expect(l.teams[find('Quenton', 'Nelson').teamId!].abbr).toBe('SEA');
-    // Every team carries its reserve list: on the team (and its cap), off the 53.
+    // About half of each December reserve list is still out at camp: on the team (and its cap), off the 53.
     const onIr = Object.values(l.players).filter((p) => p.ir && p.teamId !== null);
-    expect(onIr.length).toBeGreaterThan(150);
+    expect(onIr.length).toBeGreaterThan(120);
+    expect(onIr.length).toBeLessThan(260);
     for (const p of onIr) expect(teamPlayers(l, p.teamId!).includes(p)).toBe(false);
   });
 

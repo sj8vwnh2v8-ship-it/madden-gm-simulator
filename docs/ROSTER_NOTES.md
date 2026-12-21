@@ -14,42 +14,42 @@ Every slot not covered by a real player is filled with a **generated player** (m
 and shifted by the strength of the team's real core). Generated names change with every new game, so this file lists the
 positions they fill. Edit a team file, or export/import rosters in Settings, to replace them.
 
-League total: 2530 real players and 21 generated (including 512 generated practice squad players).
+League total: 2359 real players and 8 generated (including 512 generated practice squad players).
 
 | Team | Real on 53 | Reserve lists | Generated on 53 | Generated positions (53-man roster) | Generated PS |
 |---|---|---|---|---|---|
-| ARI | 52 | 15 | 1 | LOLB | 0 | 1 real player(s) released to make room for a missing position
-| ATL | 53 | 12 | 0 | - | 1 |
-| BAL | 53 | 11 | 0 | - | 0 | 1 real player(s) released to make room for a missing position
-| BUF | 53 | 5 | 0 | - | 0 | 1 real player(s) released to make room for a missing position
-| CAR | 53 | 10 | 0 | - | 0 | 2 real player(s) released to make room for a missing position
-| CHI | 52 | 16 | 1 | FB | 0 |
-| CIN | 52 | 5 | 1 | LOLB | 1 | 1 real player(s) released to make room for a missing position
-| CLE | 53 | 10 | 0 | - | 0 | 2 real player(s) released to make room for a missing position
-| DAL | 52 | 8 | 1 | HB | 0 | 1 real player(s) released to make room for a missing position
-| DEN | 53 | 8 | 0 | - | 0 | 1 real player(s) released to make room for a missing position
-| DET | 53 | 17 | 0 | - | 0 | 3 real player(s) released to make room for a missing position
-| GB | 53 | 11 | 0 | - | 0 | 1 real player(s) released to make room for a missing position
-| HOU | 53 | 15 | 0 | - | 0 | 4 real player(s) released to make room for a missing position
-| IND | 51 | 9 | 2 | LOLB, ROLB | 0 | 3 real player(s) released to make room for a missing position
-| JAX | 51 | 12 | 2 | RT, CB | 0 | 3 real player(s) released to make room for a missing position
-| KC | 53 | 13 | 0 | - | 0 |
-| LAC | 53 | 11 | 0 | - | 2 | 2 real player(s) released to make room for a missing position
-| LAR | 53 | 16 | 0 | - | 0 | 2 real player(s) released to make room for a missing position
-| LV | 53 | 6 | 0 | - | 0 | 1 real player(s) released to make room for a missing position
-| MIA | 49 | 15 | 4 | QB, HB, WR, RG | 0 |
-| MIN | 53 | 9 | 0 | - | 0 | 2 real player(s) released to make room for a missing position
-| NE | 53 | 8 | 0 | - | 0 | 2 real player(s) released to make room for a missing position
-| NO | 53 | 9 | 0 | - | 0 | 2 real player(s) released to make room for a missing position
-| NYG | 53 | 14 | 0 | - | 0 | 3 real player(s) released to make room for a missing position
-| NYJ | 51 | 10 | 2 | QB, LOLB | 0 | 1 real player(s) released to make room for a missing position
-| PHI | 52 | 8 | 1 | LOLB | 0 | 2 real player(s) released to make room for a missing position
-| PIT | 53 | 11 | 0 | - | 0 | 1 real player(s) released to make room for a missing position
-| SEA | 53 | 11 | 0 | - | 0 | 2 real player(s) released to make room for a missing position
-| SF | 51 | 16 | 2 | LOLB, ROLB | 0 | 3 real player(s) released to make room for a missing position
-| TB | 53 | 2 | 0 | - | 0 | 1 real player(s) released to make room for a missing position
-| TEN | 53 | 10 | 0 | - | 0 | 1 real player(s) released to make room for a missing position
-| WAS | 53 | 10 | 0 | - | 0 | 1 real player(s) released to make room for a missing position
+| ARI | 52 | 6 | 1 | LOLB | 0 | 10 real player(s) released to make room for a missing position
+| ATL | 53 | 4 | 0 | - | 1 | 8 real player(s) released to make room for a missing position
+| BAL | 53 | 5 | 0 | - | 0 | 7 real player(s) released to make room for a missing position
+| BUF | 53 | 3 | 0 | - | 0 | 3 real player(s) released to make room for a missing position
+| CAR | 53 | 6 | 0 | - | 0 | 6 real player(s) released to make room for a missing position
+| CHI | 53 | 8 | 0 | - | 0 | 7 real player(s) released to make room for a missing position
+| CIN | 52 | 3 | 1 | LOLB | 1 | 3 real player(s) released to make room for a missing position
+| CLE | 53 | 3 | 0 | - | 0 | 9 real player(s) released to make room for a missing position
+| DAL | 53 | 4 | 0 | - | 0 | 4 real player(s) released to make room for a missing position
+| DEN | 53 | 4 | 0 | - | 0 | 5 real player(s) released to make room for a missing position
+| DET | 53 | 11 | 0 | - | 0 | 9 real player(s) released to make room for a missing position
+| GB | 53 | 5 | 0 | - | 0 | 7 real player(s) released to make room for a missing position
+| HOU | 53 | 4 | 0 | - | 0 | 15 real player(s) released to make room for a missing position
+| IND | 53 | 5 | 0 | - | 0 | 5 real player(s) released to make room for a missing position
+| JAX | 51 | 7 | 2 | RT, CB | 0 | 8 real player(s) released to make room for a missing position
+| KC | 53 | 6 | 0 | - | 0 | 7 real player(s) released to make room for a missing position
+| LAC | 53 | 5 | 0 | - | 2 | 8 real player(s) released to make room for a missing position
+| LAR | 53 | 7 | 0 | - | 0 | 11 real player(s) released to make room for a missing position
+| LV | 53 | 2 | 0 | - | 0 | 5 real player(s) released to make room for a missing position
+| MIA | 53 | 9 | 0 | - | 0 | 2 real player(s) released to make room for a missing position
+| MIN | 53 | 4 | 0 | - | 0 | 7 real player(s) released to make room for a missing position
+| NE | 53 | 3 | 0 | - | 0 | 7 real player(s) released to make room for a missing position
+| NO | 53 | 3 | 0 | - | 0 | 8 real player(s) released to make room for a missing position
+| NYG | 53 | 7 | 0 | - | 0 | 10 real player(s) released to make room for a missing position
+| NYJ | 53 | 5 | 0 | - | 0 | 4 real player(s) released to make room for a missing position
+| PHI | 53 | 4 | 0 | - | 0 | 5 real player(s) released to make room for a missing position
+| PIT | 53 | 3 | 0 | - | 0 | 9 real player(s) released to make room for a missing position
+| SEA | 53 | 6 | 0 | - | 0 | 7 real player(s) released to make room for a missing position
+| SF | 53 | 7 | 0 | - | 0 | 10 real player(s) released to make room for a missing position
+| TB | 53 | 1 | 0 | - | 0 | 2 real player(s) released to make room for a missing position
+| TEN | 53 | 4 | 0 | - | 0 | 7 real player(s) released to make room for a missing position
+| WAS | 53 | 5 | 0 | - | 0 | 6 real player(s) released to make room for a missing position
 
 ## Known gaps and approximations
 

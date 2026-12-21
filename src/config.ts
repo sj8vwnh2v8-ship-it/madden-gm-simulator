@@ -121,6 +121,7 @@ export const CONFIG = {
     randomness: 1.0, // multiplier on noise; settings can change it
     // Scales every rating-difference effect. Tuned so a ~6-point starter OVR edge wins ~70%.
     ratingImpact: 0.57,
+    formSd: 2.2, // game-to-game swing in every unit ("any given Sunday")
     passRateBase: 0.56,
     sackBase: 0.05,
     sackPerRushDiff: 0.0035,
@@ -145,7 +146,7 @@ export const CONFIG = {
     breakawayMean: 13,
     fumbleRun: 0.009,
     fumbleCatch: 0.004,
-    injuryPerPlay: 0.022,
+    injuryPerPlay: 0.016,
     // QB rushing. mobility = (SPD+ACC+AGI)/3 mapped to 0..1 between these bounds.
     qbMobilityFloor: 72,
     qbMobilityRange: 24,
@@ -230,6 +231,7 @@ export const CONFIG = {
   teamRating: { QB: 3, HB: 0.8, WR: 1, TE: 0.8, OL: 0.9, DE: 1.1, DT: 0.9, LB: 0.8, CB: 1, S: 0.9, K: 0.3, P: 0.2 },
 
   seed: {
+    openingReserveShare: 0.5, // players on a data reserve list who are still out at the first training camp
     // Generated filler players at a new league. Starters are replacement-level so the
     // real cores decide team strength; teams with stronger cores also get better filler.
     fillerStarterMean: 70,
@@ -583,6 +585,13 @@ export const CONFIG = {
   },
 
   injury: {
+    // desc, min weeks, max weeks, relative frequency. Most NFL time-loss injuries cost 1-2 games;
+    // game ACL/Achilles tears run about 1-1.5 per team a season.
+    types: [
+      ['Ankle sprain', 1, 2, 22], ['Hamstring strain', 1, 3, 17], ['Concussion', 1, 2, 10], ['Knee sprain', 1, 3, 10],
+      ['Shoulder sprain', 1, 2, 9], ['Rib injury', 1, 2, 7], ['High ankle sprain', 2, 5, 7], ['Broken hand', 2, 4, 4],
+      ['MCL tear', 3, 7, 4], ['Broken leg', 8, 14, 1.5], ['ACL tear', 18, 18, 2.5], ['Achilles tear', 18, 18, 1.2],
+    ] as [string, number, number, number][],
     irMinWeeks: 4, // injury must keep him out at least this long to go on IR
     irMinGames: 4, // weeks he must stay on IR before returning
     rangeSpread: 0.35, // shown recovery range around the true length

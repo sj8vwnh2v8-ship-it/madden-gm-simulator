@@ -206,7 +206,9 @@ export function createLeague(seed: number, userTeamId: number, name = 'My Franch
       const p = playerFromRow(rng, newPlayerId(league), row, season);
       p.teamId = team.id;
       league.players[p.id] = p;
-      if (row.reserve) applyReserve(rng, p, row.reserve, season);
+      // The reserve lists come from a December snapshot; by training camp most of those players
+      // are healthy again. Suspensions carry over, and a share stay on IR/PUP for the long rehabs.
+      if (row.reserve && (/^SUS$/i.test(row.reserve) || rng.chance(CONFIG.seed.openingReserveShare))) applyReserve(rng, p, row.reserve, season);
     }
   }
   // Positions the data files leave short are filled with generated players. Teams with a
