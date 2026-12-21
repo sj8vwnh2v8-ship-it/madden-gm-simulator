@@ -146,6 +146,7 @@ export interface Coach {
   since: number; // season hired by the current team
   real?: boolean;
   retired?: boolean;
+  tend?: import('../data/coachTendencies').CoachTendencies; // generated head coaches (real ones come from the data file)
 }
 
 export type NewsKind = 'story' | 'trade' | 'signing' | 'release' | 'injury' | 'coach' | 'award' | 'record' | 'draft' | 'contract' | 'morale' | 'game' | 'general';
@@ -225,6 +226,7 @@ export interface Team {
   colors: [string, string];
   depth: DepthChart;
   depthAuto: boolean; // rebuilt automatically each week
+  strategy?: import('./strategy').Strategy; // my game management overrides (Coaches screen)
   deadMoney: Record<number, number>; // season -> $K
   rollover: Record<number, number>; // season -> $K carried into that season
   hc?: number | null; // coach ids
@@ -264,6 +266,11 @@ export interface TeamGameStats {
   penalties: number;
   thirdAtt: number;
   thirdConv: number;
+  fourthAtt?: number;
+  fourthConv?: number;
+  twoAtt?: number;
+  fourthExp?: number; // tries an average coach would have made in the same spots (aggressiveness = fourthAtt / this)
+  fourthGo?: number; // tries made in those same (non-desperation) spots
   top: number; // seconds of possession
 }
 

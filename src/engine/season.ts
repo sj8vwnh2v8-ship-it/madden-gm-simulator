@@ -111,7 +111,10 @@ function playWeek(league: League, rng: Rng, week: number, preseason = false, opt
     for (const g of games) {
       for (const [pid, line] of Object.entries(league.boxScores[g.id]?.players ?? {})) {
         const p = league.players[Number(pid)];
-        if (p && line.gp) addGameWear(p, !!line.gs);
+        if (!p || !line.gp) continue;
+        // A heavy D-line rotation keeps linemen fresher (Coaches > Game management).
+        const dl = p.teamId !== null && ['LE', 'RE', 'DT'].includes(p.pos) ? CONFIG.strategy.dl[league.teams[p.teamId].strategy?.dl ?? 'Normal'][1] : 1;
+        addGameWear(p, !!line.gs, dl);
       }
     }
   }

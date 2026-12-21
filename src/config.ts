@@ -139,14 +139,15 @@ export const CONFIG = {
     runPerBackDiff: 0.09,
     rb1CarryShare: 0.56,
     assistChance: 0.22,
-    redZoneRunPenalty: 0.5,
-    redZoneCompPenalty: 0.05,
+    redZoneRunPenalty: 0.9,
+    redZoneCompPenalty: 0.085,
     runSd: 2.8,
     breakawayChance: 0.055,
     breakawayMean: 13,
     fumbleRun: 0.009,
     fumbleCatch: 0.004,
     injuryPerPlay: 0.016,
+    fgRangeBase: 49, // longest try for a 70-KPW kicker (a 90-KPW leg tries from 56); was 47 before modern long-range kicking
     // QB rushing. mobility = (SPD+ACC+AGI)/3 mapped to 0..1 between these bounds.
     qbMobilityFloor: 72,
     qbMobilityRange: 24,
@@ -544,6 +545,33 @@ export const CONFIG = {
     interviews: 6, // formal interviews per draft class
     interviewProgress: 10, // scouting progress an interview adds
     tradeUpTarget: 1.05, // the calculator aims a little over chart value before asking the other team
+  },
+
+  /** Game management (Coaches screen) and coach tendencies. See src/data/coachTendencies.ts. */
+  strategy: {
+    // Average coach's go-for-it rate (2025-26 play-by-play, win probability 10-90%).
+    // Rows: 4th and 1, 2, 3-4, 5-10. Columns: opponent's 40 and in, midfield (41-60), own side.
+    goTable: [
+      [0.88, 0.84, 0.36],
+      [0.55, 0.47, 0.03],
+      [0.3, 0.29, 0.03],
+      [0.06, 0.07, 0.015],
+    ] as number[][],
+    oddsPower: 2.2, // aggressiveness acts on the odds: 1.24 (Dan Campbell) means ~24% more tries
+    fourth: { 'Very conservative': 0.72, Conservative: 0.86, Balanced: 1, Aggressive: 1.15, 'Very aggressive': 1.3 } as Record<string, number>,
+    twoPt: { Rarely: 0.03, 'By the chart': 0.088, Often: 0.17 } as Record<string, number>,
+    rb: { 'Bell cow': 0.85, 'Lead back': 0.72, Committee: 0.58 } as Record<string, number>,
+    rbShareScale: 0.7, // how far the coach's lead-back share moves the sim's HB1 carry share from the league average
+    twoPtSuccess: 0.47,
+    fourthDefBonus: 20,
+    fourthGoalLineBonus: 12, // extra inside the 10: a compressed field (4th-and-goal converts less often)
+    leadKickBy: 7, // leading by this much or more...
+    leadKickMult: 0.5, // ...scales 4th-down aggressiveness // defense unit bonus on 4th-down tries (sells out): NFL conversion ~55%
+    twoPtEarly: 0.6, // non-chart two-point tries: tendency x this (the chart adds the rest of the league's 8.8%)
+    // Defensive line rotation: [unit bonus to pass rush and run defense, wear multiplier for DL].
+    dl: { Light: [0.6, 1.3], Normal: [0, 1], Heavy: [-0.8, 0.7] } as Record<string, [number, number]>,
+    tempo: { Slow: 1.12, Normal: 1, 'Hurry-up': 0.86 } as Record<string, number>, // seconds between snaps
+    generated: { offLean: 0.06, fourthSd: 0.12, twoPtSd: 0.025, rbSd: 0.08 },
   },
 
   /** Automatic save backups taken before each Advance (Saves screen). */

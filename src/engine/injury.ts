@@ -56,8 +56,8 @@ const WEAR_GROUP: Record<Pos, string> = {
 };
 
 /** Wear from one game: more for running backs and linemen, less for backups and tough players. */
-export function addGameWear(p: Player, started: boolean) {
-  const base = CONFIG.injury.wearPerGame[WEAR_GROUP[p.pos]] ?? 4;
+export function addGameWear(p: Player, started: boolean, mult = 1) {
+  const base = (CONFIG.injury.wearPerGame[WEAR_GROUP[p.pos]] ?? 4) * mult;
   const tgh = p.attrs[ATTR_INDEX.TGH] ?? 70;
   const add = base * (started ? 1 : 0.4) * (1.25 - tgh / 200);
   p.wear = Math.min(100, (p.wear ?? 0) + add);

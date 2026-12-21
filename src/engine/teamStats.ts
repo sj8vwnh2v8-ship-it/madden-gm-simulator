@@ -19,13 +19,17 @@ export interface TeamSeasonStats {
   sacked: number;
   thirdAtt: number;
   thirdConv: number;
+  fourthAtt: number;
+  fourthConv: number;
+  fourthGo: number;
+  fourthExp: number;
 }
 
 /** Team totals (offense and what it allowed) for the current regular season, from box scores. */
 export function teamSeasonStats(league: League): TeamSeasonStats[] {
   const out = league.teams.map<TeamSeasonStats>((t) => ({
     teamId: t.id, gp: 0, pf: 0, pa: 0, yards: 0, oppYards: 0, plays: 0, oppPlays: 0, passYds: 0, rushYds: 0, oppPassYds: 0, oppRushYds: 0,
-    turnovers: 0, takeaways: 0, sacks: 0, sacked: 0, thirdAtt: 0, thirdConv: 0,
+    turnovers: 0, takeaways: 0, sacks: 0, sacked: 0, thirdAtt: 0, thirdConv: 0, fourthAtt: 0, fourthConv: 0, fourthGo: 0, fourthExp: 0,
   }));
   for (const g of league.games) {
     if (!g.played || g.round) continue;
@@ -50,6 +54,10 @@ export function teamSeasonStats(league: League): TeamSeasonStats[] {
       s.sacks += opp.sacked;
       s.thirdAtt += me.thirdAtt;
       s.thirdConv += me.thirdConv;
+      s.fourthAtt += me.fourthAtt ?? 0;
+      s.fourthConv += me.fourthConv ?? 0;
+      s.fourthGo += me.fourthGo ?? 0;
+      s.fourthExp += me.fourthExp ?? 0;
     };
     add(g.home, box.team.home, box.team.away, g.hs!, g.as!);
     add(g.away, box.team.away, box.team.home, g.as!, g.hs!);

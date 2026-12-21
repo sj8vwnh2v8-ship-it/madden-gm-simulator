@@ -1,4 +1,5 @@
 import { describe, expect, it } from 'vitest';
+import { CONFIG } from '../config';
 import { createLeague } from './league';
 import { capHit, remainingProration, teamCapSpace, teamPlayers } from './contracts';
 import { executeTrade, tradeCapImpact } from './trade';
@@ -433,5 +434,32 @@ describe('auto-manage', () => {
     advance(l2);
     expect(l2.phase).toBe('freeAgency');
     if (exp.length) expect(exp.some((p) => p.teamId === 4)).toBe(true);
+  });
+});
+
+describe('game management', () => {
+  it('real coaches carry measured tendencies; aggressive teams go for it more; overrides apply', async () => {
+    const { coachTendencies, gamePlanValues, goForItChance, teamHc } = await import('./strategy');
+    const { teamSeasonStats } = await import('./teamStats');
+    const l = createLeague(61, 0);
+    const by = (abbr: string) => l.teams.find((t) => t.abbr === abbr)!;
+    // Dan Campbell (DET) and Ben Johnson (CHI) go for it more than an average coach; Jim Harbaugh (LAC) less.
+    expect(coachTendencies(teamHc(l, by('DET'))).fourth).toBeGreaterThan(1.15);
+    expect(coachTendencies(teamHc(l, by('CHI'))).fourth).toBeGreaterThan(1.05);
+    expect(coachTendencies(teamHc(l, by('LAC'))).fourth).toBeLessThan(0.8);
+    expect(goForItChance(1, 35, 1)).toBeGreaterThan(0.8);
+    expect(goForItChance(1, 35, 1.3)).toBeGreaterThan(goForItChance(1, 35, 0.7));
+    expect(goForItChance(8, 70, 1.3)).toBeLessThan(0.05);
+    // Overrides: half the league very aggressive, half very conservative.
+    for (const t of l.teams) t.strategy = { fourth: t.id % 2 ? 'Very aggressive' : 'Very conservative', rb: 'Committee' };
+    expect(gamePlanValues(l, l.teams[1]).fourth).toBe(CONFIG.strategy.fourth['Very aggressive']);
+    simToEndOfRegularSeason(l);
+    const st = teamSeasonStats(l);
+    const rate = (odd: number) => {
+      const s = st.filter((x) => x.teamId % 2 === odd);
+      return s.reduce((a, x) => a + x.fourthGo, 0) / s.reduce((a, x) => a + x.fourthExp, 0);
+    };
+    expect(rate(1)).toBeGreaterThan(rate(0) + 0.3);
+    expect(st.reduce((a, x) => a + x.fourthAtt, 0) / 32).toBeGreaterThan(12);
   });
 });

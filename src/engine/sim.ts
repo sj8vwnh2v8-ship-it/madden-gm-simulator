@@ -1,4 +1,6 @@
 import { CONFIG } from '../config';
+import { gamePlanValues, goForItChance, type GamePlanValues } from './strategy';
+import { LEAGUE_TENDENCIES } from '../data/coachTendencies';
 import { rivalry, rivalryLevel } from './rivalry';
 import { gameWeather, homeEdge, resolvePlan, suggestPlan, weatherEffects, type DefPlan, type OffPlan, type Weather } from './gameDay';
 import { coachInjuryMult, coachUnitBonus } from './coaches';
@@ -105,6 +107,7 @@ interface SideState {
   extra: Partial<Record<keyof Units, number>>;
   plan: { off: OffPlan; def: DefPlan; passTilt: number; intMult: number; toMult: number };
   injMult: number;
+  gp: GamePlanValues;
   form: number;
   stats: TeamGameStats;
   quarters: number[];
@@ -210,9 +213,12 @@ class GameSim {
       const add = (k: keyof Units, v: number) => (extra[k] = (extra[k] ?? 0) + v);
       add('qbAcc', wx.qbAcc);
       add('back', wx.back);
+      const gp = gamePlanValues(league, team);
+      const dl = CONFIG.strategy.dl[gp.dl][0];
+      if (dl) add('passRush', dl), add('runDef', dl);
       const units = computeUnits(lineup, form, coach);
       const plan = { off: 'Balanced' as OffPlan, def: 'Balanced' as DefPlan, passTilt: 0, intMult: 1, toMult: 1 };
-      return { team, lineup, units, coach, scheme, extra, plan, injMult: coachInjuryMult(league, teamId), form, stats: emptyTeamStats(), quarters: [0, 0, 0, 0] };
+      return { team, lineup, units, coach, scheme, extra, plan, injMult: coachInjuryMult(league, teamId), gp, form, stats: emptyTeamStats(), quarters: [0, 0, 0, 0] };
     };
     this.sides = [mk(game.home), mk(game.away)];
     // Home-field edge (none at a neutral site).
@@ -326,7 +332,7 @@ class GameSim {
   playClock(base: number, stops: boolean): number {
     if (stops) return CONFIG.sim.secondsPerIncomplete;
     if (this.hurry()) return CONFIG.sim.secondsHurryUp + this.rng.int(0, 6);
-    return base + this.rng.int(-6, 6);
+    return Math.round(base * CONFIG.strategy.tempo[this.off.gp.tempo]) + this.rng.int(-6, 6);
   }
   weightedPick<T extends Player>(ps: T[], w: (p: T) => number): T {
     return this.rng.weighted(ps, ps.map(w));
@@ -414,7 +420,7 @@ class GameSim {
   }
   fgRange(): number {
     const k = this.off.lineup.K;
-    return 47 + (A(k, 'KPW') - 70) * 0.35 + weatherEffects(this.wx).fgRange;
+    return CONFIG.sim.fgRangeBase + (A(k, 'KPW') - 70) * 0.35 + weatherEffects(this.wx).fgRange;
   }
 
   fieldGoal(): void {
@@ -469,9 +475,12 @@ class GameSim {
   afterTouchdown(scorer: Player | null) {
     const off = this.off;
     const diff = this.score[this.poss] - this.score[1 - this.poss];
-    const goForTwo = this.period >= 4 && [-2, -5, -10, -13, 1, 5, 12].includes(diff) && this.clock < 900;
+    // Late in the game the chart decides; otherwise it's the coach's tendency.
+    const chart = this.period >= 4 && [-2, -5, -10, -13, 1, 5, 12].includes(diff) && this.clock < 900;
+    const goForTwo = chart || this.rng.chance(off.gp.twoPt * CONFIG.strategy.twoPtEarly);
     if (goForTwo) {
-      const ok = this.rng.chance(0.47);
+      off.stats.twoAtt = (off.stats.twoAtt ?? 0) + 1;
+      const ok = this.rng.chance(CONFIG.strategy.twoPtSuccess);
       this.log(`Two-point try ${ok ? 'GOOD' : 'fails'}`);
       this.snapAt = null;
       this.feed(`Two-point try ${ok ? 'GOOD' : 'fails'}`, 'info');
@@ -574,8 +583,9 @@ class GameSim {
     const goalLine = this.yard >= 97;
     const sneak = this.dist <= 1 && this.down >= 3 && this.rng.chance(s.qbSneakBase + 0.25 * style.power);
     const qbRun = sneak || this.rng.chance(goalLine ? style.goalLine : style.designed * this.off.scheme.qbRunMult);
-    // The lead back's share of carries grows with how much better he is than RB2.
-    const rb1Share = l.HB[1] ? Math.max(0.5, Math.min(0.82, s.rb1CarryShare + 0.012 * (l.HB[0].ovr - l.HB[1].ovr))) : 1;
+    // Lead-back share: the coach's rotation (bell cow to committee) plus the talent gap.
+    const lean = (off.gp.rbShare - LEAGUE_TENDENCIES.rbShare) * CONFIG.strategy.rbShareScale;
+    const rb1Share = l.HB[1] ? Math.max(0.42, Math.min(0.82, s.rb1CarryShare + lean + 0.012 * (l.HB[0].ovr - l.HB[1].ovr))) : 1;
     const carrier = qbRun ? l.QB : this.rng.chance(rb1Share) ? l.HB[0] : l.HB[1];
     const back = qbRun ? (A(l.QB, 'SPD') + A(l.QB, 'ACC') + A(l.QB, 'AGI') + A(l.QB, 'BCV') + A(l.QB, 'ELU')) / 5 : backRating(carrier) + (carrier === l.HB[0] ? off.form : 0);
     let mean = s.runMeanBase + K() * (s.runPerBlockDiff * (off.units.runBlock - def.units.runDef) + s.runPerBackDiff * (back - 75));
@@ -855,21 +865,40 @@ class GameSim {
     if (endOfHalf) return this.pass(true);
 
     if (this.down === 4) {
-      const trailingLate = late && diff < 0 && this.clock < 300;
+      // Desperation: behind late with too little time to get the ball back (two scores down, a
+      // bit earlier). Otherwise the coach's tendency decides.
+      const trailingLate = late && diff < 0 && (this.clock < 150 || (diff < -8 && this.clock < 360));
       const needTd = trailingLate && diff < -3;
       const inRange = fgDist <= this.fgRange();
+      // Protecting a late lead: kick it.
+      const protecting = late && diff > 0 && this.clock < 300;
       let go = false;
       if (needTd) go = true;
       else if (trailingLate && !inRange) go = true;
-      else if (this.dist <= 1 && this.yard >= 45) go = this.rng.chance(0.45);
-      else if (this.dist <= 2 && this.yard >= 60 && !inRange) go = this.rng.chance(0.5);
-      else if (this.dist <= 4 && this.yard >= 58 && !inRange) go = this.rng.chance(0.35);
+      else if (!protecting && this.dist <= 10) {
+        const st = this.off.stats;
+        st.fourthExp = (st.fourthExp ?? 0) + goForItChance(this.dist, 100 - this.yard, 1);
+        // With a two-score lead, take the points (the real table leaves out lopsided games).
+        const comfy = diff >= CONFIG.strategy.leadKickBy ? CONFIG.strategy.leadKickMult : 1;
+        go = this.rng.chance(goForItChance(this.dist, 100 - this.yard, this.off.gp.fourth * comfy));
+        if (go) st.fourthGo = (st.fourthGo ?? 0) + 1;
+      }
       if (!go) {
         if (inRange) return this.fieldGoal();
         return this.punt();
       }
+      const off = this.off;
+      const before = this.score[this.poss];
+      const possBefore = this.poss;
+      off.stats.fourthAtt = (off.stats.fourthAtt ?? 0) + 1;
+      // Defenses sell out on 4th down (NFL conversion rate about 55%).
+      const du = this.def.units;
+      const k = CONFIG.strategy.fourthDefBonus + (this.yard >= 90 ? CONFIG.strategy.fourthGoalLineBonus : 0);
+      du.runDef += k, du.coverage += k, du.passRush += k;
       if (this.rng.chance(this.dist <= 2 ? 0.45 : 0.85)) this.pass();
       else this.run();
+      du.runDef -= k, du.coverage -= k, du.passRush -= k;
+      if ((this.poss === possBefore && (this.down as number) === 1) || this.score[possBefore] >= before + 6) off.stats.fourthConv = (off.stats.fourthConv ?? 0) + 1;
       if (this.down > 4) {
         this.log(`Turnover on downs`);
         this.feed(`Turnover on downs`, 'info');

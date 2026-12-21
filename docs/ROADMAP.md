@@ -108,5 +108,10 @@ Each phase leaves the app playable and deployed. Check items off as they land.
 - [x] Weekly storylines: streaks, perfect and winless teams, rivalry results, coaches on the hot seat, an impatient owner, contract-year stars, traded stars reacting, benched starters complaining; Headlines card on Home and a Stories news filter
 - [x] Quality of life: Inbox (to-dos with shortcuts and unread messages), Auto-manage toggles (depth chart, IR, re-signings, roster fill, cut to 53), automatic save backups before every Advance with Restore, Help screen, keyboard shortcuts (Esc, ?, I)
 
+## Play feedback
+- [x] Team needs on the Free Agents screen (Need column, My needs filter)
+- [x] Fewer injuries (NFL-level frequency; opening reserve lists trimmed)
+- [x] Game management: real coach 4th-down, two-point and RB-rotation tendencies from play-by-play; my overrides plus D-line rotation and tempo; 4th-down stats
+
 ## Next ideas
 - [ ] Rating inflation watch: many stars reach 99 after 8-10 simulated seasons (team ratings stay balanced, but the top end bunches up)

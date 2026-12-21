@@ -6,6 +6,8 @@ import { ABILITIES, ROLE_NAME, acceptJob, candidates, coachName, coachUnitBonus,
 import type { Coach, CoachRole } from '../../engine/types';
 import { SchemeCard } from '../Schemes';
 import { OwnerGoalsCard } from '../OwnerGoals';
+import { GameManagementCard } from '../GameManagement';
+import { coachTendencies, fourthLabel } from '../../engine/strategy';
 
 const UNIT_LABEL: Record<string, string> = {
   qbAcc: 'QB accuracy',
@@ -31,6 +33,7 @@ function CoachLine({ c, right }: { c: Coach; right?: React.ReactNode }) {
           {gp ? ` · ${c.w}-${c.l}${c.t ? `-${c.t}` : ''}` : ''}
           {c.playoffW ? ` · ${c.playoffW} playoff wins` : ''}
           {c.titles ? ` · ${c.titles} title${c.titles > 1 ? 's' : ''}` : ''}
+          {c.role === 'HC' ? ` · 4th down: ${fourthLabel(coachTendencies(c).fourth)}` : ''}
         </div>
         {c.abilities.length > 0 && (
           <div className="small" style={{ marginTop: 2 }}>
@@ -137,6 +140,8 @@ export function CoachesScreen() {
 
       <SchemeCard />
 
+      <GameManagementCard />
+
       {(stage || open.length > 0) && (
         <Card title="Available Coaches">
           <Segmented value={role} options={(['HC', 'OC', 'DC'] as CoachRole[]).map((r) => ({ value: r, label: r }))} onChange={setRole} />
@@ -163,7 +168,10 @@ export function CoachesScreen() {
           return (
             <button key={t.id} className="list-btn" onClick={() => navigate({ name: 'roster', teamId: t.id })}>
               <TeamChip team={t} small /> <span style={{ flex: 1 }}>{hc ? coachName(hc) : 'Vacant'}</span>
-              <span className="small muted">{hc ? `Lv ${hc.level} ${hc.archetype}` : ''}</span>
+              <span className="small muted" style={{ textAlign: 'right' }}>
+                {hc ? `Lv ${hc.level} ${hc.archetype}` : ''}
+                {hc && <div>4th: {fourthLabel(coachTendencies(hc).fourth)} ({coachTendencies(hc).fourth.toFixed(2)}x)</div>}
+              </span>
             </button>
           );
         })}

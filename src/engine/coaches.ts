@@ -1,4 +1,5 @@
 import { CONFIG } from '../config';
+import { rollTendencies } from './strategy';
 import { rivalRecord } from './rivalry';
 import { scoreOwnerGoals } from './goals';
 import { postNews } from './news';
@@ -69,7 +70,7 @@ export function generateCoach(league: League, rng: Rng, role: CoachRole, level =
   const pool = Object.entries(ABILITIES).filter(([, a]) => a.roles.includes(role));
   const n = level >= 8 ? 2 : level >= 4 ? 1 : rng.chance(0.4) ? 1 : 0;
   const abilities = rng.shuffle(pool.map(([k]) => k)).slice(0, n);
-  return newCoach(league, {
+  const c = newCoach(league, {
     first: rng.pick(FIRST_NAMES),
     last: rng.pick(LAST_NAMES),
     role,
@@ -85,6 +86,8 @@ export function generateCoach(league: League, rng: Rng, role: CoachRole, level =
     titles: 0,
     since: league.season,
   });
+  if (role === 'HC' || role === 'OC' || role === 'DC') c.tend = rollTendencies(rng, archetype);
+  return c;
 }
 
 /** Real head coaches from the data file, generated coordinators, and a pool of available coaches. */

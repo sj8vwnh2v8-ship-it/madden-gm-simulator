@@ -158,6 +158,7 @@ export function BoxScoreScreen({ gameId }: { gameId: number }) {
     ["Comp/Att", (t) => `${t.passCmp}/${t.passAtt}`],
     ["First downs", (t) => t.firstDowns],
     ["3rd down", (t) => `${t.thirdConv}/${t.thirdAtt}`],
+    ["4th down", (t) => `${t.fourthConv ?? 0}/${t.fourthAtt ?? 0}`],
     ["Sacked", (t) => t.sacked],
     ["Turnovers", (t) => t.turnovers],
     ["Plays", (t) => t.plays],
